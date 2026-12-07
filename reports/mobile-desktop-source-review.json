@@ -1,0 +1,45 @@
+{
+  "scope": "limited_source_review",
+  "clients": [
+    {
+      "repository": "NuvioMedia/NuvioMobile",
+      "auditedRef": "dd0e84704df5e4d746e28b9d6556305332ff3483",
+      "observedRef": "4d1dbf79cc6f8288e5d60da8b88fcaa0694e91e0",
+      "parserOldBlob": "2ff637a38ac0cd1c76004c9211da6c2d5e61afc4",
+      "parserObservedBlob": "09654918b66f9eb73a49812bd0a20e257862b569",
+      "parserSubtitleProjection": {
+        "present": true,
+        "lines": [
+          58,
+          75,
+          78,
+          79,
+          81,
+          82,
+          86
+        ]
+      }
+    },
+    {
+      "repository": "NuvioMedia/NuvioDesktop",
+      "auditedRef": "c0eb7bfa7c74820bd189a63a48ae364af8bb3058",
+      "observedRef": "61ffbf9fe212bd64c37b58e6b60d891076bd3d21",
+      "parserOldBlob": "2ff637a38ac0cd1c76004c9211da6c2d5e61afc4",
+      "parserObservedBlob": "d62b4f00aa9990b1fe8993c06f3a444c3018f55e",
+      "parserSubtitleProjection": {
+        "present": false
+      }
+    }
+  ],
+  "commonModelOldBlob": "b380ba0bf968cd2c839aca0b359d79158973f77c",
+  "commonModelObservedBlob": "e8456a1289968f03187a672730ce67f9819e3e0f",
+  "modelExternalSubtitlesLine": 34,
+  "limitations": [
+    "Only common model and parser files reviewed for subtitle projection. Other subtitle delivery paths may differ.",
+    "No compilation or runtime test of either common parser in this pass.",
+    "No conclusion on final playback or client compatibility."
+  ],
+  "nativeExecution": false,
+  "compatibility": "not_requalified",
+  "publicationAuthority": false
+}

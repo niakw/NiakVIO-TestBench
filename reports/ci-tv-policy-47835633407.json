@@ -1,0 +1,25 @@
+{
+  "scope": "pure_kotlin_policy_not_native_playback",
+  "testbenchRef": "88e85a646b3ca3dfe4aae78625888fded29a3ba4",
+  "tvRef": "100632ba5e4240ee6336ac387fb3db362dab6a4e",
+  "runId": 47835633407,
+  "jobId": 146685680175,
+  "compiler": "Kotlin JVM 2.4.21",
+  "java": "17.0.21.1",
+  "sourceBlobs": {
+    "PlayerStartupPlaybackPolicy": "43f24194527412c640534dfe03975fb6189006b2",
+    "LivePlaybackUiPolicy": "d4d8b7702165e4053bf7ecf6bc7e9be45f327d0d"
+  },
+  "result": {
+    "startupStates": 32,
+    "internalFirstFrameTransitionsWithoutInputFrame": 4,
+    "pausedInternalFirstFrameTransitionsWithoutInputFrame": 3,
+    "liveClassificationChecks": 8,
+    "durationGrowthChecks": 7,
+    "watchClockChecks": 8,
+    "total": 55,
+    "nativeClientTested": false,
+    "productionRepairs": 0
+  },
+  "publicationAuthority": false
+}
