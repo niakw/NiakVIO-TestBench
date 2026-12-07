@@ -1,0 +1,30 @@
+name: Infrastructure DNS observations
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dns-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact bench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate DNS parser and classification
+        run: python3 tests/test_dns_control.py
+      - name: Observe fixed infrastructure domain
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 tests/dns_control.py | tee dns-observation.json
+          {
+            echo '### DNS observations (not a playback verdict)'
+            echo '~~~json'
+            cat dns-observation.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

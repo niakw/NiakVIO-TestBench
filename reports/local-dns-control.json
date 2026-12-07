@@ -1,0 +1,81 @@
+{
+  "scope": "fixed_infrastructure_control",
+  "host": "github.com",
+  "environment": "local sandbox",
+  "controlBlob": "4fc67de1a0aeaba9d01e03e9bd6e88783fdef250",
+  "testBlob": "dc05de7ed003dfbe42e553cb737ff1beeaa08234",
+  "unitTestGroups": {
+    "passed": 7,
+    "total": 7
+  },
+  "mediaRegression": {
+    "passed": 30,
+    "total": 30
+  },
+  "records": {
+    "A": {
+      "system": {
+        "state": "unavailable",
+        "addresses": []
+      },
+      "external": {
+        "dnsrobot_google": {
+          "state": "unavailable",
+          "addresses": []
+        },
+        "dnsrobot_cloudflare": {
+          "state": "unavailable",
+          "addresses": []
+        },
+        "direct_google": {
+          "state": "unavailable",
+          "addresses": []
+        },
+        "direct_cloudflare": {
+          "state": "unavailable",
+          "addresses": []
+        }
+      },
+      "verdict": "inconclusive",
+      "externalResolved": 0,
+      "externalObservations": 4,
+      "complete": false,
+      "transportTested": false,
+      "playbackTested": false,
+      "publicationAuthority": false
+    },
+    "AAAA": {
+      "system": {
+        "state": "unavailable",
+        "addresses": []
+      },
+      "external": {
+        "dnsrobot_google": {
+          "state": "unavailable",
+          "addresses": []
+        },
+        "dnsrobot_cloudflare": {
+          "state": "unavailable",
+          "addresses": []
+        },
+        "direct_google": {
+          "state": "unavailable",
+          "addresses": []
+        },
+        "direct_cloudflare": {
+          "state": "unavailable",
+          "addresses": []
+        }
+      },
+      "verdict": "inconclusive",
+      "externalResolved": 0,
+      "externalObservations": 4,
+      "complete": false,
+      "transportTested": false,
+      "playbackTested": false,
+      "publicationAuthority": false
+    }
+  },
+  "liveDnsRobotVerified": false,
+  "productionRepairs": 0
+}

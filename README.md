@@ -43,3 +43,9 @@ Run `python3 tests/identity_control.py --decoder /path/to/niakvio/scripts/media_
 ## Limited NuvioTV contract audit
 
 See `reports/tv-source-audit.json` and `MEMORY.md`. Direct file comparisons confirm the positional plugin call and timeout are unchanged, but transport defaults, result projection and repository orchestration changed. This is not a full compatibility audit or native test. All four media suites reran locally on the exact script blobs (30/30).
+
+## Differential infrastructure DNS control
+
+Run `python3 tests/test_dns_control.py` and `python3 tests/dns_control.py`. The latter queries only the fixed public infrastructure witness github.com, A and AAAA, through system DNS, [DNS Robot](https://dnsrobot.net/api-docs/dns-lookup) via its Google and Cloudflare resolver options, and each public resolver's direct HTTPS JSON endpoint. DNS Robot is an independent observation path, not two additional independent recursive resolvers. No provider URLs, credentials or runtime DNS overrides. Eight external requests maximum per invocation, no retries or redirects, 5-second socket timeout and 64 KiB response bound. The separate CI job reports results even when external requests are unavailable; green CI does not mean DNS succeeded. Address differences may be normal CDN routing; NXDOMAIN observations are not proof of global nonexistence.
+
+Local execution: seven unit-test groups passed; actual local queries all unavailable (10/10 observations), A and AAAA inconclusive. Separate web observation returned a successful Google A response, not a TestBench execution result. DNS Robot API unavailable from this environment; its live schema has not been verified. All four existing media suites reran successfully (30/30). No production repair, no native validation.
