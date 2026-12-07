@@ -110,3 +110,8 @@
 ## 2026-12-07 — Retest acceptance qualification harness fixture recovery
 
 - TestBench run `47872499949` on pin `13c75d8` confirmed 38/38 coordinates, typed compiler, and 2/2 offline sibling repair, then failed solely because sparse-checkout omitted `scripts/early_fast_repair_preflight.sh` (the production separation contract reads it and the cohort dispatcher). Add the two missing read-only exact-source paths with blob pins; no gate relaxed, no provider code or native testing. Requalification pending.
+
+## 2026-12-07 — Verified Fast acceptance and generated-vs-compiled funnel
+
+- Exact TestBench `4bd8f045` run `47872691017` / job `146816101298` success: actual Python 3.12.3, existing 38/38 input checks, 2/2 controlled typed compiler-replay successes (negative incompatible fixture rejected), and Fast Repair strict same-run acceptance regression passed. All synthetic only, production repairs 0.
+- Pin source `a292f0a700c9bea560aa1e768131c79f3491ebba` with updated Fast Repair/source test Git blobs. Expanded test checks generated-vs-rejected-vs-compiled funnel accounting, exact parent/repaired-byte digests and sanitization. No provider/official-client interaction. New CI verdict pending.
