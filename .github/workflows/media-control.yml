@@ -25,3 +25,4 @@ jobs:
           git rev-parse HEAD
           python3 tests/media_control.py
           python3 tests/transport_control.py
+          python3 tests/range_control.py
