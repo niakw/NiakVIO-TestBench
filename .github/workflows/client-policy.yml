@@ -18,26 +18,26 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Checkout pinned NuvioTV policy sources
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: NuvioMedia/NuvioTV
-          ref: 100632ba5e4240ee6336ac387fb3db362dab6a4e
-          path: sources/tv
-          persist-credentials: false
-          sparse-checkout: |
-            app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerStartupPlaybackPolicy.kt
-            app/src/main/java/com/nuvio/tv/ui/screens/player/LivePlaybackUiPolicy.kt
-          sparse-checkout-cone-mode: false
+      - name: Fetch two files from exact public NuvioTV commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=100632ba5e4240ee6336ac387fb3db362dab6a4e
+          git init -q "$RUNNER_TEMP/tv-source"
+          git -C "$RUNNER_TEMP/tv-source" fetch --depth=1 --no-recurse-submodules https://github.com/NuvioMedia/NuvioTV.git "$ref"
+          test "$(git -C "$RUNNER_TEMP/tv-source" rev-parse FETCH_HEAD)" = "$ref"
+          mkdir -p "$RUNNER_TEMP/tv-policies"
+          for name in PlayerStartupPlaybackPolicy.kt LivePlaybackUiPolicy.kt; do
+            git -C "$RUNNER_TEMP/tv-source" show "FETCH_HEAD:app/src/main/java/com/nuvio/tv/ui/screens/player/$name" > "$RUNNER_TEMP/tv-policies/$name"
+          done
       - name: Compile and run pure client policies
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C sources/tv rev-parse HEAD)" = 100632ba5e4240ee6336ac387fb3db362dab6a4e
           kotlinc -version
           java -version
-          bash tests/client_policy_control.sh sources/tv/app/src/main/java/com/nuvio/tv/ui/screens/player | tee "$RUNNER_TEMP/client-policy.json"
+          bash tests/client_policy_control.sh "$RUNNER_TEMP/tv-policies" | tee "$RUNNER_TEMP/client-policy.json"
           {
             echo '### Source-pinned JVM policy checks (not native playback)'
             echo '~~~json'
