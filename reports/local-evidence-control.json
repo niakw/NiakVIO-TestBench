@@ -1,0 +1,37 @@
+{
+  "scope": "synthetic_report_consistency_only",
+  "benchRef": null,
+  "sourceSha256": {},
+  "validatedAssertions": 47,
+  "negativeChecks": {
+    "missing_suite": true,
+    "wrong_scope": true,
+    "boolean_counter": true,
+    "inflated_counter": true,
+    "false_check": true,
+    "nonboolean_check": true,
+    "substituted_check": true,
+    "native_claim": true,
+    "production_claim": true,
+    "ambiguous_scope_alias": true,
+    "wrong_source": true,
+    "wrong_frame_count": true,
+    "late_failure_promoted": true,
+    "identity_contradiction": true,
+    "live_memory_claim": true,
+    "duplicate_json_key": true
+  },
+  "passed": 16,
+  "total": 16,
+  "reportSha256": {
+    "media": "1db7cd1e93da32948f8bc78a61b7b607a2d6dbbb812e82828907866ab4d12938",
+    "transport": "789d3bb22145b919a574b8c30bcf16134a07b084afd6f00dbfb47a36ee882037",
+    "range": "c25826b9bb582b8f8390a21952b6ce9e4bdff7dcdd16c8ca2ec92d072146a77c",
+    "duration": "9584500581054b18d84748115ec88af07f32d4b65d93e35788046181c22830d3",
+    "identity": "c1f015b8696df35d707c9b54e6098f0f70303aa1bb9dc8c7f1e30d7a272f0cf4",
+    "observation": "1e6c66484ab55deb8d55bd0ee4ca5f375c17069213eff70400617ed97cc774db"
+  },
+  "productionRepairs": 0,
+  "publicationAuthority": false,
+  "nativeClientTested": false
+}

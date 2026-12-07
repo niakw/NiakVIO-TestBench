@@ -37,15 +37,29 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
       - name: Record versions and qualify local media
+        shell: bash
         run: |
+          set -euo pipefail
           python3 --version
           ffmpeg -version | head -n 1
           git rev-parse HEAD
-          python3 tests/media_control.py
-          python3 tests/transport_control.py
-          python3 tests/range_control.py
-          python3 tests/duration_control.py
-          python3 tests/identity_control.py --decoder sources/niakvio/scripts/media_sample_decode.cjs
-          python3 tests/observation_control.py --observation-module sources/observation/scripts/brain_observation_memory.py
+          mkdir -p "$RUNNER_TEMP/bench-reports"
+          python3 tests/media_control.py | tee "$RUNNER_TEMP/bench-reports/media.json"
+          python3 tests/transport_control.py | tee "$RUNNER_TEMP/bench-reports/transport.json"
+          python3 tests/range_control.py | tee "$RUNNER_TEMP/bench-reports/range.json"
+          python3 tests/duration_control.py | tee "$RUNNER_TEMP/bench-reports/duration.json"
+          python3 tests/identity_control.py --decoder sources/niakvio/scripts/media_sample_decode.cjs | tee "$RUNNER_TEMP/bench-reports/identity.json"
+          python3 tests/observation_control.py --observation-module sources/observation/scripts/brain_observation_memory.py | tee "$RUNNER_TEMP/bench-reports/observation.json"
+      - name: Verify report consistency and exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/evidence_control.py --reports "$RUNNER_TEMP/bench-reports" --expected-ref "$GITHUB_SHA" | tee "$RUNNER_TEMP/bench-reports/evidence.json"
+          {
+            echo '### Synthetic report consistency (no production authority)'
+            echo '~~~json'
+            cat "$RUNNER_TEMP/bench-reports/evidence.json"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Observe direct HTTP response of bench repository
         run: python3 tests/http_control.py
