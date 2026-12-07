@@ -1,0 +1,35 @@
+name: Native diagnostic scope controls
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_diagnostic_scope.cjs
+      - .github/workflows/native-diagnostic-scope.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout pinned diagnostic classification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 39ae7276a42ed55071e00ad1e5a5be95b188095c
+          path: sources/diagnostics
+          persist-credentials: false
+          sparse-checkout: scripts/native_player_diagnostics.cjs
+          sparse-checkout-cone-mode: false
+      - name: Observe classification scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/diagnostics rev-parse HEAD)" = 39ae7276a42ed55071e00ad1e5a5be95b188095c
+          node tests/native_diagnostic_scope.cjs sources/diagnostics/scripts/native_player_diagnostics.cjs
