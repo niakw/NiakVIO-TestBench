@@ -1,0 +1,89 @@
+{
+  "scope": "synthetic_local_only",
+  "niakvioRef": "3ae4a2d59578e90af40015a310cfe8dc8de225dc",
+  "decoderBlob": "9c143e2abe189aaa93dc2bffe38fbb8eef58eb36",
+  "testBlob": "b8f19b7c2a6a131c9670f3f9961b8e34cf8598ac",
+  "checks": {
+    "exact_niakvio_decoder_positive_for_all": true,
+    "equal_metadata_and_frame_counts": true,
+    "wrong_video_detected": true,
+    "same_video_remux_verified": true,
+    "audio_tracks_have_distinct_decoded_content": true,
+    "wrong_audio_despite_same_language_tags_detected": true,
+    "different_video_same_audio_verified": true
+  },
+  "passed": 7,
+  "total": 7,
+  "observations": [
+    {
+      "shape": [
+        320,
+        180
+      ],
+      "frames": 50,
+      "duration": 2,
+      "languages": [
+        "eng",
+        "fra"
+      ],
+      "videoSha256": "5e40ade871109eba862680311d50c86ec95dad0511f9fbf9e7db759a02497e81",
+      "audioSha256": [
+        "e6b240cac7265a5b4ba73175c9ccde318d8f32f35cec1f0c25b70374b3ebec3e",
+        "f2a8b0fdc933b1677bd4515d00517f825c6e7b54bfff73a1a7f122942588564e"
+      ]
+    },
+    {
+      "shape": [
+        320,
+        180
+      ],
+      "frames": 50,
+      "duration": 2,
+      "languages": [
+        "eng",
+        "fra"
+      ],
+      "videoSha256": "d8596fa3fa555c63407a0ce5c53a8423a2ce1d64f8fd13d143498a4b0c37b275",
+      "audioSha256": [
+        "e6b240cac7265a5b4ba73175c9ccde318d8f32f35cec1f0c25b70374b3ebec3e",
+        "f2a8b0fdc933b1677bd4515d00517f825c6e7b54bfff73a1a7f122942588564e"
+      ]
+    },
+    {
+      "shape": [
+        320,
+        180
+      ],
+      "frames": 50,
+      "duration": 2,
+      "languages": [
+        "eng",
+        "fra"
+      ],
+      "videoSha256": "5e40ade871109eba862680311d50c86ec95dad0511f9fbf9e7db759a02497e81",
+      "audioSha256": [
+        "f2a8b0fdc933b1677bd4515d00517f825c6e7b54bfff73a1a7f122942588564e",
+        "e6b240cac7265a5b4ba73175c9ccde318d8f32f35cec1f0c25b70374b3ebec3e"
+      ]
+    }
+  ],
+  "sampleDecoder": [
+    {
+      "attempted": true,
+      "outcome": "decoded",
+      "framesDecoded": 1
+    },
+    {
+      "attempted": true,
+      "outcome": "decoded",
+      "framesDecoded": 1
+    },
+    {
+      "attempted": true,
+      "outcome": "decoded",
+      "framesDecoded": 1
+    }
+  ],
+  "productionRepairs": 0,
+  "nativeClientTested": false
+}

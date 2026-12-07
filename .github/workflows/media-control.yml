@@ -14,6 +14,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Checkout pinned NiakVIO decoder source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 3ae4a2d59578e90af40015a310cfe8dc8de225dc
+          path: sources/niakvio
+          persist-credentials: false
+          sparse-checkout: scripts/media_sample_decode.cjs
+          sparse-checkout-cone-mode: false
       - name: Install media tools
         run: |
           sudo apt-get update
@@ -26,3 +35,4 @@ jobs:
           python3 tests/media_control.py
           python3 tests/transport_control.py
           python3 tests/range_control.py
+          python3 tests/identity_control.py --decoder sources/niakvio/scripts/media_sample_decode.cjs
