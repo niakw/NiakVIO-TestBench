@@ -1,0 +1,91 @@
+{
+  "testedRef": "22d5904711663521282c6c180f73142100d9b0ba",
+  "runId": 47827749345,
+  "jobId": 146658339919,
+  "scope": "fixed_infrastructure_control",
+  "observation": {
+    "host": "github.com",
+    "records": {
+      "A": {
+        "complete": false,
+        "external": {
+          "direct_cloudflare": {
+            "addresses": [
+              "140.82.114.4"
+            ],
+            "state": "resolved",
+            "ttl": 36
+          },
+          "direct_google": {
+            "addresses": [
+              "140.82.113.4"
+            ],
+            "state": "resolved",
+            "ttl": 60
+          },
+          "dnsrobot_cloudflare": {
+            "addresses": [],
+            "httpStatus": 403,
+            "state": "http_error"
+          },
+          "dnsrobot_google": {
+            "addresses": [],
+            "httpStatus": 403,
+            "state": "http_error"
+          }
+        },
+        "externalObservations": 4,
+        "externalResolved": 2,
+        "playbackTested": false,
+        "publicationAuthority": false,
+        "system": {
+          "addresses": [
+            "140.82.112.4"
+          ],
+          "state": "resolved"
+        },
+        "transportTested": false,
+        "verdict": "resolved_address_sets_differ"
+      },
+      "AAAA": {
+        "complete": false,
+        "external": {
+          "direct_cloudflare": {
+            "addresses": [],
+            "state": "nodata",
+            "ttl": null
+          },
+          "direct_google": {
+            "addresses": [],
+            "state": "nodata",
+            "ttl": null
+          },
+          "dnsrobot_cloudflare": {
+            "addresses": [],
+            "httpStatus": 403,
+            "state": "http_error"
+          },
+          "dnsrobot_google": {
+            "addresses": [],
+            "httpStatus": 403,
+            "state": "http_error"
+          }
+        },
+        "externalObservations": 4,
+        "externalResolved": 0,
+        "playbackTested": false,
+        "publicationAuthority": false,
+        "system": {
+          "addresses": [],
+          "state": "unavailable"
+        },
+        "transportTested": false,
+        "verdict": "inconclusive"
+      }
+    },
+    "scope": "fixed_infrastructure_control"
+  },
+  "mediaRunId": 47827749110,
+  "liveDnsRobotVerified": false,
+  "productionRepairs": 0
+}
