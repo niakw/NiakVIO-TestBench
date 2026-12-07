@@ -24,3 +24,4 @@ jobs:
           ffmpeg -version | head -n 1
           git rev-parse HEAD
           python3 tests/media_control.py
+          python3 tests/transport_control.py

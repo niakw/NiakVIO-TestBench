@@ -23,3 +23,7 @@ Synthetic media, local fixtures and explicitly authorized services only. Never c
 ## First observed run
 
 Python 3.13.5 / FFmpeg 7.1.5: 7/7 local controls passed; tested script Git blob bb337d572c66245ab2c3d77f82118384b3530144. Zero production repairs. Native runtime and autonomous Brain generation not tested. Local GitHub DNS resolution failed, although external public DNS answered. CI not yet verified.
+
+## Direct HTTP transport control
+
+Run `python3 tests/transport_control.py`. FFmpeg reads generated MP4 and HLS directly from loopback HTTP. The report checks 50 decoded frames on each path, both audio tracks, HLS segment requests, subtitle content/language and dimensions. Initial non-faststart MP4 failed on the simple HTTP server (no Range support); faststart fixed the fixture. HTTP seeking remains unqualified. Local result: 10/10, Python 3.13.5, FFmpeg 7.1.5, tested script blob e515d89be15fecff009214cc06d710fd4d8c0572. The preceding 7-check suite's CI succeeded on 0af24d47 (run 47823234074). No Brain mutation or native client execution claimed.
