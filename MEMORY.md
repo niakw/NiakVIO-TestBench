@@ -102,3 +102,7 @@
 ## 2026-12-07 — Source-pinned closed-loop controlled Brain compiler replay
 
 - Advance read-only synthetic Brain qualification pin from 6180bbfd to `dcdeffdddbba0d8099ba8e86d2fd56e4e5066af4`. Add production typed generator `3c8d71cf020afccfd8df769e04ced58cebde0bf5` and controlled closed-loop test `27f9b443084cbe338065a3b7f28f3c7fd0b335e7`: generated program bytes, local rematerialization, two sibling fixtures, wrong-content negative, subprocess execution, temporary experience record. Blueprint is constructed test input; no LLM candidate, provider access, official client replay or publication authority. Workflow CI not yet verified.
+
+## 2026-12-07 — Strict Fast Repair retest acceptance control
+
+- Advance synthetic-only qualification pin to `13c75d8eba23d60ce8b1236a8f369657c07be891`, retaining all six prior exact source blobs and the successful controlled Brain compiler replay. Add the source-pinned Fast Repair acceptance function and its regression test, with four dependencies/workflow hash-checked. A preserved FULL OK alone cannot certify a repaired program; require same-run ledger and raw verified identity on exact SHA. Does not execute provider/network/native playback. CI pending.
