@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: f4be6dae872e612ac6899f43239f22002f79b2b2
+          ref: 1453fde879a96a9ab6213570b7e869dfc478d982
           path: sources/completeness
           persist-credentials: false
           sparse-checkout: |
@@ -38,12 +38,12 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/completeness
-          test "$(git rev-parse HEAD)" = "f4be6dae872e612ac6899f43239f22002f79b2b2"
-          test "$(git hash-object scripts/native_evidence_completeness.cjs)" = "b3894684bfdeee8309314068dbc9a416bc853318"
-          test "$(git hash-object tests/native_evidence_completeness_test.cjs)" = "f0ce2716b04a1fa014e40752f5ce44ddae7539e0"
+          test "$(git rev-parse HEAD)" = "1453fde879a96a9ab6213570b7e869dfc478d982"
+          test "$(git hash-object scripts/native_evidence_completeness.cjs)" = "e74dad9de90c9a20480c34bbc2ce728fce50ebe0"
+          test "$(git hash-object tests/native_evidence_completeness_test.cjs)" = "dd6aba6c0016c50ba64b85d0854e0cdee457d41c"
           node --version
           node tests/native_evidence_completeness_test.cjs
-          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=f4be6dae872e612ac6899f43239f22002f79b2b2 source_blob=b3894684bfdeee8309314068dbc9a416bc853318 suite_blob=f0ce2716b04a1fa014e40752f5ce44ddae7539e0 native_client_tested=false repairs=0 publication_authority=false'
+          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=1453fde879a96a9ab6213570b7e869dfc478d982 source_blob=e74dad9de90c9a20480c34bbc2ce728fce50ebe0 suite_blob=dd6aba6c0016c50ba64b85d0854e0cdee457d41c native_client_tested=false repairs=0 publication_authority=false'
       - name: Verify identity gate bytes and execute synthetic route and conflict cases
         shell: bash
         run: |

@@ -85,3 +85,7 @@
 
 - Exact TestBench `54ce4f41`, run `47858098146`, job `146764431895`: Node 22.23.5 actual completeness suite and 23/23 identity join scenarios succeeded. Explicit synthetic-only scope.
 - Advance controlled pin to `f4be6dae872e612ac6899f43239f22002f79b2b2`; all four prior source/test blobs unchanged. Add coverage source blob `2ff6b837162ac5433cde88b880d731ae379b9c3e` and 19 synthetic actual Node subprocess cases for canonical route identities, stream bounds, malformed counts, duplicate records, orphan readers and PR/deep policy. CI not yet observed on new TestBench commit. No production provider execution, repair or publication authority.
+
+## 2026-12-07 — Final source pin for duplicate terminal evidence
+
+- Advance controlled pin to `1453fde879a96a9ab6213570b7e869dfc478d982`. New completeness source blob `e74dad9de90c9a20480c34bbc2ce728fce50ebe0`, regression suite blob `dd6aba6c0016c50ba64b85d0854e0cdee457d41c`; exact identity join, diagnostic and reader coverage blobs unchanged. The production suite now includes 137 synthetic assertions (V8 emulated dependencies passed). Actual Node execution of this revised suite and the independent 19 coverage cases must be checked on the new TestBench SHA. No native client or repair authority.
