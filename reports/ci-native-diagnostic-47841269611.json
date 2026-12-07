@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "scope": "synthetic_diagnostic_scope_only",
+  "testbenchRef": "8037b8cd9d6cdd2245a3d1532452c4673567866e",
+  "runId": 47841269611,
+  "jobId": 146705257054,
+  "result": {
+    "scope": "synthetic_diagnostic_scope_only",
+    "niakvioRef": "39ae7276a42ed55071e00ad1e5a5be95b188095c",
+    "sourceBlob": "0e6eebc244d7e871415f50dd86e2652cf10ffd43",
+    "observations": [
+      {
+        "name": "ready_format_only",
+        "actual": "healthy"
+      },
+      {
+        "name": "ready_without_format",
+        "actual": "playback_video_format_unverified"
+      },
+      {
+        "name": "ready_with_explicit_zero_decoded_frames",
+        "actual": "healthy"
+      },
+      {
+        "name": "ready_with_internal_first_frame_only",
+        "actual": "healthy"
+      },
+      {
+        "name": "ready_with_typed_decoder_failure",
+        "actual": "playback_decoder"
+      },
+      {
+        "name": "short_media",
+        "actual": "short_media"
+      },
+      {
+        "name": "unknown_duration",
+        "actual": "playback_duration_unknown"
+      },
+      {
+        "name": "ready_with_explicit_unknown_failure_stage",
+        "actual": "playback_unknown"
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "nativeClientTested": false,
+    "productionRepairs": 0,
+    "publicationAuthority": false
+  },
+  "sourceReview": {
+    "niakvioRef": "39ae7276a42ed55071e00ad1e5a5be95b188095c",
+    "components": [
+      {
+        "path": "scripts/native_player_diagnostics.cjs",
+        "blob": "0e6eebc244d7e871415f50dd86e2652cf10ffd43",
+        "scope": "diagnostic classification, not a render attestation"
+      },
+      {
+        "path": "scripts/native_player_diagnostics_codegen.py",
+        "blob": "b3a337fd7e30d51ca5972f3cfa8ff25989a1825f",
+        "scope": "recognizes synthetic first-frame marker as observational, not decode proof"
+      },
+      {
+        "path": "scripts/gate_native_player_reached.cjs",
+        "blob": "323848febac5585bb9dfa275821fcba4d5b247ae",
+        "scope": "player reach and diagnostic classification; not independent visual attestation"
+      },
+      {
+        "path": "scripts/export_native_player_live_frames.sh",
+        "blob": "02c8cdc847481f82537c20b59a3f3b96815cdb54",
+        "scope": "separate visual evidence export, explicitly no proof authority"
+      }
+    ],
+    "limitations": [
+      "Source review only for the producer and downstream gates.",
+      "No native playback, no visual evidence captured, no complete publication pipeline executed.",
+      "No conclusion on current production eligibility."
+    ]
+  },
+  "publicationAuthority": false,
+  "productionRepairs": 0,
+  "nativeClientTested": false
+}
