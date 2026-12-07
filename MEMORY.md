@@ -94,3 +94,7 @@
 
 - Exact TestBench `f96bb326` run `47860880538`, job `146774356605`, Node 22.23.5: 137-assertion production completeness suite, 23 identity joins and 19 coverage cases succeeded; source blobs verified. No native playback or repair authority.
 - Advance controlled pin to `caaa856e9a09fa0d515ebd4a9ec0080e0afb5a36`; prior five source/test blobs unchanged. Add exact reader result gate `f4710b486381c6aaceb16dbceb5d5b3d130d9387` and standalone production Python/Node subprocess test `ab4dccb09e757d27282fe1ca2e67c5f7b568033e`. New independent CI pending. No provider/site requests, repair or publication authority.
+
+## 2026-12-07 — Isolated Brain evidence/compiler contracts
+
+- Added a read-only source-pinned local contract workflow at NiakVIO `6180bbfd45c3d6700f9cc0a263db8a32eb439bae`. It runs the 38-case fixture identity regression and the existing pure compiler contract with preconstructed synthetic input; exact four blob hashes checked. This qualifies input validation and compiler behavior only, not autonomous generation, materialization, production access, native playback or repair. CI pending. No new operational repair code or provider activity.

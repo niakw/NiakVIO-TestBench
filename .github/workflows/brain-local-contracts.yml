@@ -1,0 +1,46 @@
+name: Brain local evidence and compiler contracts
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-local-contracts.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact isolated NiakVIO sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6180bbfd45c3d6700f9cc0a263db8a32eb439bae
+          path: sources/brain-contracts
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/brain_fixture_coordinate.py
+            tests/brain_fixture_coordinate_test.py
+            scripts/compile_brain_accepted_program_v3.py
+            tests/brain_accepted_program_v3_compiler_test.py
+          sparse-checkout-cone-mode: false
+      - name: Verify source hashes and execute local-only contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/brain-contracts
+          test "$(git rev-parse HEAD)" = "6180bbfd45c3d6700f9cc0a263db8a32eb439bae"
+          test "$(git hash-object scripts/brain_fixture_coordinate.py)" = "083211423d128cda6fb5fa9b9318d08647304e72"
+          test "$(git hash-object tests/brain_fixture_coordinate_test.py)" = "796478e0c76522a347745c6817723cd7a812f4f3"
+          test "$(git hash-object scripts/compile_brain_accepted_program_v3.py)" = "9431a9191db75dd2a3f196cd8175eacc96e82126"
+          test "$(git hash-object tests/brain_accepted_program_v3_compiler_test.py)" = "6174bf0933e669280b54db355d775f30ec391783"
+          python3 --version
+          python3 tests/brain_fixture_coordinate_test.py
+          python3 tests/brain_accepted_program_v3_compiler_test.py
+          echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'
