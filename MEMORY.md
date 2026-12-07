@@ -80,3 +80,8 @@
 
 - Exact TestBench `e67ca3b3`, run `47852250800`, job `146743709359`: actual Node v22.23.5, pinned production `1a809fc9`, source and suite blob identity verified; full synthetic completeness suite SUCCESS. Other two triggered TestBench workflows also SUCCESS. No native client or repair authority. Log marker explicitly states native_client_tested=false repairs=0 publication_authority=false.
 - Advance controlled source pin to `c8b3cca137af39fba86e86818d09320444800010`; completeness source and test blobs unchanged. Add exact gate blob `374b503bbf4255651670cea448f8cc92154dd0ef`, diagnostic blob `0e6eebc244d7e871415f50dd86e2652cf10ffd43`, independent synthetic identity join suite (23 scenarios, actual Node subprocesses). Covers route crossings, malformed identities and indices, conflicting native records and sidecar verdicts. New CI not yet observed. No provider/site requests, repair or publication authority.
+
+## 2026-12-07 — Source-pinned reader coverage regression
+
+- Exact TestBench `54ce4f41`, run `47858098146`, job `146764431895`: Node 22.23.5 actual completeness suite and 23/23 identity join scenarios succeeded. Explicit synthetic-only scope.
+- Advance controlled pin to `f4be6dae872e612ac6899f43239f22002f79b2b2`; all four prior source/test blobs unchanged. Add coverage source blob `2ff6b837162ac5433cde88b880d731ae379b9c3e` and 19 synthetic actual Node subprocess cases for canonical route identities, stream bounds, malformed counts, duplicate records, orphan readers and PR/deep policy. CI not yet observed on new TestBench commit. No production provider execution, repair or publication authority.
