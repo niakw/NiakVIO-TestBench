@@ -1,0 +1,34 @@
+name: Official common parser controls
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/ParserControl.kt
+      - tests/client_parser_control.sh
+      - .github/workflows/client-parser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [mobile, desktop]
+    steps:
+      - name: Checkout exact TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compile and run pinned official parser
+        shell: bash
+        env:
+          CLIENT: ${{ matrix.client }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          kotlinc -version
+          java -version
+          bash tests/client_parser_control.sh "$CLIENT" "$RUNNER_TEMP/parser-$CLIENT" | tee "$RUNNER_TEMP/parser-$CLIENT.log"
