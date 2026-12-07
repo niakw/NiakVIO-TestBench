@@ -24,6 +24,15 @@ fun main(args: Array<String>) {
             Triple("http://127.0.0.1:8080/two.vtt", "eng", "English"),
             Triple("http://127.0.0.1:8080/three.vtt", "und", "Unknown"))
     } else stream.externalSubtitles.isEmpty()
+    // Observe malformed input handling separately from successful media identity.
+    val blank = parse("""{"streams":[{"url":"   "}]}""")
+    checks["blank_url_not_direct_playable"] = blank.size == 1 && blank.single().playableDirectUrl == null
+    val absent = parse("""{"streams":[{"url":null,"name":"Metadata only"}]}""")
+    checks["null_url_without_source_rejected"] = absent.isEmpty()
+    val malformed = runCatching { parse("""{"streams":[{"url":{}},{"url":"http://127.0.0.1:8080/control.mp4"}]}""") }
+    checks["malformed_url_parse_failure_as_observed"] = malformed.isFailure
+    val subtitleShape = parse("""{"streams":[{"url":"http://127.0.0.1:8080/control.mp4","subtitles":{}}]}""").single()
+    checks["nonarray_subtitle_ignored"] = subtitleShape.externalSubtitles.isEmpty()
     println("""{"scope":"isolated_official_parser_with_disabled_unrelated_dependencies","client":"${args[0]}","checks":{${checks.entries.joinToString(",") { "\""+it.key+"\":"+it.value }}},"passed":${checks.values.count { it }},"total":${checks.size},"subtitleCount":${stream.externalSubtitles.size},"nativeClientTested":false,"productionRepairs":0,"publicationAuthority":false}""")
     check(checks.values.all { it })
 }

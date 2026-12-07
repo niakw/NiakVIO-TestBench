@@ -1,0 +1,71 @@
+{
+  "scope": "isolated_official_parser_with_disabled_unrelated_dependencies",
+  "testbenchRef": "01a9366d37ab9acc2cf9dae4d4cd395c2765bdcb",
+  "runId": 47837169380,
+  "compiler": "Kotlin JVM 2.4.21",
+  "java": "17.0.21.1",
+  "dependencyVersion": "1.10.0",
+  "observedDependencySha256": {
+    "core": "14d6f27ce28f61ebc4a516d562f911b7bc01cfbe5397fb884c45ea0db044c635",
+    "json": "af1e3e1e8ee3176468e1ec729df853b2066071de94a84c412ad9fa135cb37f3a"
+  },
+  "clients": [
+    {
+      "jobId": 146691027942,
+      "result": {
+        "scope": "isolated_official_parser_with_disabled_unrelated_dependencies",
+        "client": "desktop",
+        "checks": {
+          "direct_url": true,
+          "title": true,
+          "description_fallback": true,
+          "type_normalization": true,
+          "source_identity": true,
+          "fixture_headers": true,
+          "filename_and_size": true,
+          "missing_source_rejected": true,
+          "empty_list": true,
+          "missing_subtitles_empty": true,
+          "subtitle_projection_as_observed": true,
+          "subtitle_fields_as_observed": true
+        },
+        "passed": 12,
+        "total": 12,
+        "subtitleCount": 0,
+        "nativeClientTested": false,
+        "productionRepairs": 0,
+        "publicationAuthority": false
+      }
+    },
+    {
+      "jobId": 146691028399,
+      "result": {
+        "scope": "isolated_official_parser_with_disabled_unrelated_dependencies",
+        "client": "mobile",
+        "checks": {
+          "direct_url": true,
+          "title": true,
+          "description_fallback": true,
+          "type_normalization": true,
+          "source_identity": true,
+          "fixture_headers": true,
+          "filename_and_size": true,
+          "missing_source_rejected": true,
+          "empty_list": true,
+          "missing_subtitles_empty": true,
+          "subtitle_projection_as_observed": true,
+          "subtitle_fields_as_observed": true
+        },
+        "passed": 12,
+        "total": 12,
+        "subtitleCount": 3,
+        "nativeClientTested": false,
+        "productionRepairs": 0,
+        "publicationAuthority": false
+      }
+    }
+  ],
+  "productionRepairs": 0,
+  "nativeClientTested": false,
+  "publicationAuthority": false
+}

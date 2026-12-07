@@ -24,7 +24,14 @@ test "$(git hash-object "$work/files/StreamParser.kt")" = "$parser_blob"
 for name in kotlinx-serialization-core-jvm kotlinx-serialization-json-jvm; do
   curl --fail --silent --show-error --max-time 60 --output "$work/deps/$name.jar" "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/$name/1.10.0/$name-1.10.0.jar"
 done
-sha256sum "$work/deps/"*.jar
+# Lock the bytes observed in both successful CI jobs 47837169380.
+# This is a reproducibility pin, not independent upstream signature verification.
+(
+  cd "$work/deps"
+  printf '%s\n' \
+    '14d6f27ce28f61ebc4a516d562f911b7bc01cfbe5397fb884c45ea0db044c635  kotlinx-serialization-core-jvm.jar' \
+    'af1e3e1e8ee3176468e1ec729df853b2066071de94a84c412ad9fa135cb37f3a  kotlinx-serialization-json-jvm.jar' | sha256sum --check --strict
+)
 cp="$work/deps/kotlinx-serialization-core-jvm.jar:$work/deps/kotlinx-serialization-json-jvm.jar"
 # Explicitly disable unrelated app dependencies. Do not stub the parser or models.
 cat > "$work/files/AppFeaturePolicy.kt" <<'EOF'
