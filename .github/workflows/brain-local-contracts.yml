@@ -36,6 +36,8 @@ jobs:
             scripts/brain_network_memory.py
             scripts/rank_provider_repair_difficulty.py
             .github/workflows/provider-fast-repair.yml
+            scripts/early_fast_repair_preflight.sh
+            scripts/dispatch_learning_family_cohorts.sh
           sparse-checkout-cone-mode: false
       - name: Verify source hashes and execute local-only contracts
         shell: bash
@@ -60,6 +62,8 @@ jobs:
           test "$(git hash-object scripts/brain_network_memory.py)" = "988b86aa65d25f9dd989a206ba0a26b55e591e27"
           test "$(git hash-object scripts/rank_provider_repair_difficulty.py)" = "373bd6939294386db972d8d1517a9988614ed5de"
           test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "270bd074dd735ca3833b077fbf99e248331b8346"
+          test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "716dcc1d72b6ed5e6b84b73bf7ee3bffb8208e30"
+          test "$(git hash-object scripts/dispatch_learning_family_cohorts.sh)" = "97de745933dfa1905c02ac14a37313962830b2e3"
           python3 tests/provider_fast_repair_separation_test.py
           echo 'FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0'
           echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'

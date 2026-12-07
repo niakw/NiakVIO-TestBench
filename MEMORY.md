@@ -106,3 +106,7 @@
 ## 2026-12-07 — Strict Fast Repair retest acceptance control
 
 - Advance synthetic-only qualification pin to `13c75d8eba23d60ce8b1236a8f369657c07be891`, retaining all six prior exact source blobs and the successful controlled Brain compiler replay. Add the source-pinned Fast Repair acceptance function and its regression test, with four dependencies/workflow hash-checked. A preserved FULL OK alone cannot certify a repaired program; require same-run ledger and raw verified identity on exact SHA. Does not execute provider/network/native playback. CI pending.
+
+## 2026-12-07 — Retest acceptance qualification harness fixture recovery
+
+- TestBench run `47872499949` on pin `13c75d8` confirmed 38/38 coordinates, typed compiler, and 2/2 offline sibling repair, then failed solely because sparse-checkout omitted `scripts/early_fast_repair_preflight.sh` (the production separation contract reads it and the cohort dispatcher). Add the two missing read-only exact-source paths with blob pins; no gate relaxed, no provider code or native testing. Requalification pending.
