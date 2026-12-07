@@ -1,0 +1,29 @@
+{
+  "scope": "synthetic_observation_memory_only",
+  "niakvioRef": "6972975761ffbf4493288920efa32f1fbe7c262b",
+  "sourceBlob": "9970fa64bd821a3e6c4471475a6f20aae03e909d",
+  "testBlob": "6a0d6c2b74b406252dad9dc65caac0c622fc6269",
+  "checks": {
+    "short_success_does_not_override_long_failure": true,
+    "generation_only_keeps_executed_evidence": true,
+    "generation_updates_seen_not_observed": true,
+    "stale_replay_cannot_replace_observation": true,
+    "executed_evidence_replaces_generation_only": true,
+    "invalid_timestamp_cannot_replace_dated_observation": true,
+    "new_observation_removes_old_network_evidence": true,
+    "incoming_evidence_deep_copied": true
+  },
+  "passed": 8,
+  "total": 8,
+  "fixtureFrames": {
+    "good5": 50,
+    "good30": 300,
+    "late5": 50,
+    "late30": 118,
+    "short5": 30
+  },
+  "productionRepairs": 0,
+  "brainGenerationTested": false,
+  "nativeClientTested": false,
+  "liveMemoryWritten": false
+}

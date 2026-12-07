@@ -22,3 +22,9 @@
 - Parent e0972e71; previous CI DNS 47828021532 and media 47828021409 successful. NiakVIO observed main 85cb0ddd09280a9c49e4b52ec550eb31a4d8754c at start. Local 9/9 duration checks and 37/37 previous checks/groups passed. Good HLS 5/30 media seconds decoded 50/300 frames, late broken segment 50/118, short MP4 only 30/50 despite exit zero. Both bad segment and playlist HTTP 200; no native playback claim. Tested blobs 75509bbffd37d2d83b2f2b248b2d4e1eab02d8ec and d8ffa176d20bf8b20db92691c3222756c8e5068c. Local owned HTTP HEAD blocked at DNS. Report records actual local observations. No production repair or live Brain memory write. DNSRobot HTTP integration not completed; previous refusal remains unresolved.
 
 - Added regression for paused DNSRobot calls after prior refusal, 8/8 DNS groups; updated combined total 47/47. Actual local direct DNS controls remain unavailable, DNSRobot observations skipped rather than retried. Exact new DNS blobs 19a89fb57a6bd1939af54184b015b1b6acc24a2e, be63bfc5cb36a5510d0963d84090b2cba336f384.
+
+## 2026-12-07 — Observation-memory evidence integrity
+
+- TestBench parent a7176037; previous DNS run 47830501981 and media run 47830501954 both successful. NiakVIO observed main 6972975761ffbf4493288920efa32f1fbe7c262b, census-only advance over 85cb0ddd. Census 47829745902: 98 providers, 93 tested, 5 carried FULL OK, zero freshly verified, 8 HARNESS MISMATCH. Decoder blob unchanged.
+- Actual module brain_observation_memory.py blob 9970fa64bd821a3e6c4471475a6f20aae03e909d verified, local test blob 6a0d6c2b74b406252dad9dc65caac0c622fc6269. Eight of eight assertions passed using freshly generated local duration-control evidence (50/300/50/118/30 frames). No production writes, generation or native playback. Test checks evidence integrity, not a repair or learning efficacy.
+- DNSRobot refusal remains respected. Existing production manifests and Brain memory not modified by this pass.

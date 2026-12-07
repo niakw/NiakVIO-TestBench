@@ -23,6 +23,15 @@ jobs:
           persist-credentials: false
           sparse-checkout: scripts/media_sample_decode.cjs
           sparse-checkout-cone-mode: false
+      - name: Checkout pinned observation memory source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6972975761ffbf4493288920efa32f1fbe7c262b
+          path: sources/observation
+          persist-credentials: false
+          sparse-checkout: scripts/brain_observation_memory.py
+          sparse-checkout-cone-mode: false
       - name: Install media tools
         run: |
           sudo apt-get update
@@ -37,5 +46,6 @@ jobs:
           python3 tests/range_control.py
           python3 tests/duration_control.py
           python3 tests/identity_control.py --decoder sources/niakvio/scripts/media_sample_decode.cjs
+          python3 tests/observation_control.py --observation-module sources/observation/scripts/brain_observation_memory.py
       - name: Observe direct HTTP response of bench repository
         run: python3 tests/http_control.py
