@@ -39,3 +39,7 @@ Run `python3 tests/range_control.py`. A generated non-faststart MP4 is served wi
 ## Decoded-content identity negative controls
 
 Run `python3 tests/identity_control.py --decoder /path/to/niakvio/scripts/media_sample_decode.cjs`. The real NiakVIO decoder from 3ae4a2d5 is checked against blob 9c143e2abe189aaa93dc2bffe38fbb8eef58eb36 before execution. Three generated two-second MP4s share dimensions, frame count and audio language labels. All pass one-frame decoding; full raw-video and PCM digest comparisons distinguish wrong video and swapped audio. This is a known-fixture oracle, not a general film-identification technique. Local result: 7/7, Python 3.13.5, FFmpeg 7.1.5, Node 22.16.0, tested script blob b8f19b7c2a6a131c9670f3f9961b8e34cf8598ac. No production repair or native playback. CI checks out only the pinned decoder source; no live provider runtime is executed.
+
+## Limited NuvioTV contract audit
+
+See `reports/tv-source-audit.json` and `MEMORY.md`. Direct file comparisons confirm the positional plugin call and timeout are unchanged, but transport defaults, result projection and repository orchestration changed. This is not a full compatibility audit or native test. All four media suites reran locally on the exact script blobs (30/30).

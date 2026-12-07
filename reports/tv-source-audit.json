@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "scope": "limited_source_contract_review",
+  "repository": "NuvioMedia/NuvioTV",
+  "auditedRef": "67bbb3c3f3be2235e3abb7fda9c4670f97df8448",
+  "observedRef": "100632ba5e4240ee6336ac387fb3db362dab6a4e",
+  "comparison": {
+    "commitsAhead": 847,
+    "filesReturned": 300,
+    "completeFileInventory": false
+  },
+  "observations": [
+    {
+      "component": "PluginRuntime",
+      "finding": "Positional getStreams call unchanged in both exact files; plugin timeout 60000 ms unchanged. Default HTTP user-agent construction changed; result projection changed.",
+      "status": "source_change_observed"
+    },
+    {
+      "component": "StreamRepositoryImpl",
+      "finding": "Repository method and search-session orchestration changed; declared stream type now projected. New source grouping and cache configuration paths warrant regression qualification.",
+      "status": "source_change_observed"
+    },
+    {
+      "component": "Plugin model",
+      "finding": "Direct comparison of exact files confirms additive result fields and declared type projection; diff summary alone did not expose the change.",
+      "status": "source_change_observed"
+    },
+    {
+      "component": "Subtitle model and IPv4FirstDns",
+      "finding": "Exact Git blobs unchanged in the two refs.",
+      "status": "same_blob"
+    }
+  ],
+  "nativeExecution": false,
+  "compatibility": "not_requalified",
+  "publicationAuthority": false,
+  "limitations": [
+    "Only five source files were checked; compare response limited to 300 files.",
+    "No build or native run of new client.",
+    "No conclusion on current playback or provider functionality."
+  ]
+}
