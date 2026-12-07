@@ -1,0 +1,26 @@
+name: Controlled media qualification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout bench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Record versions and qualify local media
+        run: |
+          python3 --version
+          ffmpeg -version | head -n 1
+          git rev-parse HEAD
+          python3 tests/media_control.py
