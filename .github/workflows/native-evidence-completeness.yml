@@ -1,0 +1,41 @@
+name: Native evidence completeness controls
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-evidence-completeness.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  completeness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout pinned completeness source and regression suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 1a809fc9fc9da54a9bec4f330f0a7ea3f5959807
+          path: sources/completeness
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/native_evidence_completeness.cjs
+            tests/native_evidence_completeness_test.cjs
+          sparse-checkout-cone-mode: false
+      - name: Verify source identity and execute actual Node suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/completeness
+          test "$(git rev-parse HEAD)" = "1a809fc9fc9da54a9bec4f330f0a7ea3f5959807"
+          test "$(git hash-object scripts/native_evidence_completeness.cjs)" = "b3894684bfdeee8309314068dbc9a416bc853318"
+          test "$(git hash-object tests/native_evidence_completeness_test.cjs)" = "f0ce2716b04a1fa014e40752f5ce44ddae7539e0"
+          node --version
+          node tests/native_evidence_completeness_test.cjs
+          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=1a809fc9fc9da54a9bec4f330f0a7ea3f5959807 source_blob=b3894684bfdeee8309314068dbc9a416bc853318 suite_blob=f0ce2716b04a1fa014e40752f5ce44ddae7539e0 native_client_tested=false repairs=0 publication_authority=false'
