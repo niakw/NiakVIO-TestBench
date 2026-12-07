@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 1453fde879a96a9ab6213570b7e869dfc478d982
+          ref: caaa856e9a09fa0d515ebd4a9ec0080e0afb5a36
           path: sources/completeness
           persist-credentials: false
           sparse-checkout: |
@@ -31,6 +31,8 @@ jobs:
             scripts/gate_native_identity_playback_join.cjs
             scripts/native_player_diagnostics.cjs
             scripts/gate_native_reader_coverage.cjs
+            scripts/gate_native_reader_result.cjs
+            tests/native_reader_gate_test.py
           sparse-checkout-cone-mode: false
       - name: Verify source identity and execute actual Node suite
         shell: bash
@@ -38,12 +40,12 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/completeness
-          test "$(git rev-parse HEAD)" = "1453fde879a96a9ab6213570b7e869dfc478d982"
+          test "$(git rev-parse HEAD)" = "caaa856e9a09fa0d515ebd4a9ec0080e0afb5a36"
           test "$(git hash-object scripts/native_evidence_completeness.cjs)" = "e74dad9de90c9a20480c34bbc2ce728fce50ebe0"
           test "$(git hash-object tests/native_evidence_completeness_test.cjs)" = "dd6aba6c0016c50ba64b85d0854e0cdee457d41c"
           node --version
           node tests/native_evidence_completeness_test.cjs
-          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=1453fde879a96a9ab6213570b7e869dfc478d982 source_blob=e74dad9de90c9a20480c34bbc2ce728fce50ebe0 suite_blob=dd6aba6c0016c50ba64b85d0854e0cdee457d41c native_client_tested=false repairs=0 publication_authority=false'
+          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=caaa856e9a09fa0d515ebd4a9ec0080e0afb5a36 source_blob=e74dad9de90c9a20480c34bbc2ce728fce50ebe0 suite_blob=dd6aba6c0016c50ba64b85d0854e0cdee457d41c native_client_tested=false repairs=0 publication_authority=false'
       - name: Verify identity gate bytes and execute synthetic route and conflict cases
         shell: bash
         run: |
@@ -57,3 +59,12 @@ jobs:
           set -euo pipefail
           test "$(git -C sources/completeness hash-object scripts/gate_native_reader_coverage.cjs)" = "2ff6b837162ac5433cde88b880d731ae379b9c3e"
           node tests/native_reader_coverage_scope.cjs sources/completeness/scripts/gate_native_reader_coverage.cjs
+      - name: Verify reader result source and execute its production regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd sources/completeness
+          test "$(git hash-object scripts/gate_native_reader_result.cjs)" = "f4710b486381c6aaceb16dbceb5d5b3d130d9387"
+          test "$(git hash-object tests/native_reader_gate_test.py)" = "ab4dccb09e757d27282fe1ca2e67c5f7b568033e"
+          python3 tests/native_reader_gate_test.py
+          echo 'FIELD_TESTBENCH_READER_RESULT scope=synthetic_only native_client_tested=false repairs=0 publication_authority=false'

@@ -89,3 +89,8 @@
 ## 2026-12-07 — Final source pin for duplicate terminal evidence
 
 - Advance controlled pin to `1453fde879a96a9ab6213570b7e869dfc478d982`. New completeness source blob `e74dad9de90c9a20480c34bbc2ce728fce50ebe0`, regression suite blob `dd6aba6c0016c50ba64b85d0854e0cdee457d41c`; exact identity join, diagnostic and reader coverage blobs unchanged. The production suite now includes 137 synthetic assertions (V8 emulated dependencies passed). Actual Node execution of this revised suite and the independent 19 coverage cases must be checked on the new TestBench SHA. No native client or repair authority.
+
+## 2026-12-07 — Reader diagnostic identity regression
+
+- Exact TestBench `f96bb326` run `47860880538`, job `146774356605`, Node 22.23.5: 137-assertion production completeness suite, 23 identity joins and 19 coverage cases succeeded; source blobs verified. No native playback or repair authority.
+- Advance controlled pin to `caaa856e9a09fa0d515ebd4a9ec0080e0afb5a36`; prior five source/test blobs unchanged. Add exact reader result gate `f4710b486381c6aaceb16dbceb5d5b3d130d9387` and standalone production Python/Node subprocess test `ab4dccb09e757d27282fe1ca2e67c5f7b568033e`. New independent CI pending. No provider/site requests, repair or publication authority.
