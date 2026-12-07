@@ -98,3 +98,7 @@
 ## 2026-12-07 — Isolated Brain evidence/compiler contracts
 
 - Added a read-only source-pinned local contract workflow at NiakVIO `6180bbfd45c3d6700f9cc0a263db8a32eb439bae`. It runs the 38-case fixture identity regression and the existing pure compiler contract with preconstructed synthetic input; exact four blob hashes checked. This qualifies input validation and compiler behavior only, not autonomous generation, materialization, production access, native playback or repair. CI pending. No new operational repair code or provider activity.
+
+## 2026-12-07 — Source-pinned closed-loop controlled Brain compiler replay
+
+- Advance read-only synthetic Brain qualification pin from 6180bbfd to `dcdeffdddbba0d8099ba8e86d2fd56e4e5066af4`. Add production typed generator `3c8d71cf020afccfd8df769e04ced58cebde0bf5` and controlled closed-loop test `27f9b443084cbe338065a3b7f28f3c7fd0b335e7`: generated program bytes, local rematerialization, two sibling fixtures, wrong-content negative, subprocess execution, temporary experience record. Blueprint is constructed test input; no LLM candidate, provider access, official client replay or publication authority. Workflow CI not yet verified.
