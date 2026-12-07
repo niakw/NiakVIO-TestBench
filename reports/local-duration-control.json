@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "scope": "synthetic_loopback_only",
+  "parentRef": "e0972e719173be45db16559afd9c745729788879",
+  "durationBlob": "75509bbffd37d2d83b2f2b248b2d4e1eab02d8ec",
+  "httpBlob": "d8ffa176d20bf8b20db92691c3222756c8e5068c",
+  "python": "3.13.5",
+  "ffmpeg": "7.1.5",
+  "durationChecks": {
+    "passed": 9,
+    "total": 9
+  },
+  "observations": {
+    "good5": {
+      "exitCode": 0,
+      "frames": 50,
+      "expectedFrames": 50,
+      "wallSeconds": 0.107
+    },
+    "good30": {
+      "exitCode": 0,
+      "frames": 300,
+      "expectedFrames": 300,
+      "wallSeconds": 0.148
+    },
+    "late5": {
+      "exitCode": 0,
+      "frames": 50,
+      "expectedFrames": 50,
+      "wallSeconds": 0.144
+    },
+    "late30": {
+      "exitCode": 183,
+      "frames": 118,
+      "expectedFrames": 300,
+      "wallSeconds": 0.094
+    },
+    "short5": {
+      "exitCode": 0,
+      "frames": 30,
+      "expectedFrames": 50,
+      "wallSeconds": 0.08
+    }
+  },
+  "httpFixtureStatuses": {
+    "playlist": 200,
+    "badSegment": 200,
+    "missing": 404
+  },
+  "localOwnedHttp": {
+    "state": "dns_unavailable",
+    "status": null,
+    "elapsedMs": 12
+  },
+  "localRegression": {
+    "media": 7,
+    "transport": 10,
+    "range": 6,
+    "identity": 7,
+    "dnsGroups": 8,
+    "duration": 9,
+    "total": 47
+  },
+  "productionRepairs": 0,
+  "nativeClientTested": false,
+  "dnsRefusalRegression": {
+    "passed": true,
+    "automaticDnsRobotRequests": 0,
+    "controlBlob": "19a89fb57a6bd1939af54184b015b1b6acc24a2e",
+    "testBlob": "be63bfc5cb36a5510d0963d84090b2cba336f384",
+    "liveLocalState": "inconclusive"
+  }
+}

@@ -67,6 +67,20 @@ class DNSControl(unittest.TestCase):
                 self.assertFalse(actual['publicationAuthority'])
                 self.assertFalse(actual['playbackTested'])
 
+    def test_prior_refusal_not_retried(self):
+        import contextlib
+        import io
+        import json
+        with patch('dns_control.system', return_value=d.result('unavailable')), \
+             patch('dns_control.external', return_value=d.result('unavailable')) as call, \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            d.main()
+        self.assertEqual(call.call_count, 4)
+        self.assertTrue(all(c.args[0] == 'direct' for c in call.call_args_list))
+        for record in json.loads(output.getvalue())['records'].values():
+            self.assertEqual(record['external']['dnsrobot_google']['state'], 'skipped_prior_http_403')
+            self.assertFalse(record['complete'])
+
     def test_fixed_target(self):
         with patch('dns_control.urllib.request.build_opener') as opener:
             opener.return_value.open.side_effect = TimeoutError()

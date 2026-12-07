@@ -130,8 +130,12 @@ def main():
     output = {'scope': 'fixed_infrastructure_control', 'host': HOST, 'records': {}}
     for kind in ('A', 'AAAA'):
         local = system(kind)
-        observations = {f'{source}_{resolver}': external(source, resolver, kind)
-                        for source in ('dnsrobot', 'direct') for resolver in DIRECT}
+        # DNSRobot returned 403 from the runner. Preserve the adapter and the
+        # distinction in evidence, but do not repeat refused calls automatically.
+        observations = {f'dnsrobot_{resolver}': result('skipped_prior_http_403')
+                        for resolver in DIRECT}
+        observations.update({f'direct_{resolver}': external('direct', resolver, kind)
+                             for resolver in DIRECT})
         output['records'][kind] = {'system': local, 'external': observations, **compare(local, observations)}
     print(json.dumps(output, indent=2, sort_keys=True))
 

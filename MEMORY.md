@@ -16,3 +16,9 @@
 
 - CI exact SHA 22d5904711663521282c6c180f73142100d9b0ba: DNS run 47827749345 job 146658339919 and media run 47827749110 succeeded. Read actual job logs, persisted the extracted observation in reports/ci-dns-47827749345.json. System, direct Google and direct Cloudflare resolved A; direct AAAA answers were NODATA; system AAAA unavailable. All four DNSRobot requests returned HTTP 403. API integration executed but successful live DNSRobot response remains unverified. No retry or circumvention of refusal. Address differences on GitHub are observations, not proof of failure.
 - Concurrent NiakVIO main advanced to c09b974df4c1130ddaa1b2774b8e4afed35dd10b, census-only commit from 3ae4a2d5. Run 47826763801: 98 providers, 93 tested, 5 carried FULL OK, zero freshly verified, acceptance target 74 not reached. Decoder blob unchanged. No production changes made by this bench pass.
+
+## 2026-12-07 — Duration and HTTP availability controls
+
+- Parent e0972e71; previous CI DNS 47828021532 and media 47828021409 successful. NiakVIO observed main 85cb0ddd09280a9c49e4b52ec550eb31a4d8754c at start. Local 9/9 duration checks and 37/37 previous checks/groups passed. Good HLS 5/30 media seconds decoded 50/300 frames, late broken segment 50/118, short MP4 only 30/50 despite exit zero. Both bad segment and playlist HTTP 200; no native playback claim. Tested blobs 75509bbffd37d2d83b2f2b248b2d4e1eab02d8ec and d8ffa176d20bf8b20db92691c3222756c8e5068c. Local owned HTTP HEAD blocked at DNS. Report records actual local observations. No production repair or live Brain memory write. DNSRobot HTTP integration not completed; previous refusal remains unresolved.
+
+- Added regression for paused DNSRobot calls after prior refusal, 8/8 DNS groups; updated combined total 47/47. Actual local direct DNS controls remain unavailable, DNSRobot observations skipped rather than retried. Exact new DNS blobs 19a89fb57a6bd1939af54184b015b1b6acc24a2e, be63bfc5cb36a5510d0963d84090b2cba336f384.

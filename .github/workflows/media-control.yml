@@ -35,4 +35,7 @@ jobs:
           python3 tests/media_control.py
           python3 tests/transport_control.py
           python3 tests/range_control.py
+          python3 tests/duration_control.py
           python3 tests/identity_control.py --decoder sources/niakvio/scripts/media_sample_decode.cjs
+      - name: Observe direct HTTP response of bench repository
+        run: python3 tests/http_control.py
