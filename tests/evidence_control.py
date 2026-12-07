@@ -4,6 +4,8 @@ import argparse
 from copy import deepcopy
 import hashlib
 import json
+import math
+import re
 from pathlib import Path
 import subprocess
 
@@ -42,8 +44,42 @@ def unique(pairs):
     return result
 
 
+def reject_constant(value):
+    raise ValueError('non-finite JSON constant')
+
+
 def load(path):
-    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique)
+    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique,
+                      parse_constant=reject_constant)
+
+
+def validate_raw_types(reports):
+    transport = reports['transport']['decoded_video_frames']
+    require(all(type(v) is int for v in transport.values()), 'transport: non-integer frames')
+    ran = reports['range']
+    for key in ('full_decode', 'seek_decode', 'no_range_decode'):
+        row = ran[key]
+        require(isinstance(row, list) and len(row) == 2 and all(type(v) is int for v in row)
+                and row[1] >= 0, 'range: invalid decode pair')
+    for row in reports['duration']['decode'].values():
+        require(type(row['frames']) is int and type(row['expectedFrames']) is int
+                and 0 <= row['frames'] <= row['expectedFrames'], 'duration: invalid frames')
+        wall = row['wallSeconds']
+        require(type(wall) in (int, float) and math.isfinite(wall) and wall >= 0,
+                'duration: invalid elapsed time')
+    identity = reports['identity']
+    for row in identity['sampleDecoder']:
+        require(row['attempted'] is True and type(row['framesDecoded']) is int,
+                'identity: invalid decoder result types')
+    for row in identity['observations']:
+        require(row['shape'] == [320, 180] and all(type(v) is int for v in row['shape'])
+                and type(row['frames']) is int and row['frames'] == 50
+                and type(row['duration']) in (int, float) and row['duration'] == 2
+                and row['languages'] == ['eng', 'fra'], 'identity: fixture metadata mismatch')
+        audio = row['audioSha256']
+        require(isinstance(audio, list) and len(audio) == 2, 'identity: invalid audio digest count')
+        require(all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v)
+                    for v in [row['videoSha256'], *audio]), 'identity: invalid digest')
 
 
 def validate(reports):
@@ -60,6 +96,7 @@ def validate(reports):
         if name in PINS:
             ref, key, blob = PINS[name]
             require(r.get('niakvioRef') == ref and r.get(key) == blob, f'{name}: source pin mismatch')
+    validate_raw_types(reports)
     require(reports['transport']['decoded_video_frames'] == {'mp4': 50, 'hls': 50, 'second_audio': 50}, 'transport: frame mismatch')
     ran = reports['range']
     require(ran['full_decode'] == [0, 100] and ran['seek_decode'] == [0, 25] and ran['no_range_decode'][0] != 0 and ran['no_range_decode'][1] < 100, 'range: inconsistent decode')
@@ -85,6 +122,15 @@ def validate(reports):
 
 def negative_controls(reports):
     mutations = [
+        ('negative_range_frames', lambda x: x['range']['no_range_decode'].__setitem__(1, -1)),
+        ('float_transport_frames', lambda x: x['transport']['decoded_video_frames'].update(mp4=50.0)),
+        ('boolean_range_exit', lambda x: x['range']['full_decode'].__setitem__(0, False)),
+        ('wrong_identity_metadata', lambda x: x['identity']['observations'][0].update(frames=1)),
+        ('malformed_identity_digest', lambda x: x['identity']['observations'][1].update(videoSha256='bad')),
+        ('nonboolean_decoder_flag', lambda x: x['identity']['sampleDecoder'][0].update(attempted=1)),
+        ('overbudget_duration_frames', lambda x: x['duration']['decode']['late30'].update(frames=999)),
+        ('negative_wall_seconds', lambda x: x['duration']['decode']['good30'].update(wallSeconds=-1)),
+        ('nonfinite_wall_seconds', lambda x: x['duration']['decode']['good30'].update(wallSeconds=float('nan'))),
         ('missing_suite', lambda x: x.pop('range')),
         ('wrong_scope', lambda x: x['media'].update(scope='production')),
         ('boolean_counter', lambda x: x['media'].update(passed=True)),
@@ -117,6 +163,12 @@ def negative_controls(reports):
         checks['duplicate_json_key'] = True
     else:
         checks['duplicate_json_key'] = False
+    try:
+        json.loads('{"x": NaN}', object_pairs_hook=unique, parse_constant=reject_constant)
+    except ValueError:
+        checks['nonfinite_json_constant'] = True
+    else:
+        checks['nonfinite_json_constant'] = False
     return checks
 
 
