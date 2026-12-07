@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scope": "synthetic_loopback_only",
+  "testedRef": "109f5d067288a6ee15fbc5e97944f4cc392e4bc0",
+  "python": "3.13.5",
+  "ffmpeg": "7.1.5",
+  "suites": [
+    {
+      "path": "tests/media_control.py",
+      "blob": "bb337d572c66245ab2c3d77f82118384b3530144",
+      "passed": 7,
+      "total": 7
+    },
+    {
+      "path": "tests/transport_control.py",
+      "blob": "e515d89be15fecff009214cc06d710fd4d8c0572",
+      "passed": 10,
+      "total": 10,
+      "decodedFrames": {
+        "mp4": 50,
+        "hls": 50,
+        "secondAudio": 50
+      },
+      "fixtureSha256": "d854c04dc0a362b7f590c4f6a95010807f90adfc05f21cf775b6360f0800b120"
+    },
+    {
+      "path": "tests/range_control.py",
+      "blob": "2fe2782acb75dc7250cb85a8a84f59fc1fe40817",
+      "passed": 6,
+      "total": 6,
+      "decodedFrames": {
+        "full": 100,
+        "seek": 25,
+        "noRange": 0
+      },
+      "noRangeExit": 251,
+      "rangeRequests": 4
+    }
+  ],
+  "passed": 23,
+  "total": 23,
+  "productionRepairs": 0,
+  "nativeClientTested": false,
+  "brainGenerationTested": false
+}

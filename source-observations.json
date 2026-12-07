@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "niakvio": {
+    "repository": "niakw/NiakVIO",
+    "observedRef": "3ae4a2d59578e90af40015a310cfe8dc8de225dc"
+  },
+  "clients": [
+    {
+      "repository": "NuvioMedia/NuvioTV",
+      "branch": "dev",
+      "auditedRef": "67bbb3c3f3be2235e3abb7fda9c4670f97df8448",
+      "observedRef": "100632ba5e4240ee6336ac387fb3db362dab6a4e",
+      "compatibility": "not_requalified",
+      "files": [
+        {
+          "path": "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt",
+          "auditedBlob": "7c9c204a9a7a143ec19951b9d1f647c2aa00e9bf",
+          "observedBlob": "e7fde430e49da3e95e7e1e75926a85fb84bec20b"
+        },
+        {
+          "path": "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt",
+          "auditedBlob": "16724e45b2fda59d200d7504c5dd62b6134ac940",
+          "observedBlob": "eecc568ef36bec6a3e8480b2e86e0713187b3b2a"
+        },
+        {
+          "path": "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt",
+          "auditedBlob": "d5d375f05f829954d40ffa184a7341a71d9be24a",
+          "observedBlob": "db7ca1f72fd64d43550eb875d30498ab19136bc0"
+        },
+        {
+          "path": "app/src/main/java/com/nuvio/tv/domain/model/Subtitle.kt",
+          "auditedBlob": "f704a54ec629c36208511afaa76d488c764b10d0",
+          "observedBlob": "f704a54ec629c36208511afaa76d488c764b10d0"
+        },
+        {
+          "path": "app/src/main/java/com/nuvio/tv/core/network/IPv4FirstDns.kt",
+          "auditedBlob": "8c87b55cbd1b320f5ad0262a6898d62dad6ec30b",
+          "observedBlob": "8c87b55cbd1b320f5ad0262a6898d62dad6ec30b"
+        }
+      ]
+    },
+    {
+      "repository": "NuvioMedia/NuvioMobile",
+      "branch": "cmp-rewrite",
+      "auditedRef": "dd0e84704df5e4d746e28b9d6556305332ff3483",
+      "observedRef": "4d1dbf79cc6f8288e5d60da8b88fcaa0694e91e0",
+      "compatibility": "not_requalified"
+    },
+    {
+      "repository": "NuvioMedia/NuvioDesktop",
+      "branch": "Dev",
+      "auditedRef": "c0eb7bfa7c74820bd189a63a48ae364af8bb3058",
+      "observedRef": "61ffbf9fe212bd64c37b58e6b60d891076bd3d21",
+      "compatibility": "not_requalified"
+    }
+  ],
+  "nativeExecution": false,
+  "publicationAuthority": false
+}

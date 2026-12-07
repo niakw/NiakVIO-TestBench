@@ -26,8 +26,12 @@ Python 3.13.5 / FFmpeg 7.1.5: 7/7 local controls passed; tested script Git blob 
 
 ## Direct HTTP transport control
 
-Run `python3 tests/transport_control.py`. FFmpeg reads generated MP4 and HLS directly from loopback HTTP. The report checks 50 decoded frames on each path, both audio tracks, HLS segment requests, subtitle content/language and dimensions. Initial non-faststart MP4 failed on the simple HTTP server (no Range support); faststart fixed the fixture. HTTP seeking remains unqualified. Local result: 10/10, Python 3.13.5, FFmpeg 7.1.5, tested script blob e515d89be15fecff009214cc06d710fd4d8c0572. The preceding 7-check suite's CI succeeded on 0af24d47 (run 47823234074). No Brain mutation or native client execution claimed.
+Run `python3 tests/transport_control.py`. FFmpeg reads generated MP4 and HLS directly from loopback HTTP. The report checks 50 decoded frames on each path, both audio tracks, HLS segment requests, subtitle content/language and dimensions. Initial non-faststart MP4 failed on the simple HTTP server (no Range support); faststart fixed the fixture. HTTP seeking is qualified separately below on a controlled fixture. Local result: 10/10, Python 3.13.5, FFmpeg 7.1.5, tested script blob e515d89be15fecff009214cc06d710fd4d8c0572. The preceding 7-check suite's CI succeeded on 0af24d47 (run 47823234074). No Brain mutation or native client execution claimed.
 
 ## HTTP Range and seek control
 
 Run `python3 tests/range_control.py`. A generated non-faststart MP4 is served with and without Range support over loopback. Local results: 6/6 checks on Python 3.13.5 / FFmpeg 7.1.5; full decode 100 frames, seek at 2 s for 1 s 25 frames, disabled Range exit 251 / zero frames, four observed Range-capable playback requests. Tested blob 2fe2782acb75dc7250cb85a8a84f59fc1fe40817. This isolates an HTTP capability from media validity; it does not certify external transports or native Nuvio clients.
+
+## Source observations and reproducible evidence
+
+`source-observations.json` distinguishes the NiakVIO-recorded audited client refs from the observed upstream heads. All three differ; 3 of 5 checked NuvioTV files changed. No compatibility promotion or native execution inferred. `reports/local-media-109f5d06.json` records the full 23/23 synthetic loopback regression at the exact tested ref, with script blob identities and actual frame counts. The DNS checkout remains unavailable in the local sandbox; the isolated source files match their Git blobs.
