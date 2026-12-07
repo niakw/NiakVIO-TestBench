@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/native-evidence-completeness.yml
+      - tests/native_identity_join_scope.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,12 +21,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 1a809fc9fc9da54a9bec4f330f0a7ea3f5959807
+          ref: c8b3cca137af39fba86e86818d09320444800010
           path: sources/completeness
           persist-credentials: false
           sparse-checkout: |
             scripts/native_evidence_completeness.cjs
             tests/native_evidence_completeness_test.cjs
+            scripts/gate_native_identity_playback_join.cjs
+            scripts/native_player_diagnostics.cjs
           sparse-checkout-cone-mode: false
       - name: Verify source identity and execute actual Node suite
         shell: bash
@@ -33,9 +36,16 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/completeness
-          test "$(git rev-parse HEAD)" = "1a809fc9fc9da54a9bec4f330f0a7ea3f5959807"
+          test "$(git rev-parse HEAD)" = "c8b3cca137af39fba86e86818d09320444800010"
           test "$(git hash-object scripts/native_evidence_completeness.cjs)" = "b3894684bfdeee8309314068dbc9a416bc853318"
           test "$(git hash-object tests/native_evidence_completeness_test.cjs)" = "f0ce2716b04a1fa014e40752f5ce44ddae7539e0"
           node --version
           node tests/native_evidence_completeness_test.cjs
-          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=1a809fc9fc9da54a9bec4f330f0a7ea3f5959807 source_blob=b3894684bfdeee8309314068dbc9a416bc853318 suite_blob=f0ce2716b04a1fa014e40752f5ce44ddae7539e0 native_client_tested=false repairs=0 publication_authority=false'
+          echo 'FIELD_TESTBENCH_COMPLETENESS scope=synthetic_native_evidence_only niakvio_sha=c8b3cca137af39fba86e86818d09320444800010 source_blob=b3894684bfdeee8309314068dbc9a416bc853318 suite_blob=f0ce2716b04a1fa014e40752f5ce44ddae7539e0 native_client_tested=false repairs=0 publication_authority=false'
+      - name: Verify identity gate bytes and execute synthetic route and conflict cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/completeness hash-object scripts/gate_native_identity_playback_join.cjs)" = "374b503bbf4255651670cea448f8cc92154dd0ef"
+          test "$(git -C sources/completeness hash-object scripts/native_player_diagnostics.cjs)" = "0e6eebc244d7e871415f50dd86e2652cf10ffd43"
+          node tests/native_identity_join_scope.cjs sources/completeness/scripts/gate_native_identity_playback_join.cjs

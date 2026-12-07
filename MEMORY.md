@@ -75,3 +75,8 @@
 ## 2026-12-07 — Independent exact-source completeness regression
 
 - NiakVIO pin `1a809fc9fc9da54a9bec4f330f0a7ea3f5959807`, source blob `b3894684bfdeee8309314068dbc9a416bc853318`, regression suite blob `f0ce2716b04a1fa014e40752f5ce44ddae7539e0`. New independent workflow runs the production synthetic completeness suite with actual Node, verified exact Git bytes and read-only checkout. No provider execution, transport probes, client playback, Brain generation, or production publication. This avoids dependence on the separate release upstream guard for this unit-test scope. Prior V8 emulated-dependency check passed 104 assertions; actual Node CI not yet observed for this new workflow. No functional provider repair or native playback inferred.
+
+## 2026-12-07 — Actual completeness CI and identity join regression
+
+- Exact TestBench `e67ca3b3`, run `47852250800`, job `146743709359`: actual Node v22.23.5, pinned production `1a809fc9`, source and suite blob identity verified; full synthetic completeness suite SUCCESS. Other two triggered TestBench workflows also SUCCESS. No native client or repair authority. Log marker explicitly states native_client_tested=false repairs=0 publication_authority=false.
+- Advance controlled source pin to `c8b3cca137af39fba86e86818d09320444800010`; completeness source and test blobs unchanged. Add exact gate blob `374b503bbf4255651670cea448f8cc92154dd0ef`, diagnostic blob `0e6eebc244d7e871415f50dd86e2652cf10ffd43`, independent synthetic identity join suite (23 scenarios, actual Node subprocesses). Covers route crossings, malformed identities and indices, conflicting native records and sidecar verdicts. New CI not yet observed. No provider/site requests, repair or publication authority.
