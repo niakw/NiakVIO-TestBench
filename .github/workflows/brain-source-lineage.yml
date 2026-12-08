@@ -8,6 +8,8 @@ on:
       - tests/brain_real_negative_memory_reprojection_test.py
       - tests/brain_real_document_v1_prereq_test.py
       - tests/brain_exact_exploration_parent_wave_replay_test.py
+      - tests/brain_causal_plan_drift_test.py
+      - tests/fixtures/fast_plan_census_metadata_drift_48040439542.json
       - tests/fixtures/primewire_real_negative_memory_0ff625f1_sanitized.json
   workflow_dispatch:
 permissions:
@@ -57,6 +59,7 @@ jobs:
           python3 tests/brain_causal_exercise_memory_test.py
           python3 ../../tests/brain_real_document_v1_prereq_test.py
           python3 ../../tests/brain_exact_exploration_parent_wave_replay_test.py
+          python3 ../../tests/brain_causal_plan_drift_test.py
           python3 ../../tests/brain_real_negative_memory_reprojection_test.py
           python3 tests/brain_learning_installed_resolver_replay_test.py
           python3 ../../tests/brain_executable_plan_field_parity_test.py

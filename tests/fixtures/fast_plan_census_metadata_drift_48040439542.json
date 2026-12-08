@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceRevisions": [
+    {
+      "sha": "2b6af2c1f91e37799825281bdb084560e15b6af0",
+      "planBlob": "b986ee237c5d9b1fa221f5cf229a7773e74b8fed",
+      "censusBlob": "3d3e0e7a97a8955aed806d4f947b6e43a0ee20b4",
+      "runId": "48034947715"
+    },
+    {
+      "sha": "7fc5395e030adc634690e59d8d814497a7bee11f",
+      "planBlob": "5c6040a6c7176bcf658e90710bcdfc15ecb1a942",
+      "censusBlob": "57e8046c185e587e29423588a4c88491845dd97e",
+      "runId": "48040439542"
+    }
+  ],
+  "targetProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "before": {
+    "sourceRunId": "48034947715",
+    "groups": [
+      {
+        "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+        "repairScope": "terminal-extraction",
+        "capabilityStrategy": "mixed_embed_resolver",
+        "runtimeFamilySignature": "mixed_embed_resolver",
+        "causalIssueSignature": "network_zero_result",
+        "evidenceDepthSignature": "chain",
+        "transportSignature": "not-applicable",
+        "executionPolicy": "batch-first",
+        "providers": [
+          "corsflix",
+          "nakios",
+          "primewire"
+        ],
+        "providerCount": 3,
+        "dynamicVariantProviders": [
+          "nakios"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "sourceRunId": "48040439542",
+    "groups": [
+      {
+        "groupId": "unrelated-inert-control",
+        "repairScope": "learning",
+        "capabilityStrategy": "separate",
+        "providers": [
+          "unrelated"
+        ]
+      },
+      {
+        "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+        "repairScope": "terminal-extraction",
+        "capabilityStrategy": "mixed_embed_resolver",
+        "runtimeFamilySignature": "mixed_embed_resolver",
+        "causalIssueSignature": "network_zero_result",
+        "evidenceDepthSignature": "chain",
+        "transportSignature": "not-applicable",
+        "executionPolicy": "batch-first",
+        "providers": [
+          "corsflix",
+          "nakios",
+          "primewire"
+        ],
+        "providerCount": 3,
+        "dynamicVariantProviders": [
+          "nakios"
+        ]
+      }
+    ]
+  },
+  "safety": {
+    "providerMutationAuthority": false,
+    "publicationAuthority": false,
+    "mediaProofAuthority": false
+  },
+  "description": "Selected causal group and two target Census statuses are identical between actual source snapshots; unrelated group in after is a synthetic negative control, not a copied production group."
+}
