@@ -1,0 +1,48 @@
+name: Brain cross-wave selection attribution (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-cross-wave-selection-attribution.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity-and-fallback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact causal Brain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: de096092288cd81ee26f5a5e172c53ad7bd82133
+          path: sources/causal-fallback
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Verify source bytes and run real planner with negative-memory fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/causal-fallback
+          test "$(git rev-parse HEAD)" = "de096092288cd81ee26f5a5e172c53ad7bd82133"
+          test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "aa581e8b7858515e279c3657454542a64f39d5ed"
+          test "$(git hash-object tests/brain_cross_wave_causal_successor_test.py)" = "03344a62c2215fd1bff71456d40b636aa7747865"
+          test "$(git hash-object scripts/run_provider_brain_repair.py)" = "baed0fa605c65071066cbfd3a2f19b9d16708fb5"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "dd13bfc5a263a356a7866415834c0a84b1527f37"
+          node --check engine_v2/scripts/plan-repairs.mjs
+          python3 -m py_compile tests/brain_cross_wave_causal_successor_test.py
+          python3 tests/brain_cross_wave_causal_successor_test.py
+          python3 tests/brain_external_player_script_request_test.py
+          echo "FIELD_TESTBENCH_CAUSAL_FALLBACK exact_pinned_source=true selected_script_and_fallback_distinct=true generated_script_fixture=true native_playback=false production_repairs=0"
