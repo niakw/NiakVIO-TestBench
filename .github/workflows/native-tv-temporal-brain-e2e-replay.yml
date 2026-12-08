@@ -1,0 +1,141 @@
+name: Official TV temporal evidence into Brain proof-debt routing
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-temporal-brain-e2e-replay.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-temporal-visual-brain-learning:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout prior official TV Brain heuristic
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 11fcc48b45f8cb8fccffe9fe42c1fe1f1158d285
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+            automation
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected Brain and official screenshot classifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e4df623f5335f828dc97957a0447675dc0a402f9
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+            automation
+          sparse-checkout-cone-mode: true
+      - name: Old source cannot fulfill temporal frame to Brain provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 11fcc48b45f8cb8fccffe9fe42c1fe1f1158d285
+          test "$(git -C sources/new rev-parse HEAD)" = e4df623f5335f828dc97957a0447675dc0a402f9
+          cp sources/new/tests/native_tv_visual_probe_test.py sources/old/tests/
+          if python3 sources/old/tests/native_tv_visual_probe_test.py > "$RUNNER_TEMP/old.log" 2>&1; then
+            echo "Old parser unexpectedly recognized temporally linked official screenshot markers" >&2
+            exit 1
+          fi
+          grep -q AssertionError "$RUNNER_TEMP/old.log"
+      - name: Assert end-to-end screenshot, Brain selection and durable feedback memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_tv_visual_probe_test.py
+          node sources/new/tests/native_proof_debt_test.mjs
+          python3 sources/new/tests/brain_android_tv_emulator_ingest_test.py
+          echo "FIELD_TESTBENCH_TV_TEMPORAL_BRAIN old_red=true new_green=true runtime=real_brain_parser memory=roundtrip provider_mutations=0 repairs_certified=0"
+      - name: Download exact previous three-family real official NuvioTV proof artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/niakw/NiakVIO/actions/runs/48105659700 --jq .head_sha)" = 532fefcb21275de34356579da3e05f5c55c42902
+          mkdir -p "$RUNNER_TEMP/native"
+          gh run download 48105659700 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-*-global-all-48105659700' \
+            --dir "$RUNNER_TEMP/native"
+      - name: Replay real in-player screenshot facts through current Brain diagnostic pipeline
+        shell: bash
+        env:
+          NIAKVIO_BRAIN_NONBLOCKING: '1'
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/native" <<'PY'
+          import json,subprocess,sys,os,tempfile
+          from pathlib import Path
+          native=Path(sys.argv[1])
+          for provider,expect in [('neko-sama','official_player_terminal_frame_probe'),
+                                  ('purstream','official_player_terminal_frame_probe'),
+                                  ('french-manga','node_url_rotation_vs_native_final_media')]:
+              folder=native/f'native-corpus-tv-{provider}-global-all-48105659700'
+              with tempfile.TemporaryDirectory() as work:
+                  scratch=Path(work)
+                  vis=scratch/'visual.json'
+                  result=subprocess.run([
+                      sys.executable,'sources/new/scripts/native_tv_visual_probe.py',
+                      '--root',str(folder/'native-evidence/tv'),
+                      '--logs-dir',str(folder),'--provider',provider,'--output',str(vis),
+                  ],capture_output=True,text=True,check=True)
+                  lines=result.stdout.splitlines()
+                  temporal=[x for x in lines if x.startswith('FIELD_NATIVE_VISUAL_TEMPORAL ')]
+                  assert temporal,provider
+                  observations=json.loads(vis.read_text())['observations']
+                  valid={row['fixture'] for row in observations
+                         if row['temporalState']!='unavailable'}
+                  assert len(valid)==len(temporal),(provider,valid,temporal)
+                  checked=0
+                  for fixture in sorted(valid):
+                      original=folder/f'tv-native-corpus-{fixture}.log'
+                      assert original.is_file(),original
+                      proof=scratch/f'{fixture}.log'
+                      matching=[x for x in temporal if f'fixture={fixture} ' in x]
+                      assert len(matching)==1,matching
+                      proof.write_text(original.read_text()+'\n'+matching[0]+'\n')
+                      brain_json=scratch/f'{fixture}.json'
+                      call=subprocess.run(['node','sources/new/engine_v2/scripts/diagnose-native-reader.mjs',
+                          '--output',str(brain_json),str(proof)],capture_output=True,text=True,
+                          env={**os.environ,'NIAKVIO_BRAIN_NONBLOCKING':'1'})
+                      assert call.returncode==0,(provider,fixture,call.stderr[:600])
+                      brain=json.loads(brain_json.read_text())
+                      contexts=[x for x in brain['nativeVisualTemporalDiagnostics']
+                          if x['fixture']==fixture and x['provider']==provider]
+                      assert len(contexts)==1,contexts
+                      assert contexts[0]['providerJsMutationAllowed'] is False
+                      assert contexts[0]['proofAuthority'] is False
+                      assert contexts[0]['publicationAuthority'] is False
+                      chosen=[x for x in brain['nativeProofDebtTasks']
+                          if x['provider']==provider and x['fixture']==fixture
+                          and x['kind']=='missing_media_identity_or_transport_proof']
+                      assert len(chosen)==1,(provider,fixture,brain['nativeProofDebtTasks'])
+                      task=chosen[0]
+                      assert task['nextEvidenceTool']==expect,(provider,fixture,task)
+                      assert task['temporalState']==contexts[0]['temporalState']
+                      assert task['providerJsMutationAllowed'] is False
+                      assert task['proofAuthority'] is False
+                      assert task['publicationAuthority'] is False
+                      checked+=1
+                  print('FIELD_ACTUAL_OFFICIAL_TV_BRAIN_TEMPORAL provider='+provider+
+                        ' fixtures='+str(checked)+' next_tool='+expect+
+                        ' exact_source_archived=true no_media_identity_certified=true repairs_certified=0')
+          PY
