@@ -6,6 +6,7 @@ on:
       - .github/workflows/brain-source-lineage.yml
       - tests/brain_executable_plan_field_parity_test.py
       - tests/brain_real_negative_memory_reprojection_test.py
+      - tests/brain_real_document_v1_prereq_test.py
       - tests/fixtures/primewire_real_negative_memory_0ff625f1_sanitized.json
   workflow_dispatch:
 permissions:
@@ -23,7 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 44d141157b9ad3a7710bda21c38d40a7976f797a
+          ref: e18022f1efc83d9be10bf3710afcd5fd44910ce1
           path: sources/brain-lineage
           persist-credentials: false
           sparse-checkout: |
@@ -39,9 +40,11 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-lineage
-          test "$(git rev-parse HEAD)" = "44d141157b9ad3a7710bda21c38d40a7976f797a"
-          test "$(git hash-object scripts/brain_repair_runtime.py)" = "c040815175661dfd42799c0acae5d294076e9879"
-          test "$(git hash-object tests/brain_causal_exercise_memory_test.py)" = "3f6f539b2e896c27bb512ffabf1b511bc5118d97"
+          test "$(git rev-parse HEAD)" = "e18022f1efc83d9be10bf3710afcd5fd44910ce1"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "181fd255dd25f984e57f989268fcd546ec8154c8"
+          test "$(git hash-object tests/brain_causal_exercise_memory_test.py)" = "405bbeb4150373111d1a96c198673d9a4a01f5e1"
+          test "$(git hash-object scripts/run_brain_learning_queue.py)" = "c861efd2398717e5a99c8396581351da40ffd4e3"
+          test "$(git hash-object scripts/run_brain_learning_sandbox.py)" = "5e4331c6e334cc47b6aa3b9ffae011bd372d5e46"
           test "$(git hash-object tests/brain_third_order_strategy_runtime_test.py)" = "03a8544d38bc532d1dbfae4e56b38140f5a2684e"
           test "$(git hash-object scripts/adaptive_runtime/runtime_repair.py)" = "845e4e072a468296b60f653c3c7b2ebfd72bd37c"
           test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "7145d96b08364226481b1ab4b19f45fe743fa81c"
@@ -49,6 +52,7 @@ jobs:
           node --version
           python3 tests/brain_third_order_strategy_runtime_test.py
           python3 tests/brain_causal_exercise_memory_test.py
+          python3 ../../tests/brain_real_document_v1_prereq_test.py
           python3 ../../tests/brain_real_negative_memory_reprojection_test.py
           python3 tests/brain_learning_installed_resolver_replay_test.py
           python3 ../../tests/brain_executable_plan_field_parity_test.py
