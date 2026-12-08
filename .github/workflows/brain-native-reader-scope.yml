@@ -1,0 +1,42 @@
+name: Brain native-reader evidence scope (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-native-reader-scope.yml
+      - tests/brain_native_reader_signal_scope_test.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-reader-evidence-scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact NiakVIO Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: add7156631b01f588fbaffd868f8daaafe046817
+          path: sources/reader-scope
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Execute source-pinned native evidence attribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/reader-scope
+          test "$(git rev-parse HEAD)" = "add7156631b01f588fbaffd868f8daaafe046817"
+          test "$(git hash-object engine_v2/scripts/learning-lab.mjs)" = "985f0983e2c30e3e663cfad5fb5e67156556a415"
+          node --check engine_v2/scripts/learning-lab.mjs
+          node ../../tests/brain_native_reader_signal_scope_test.mjs
+          echo "FIELD_TESTBENCH_NATIVE_READER_SCOPE_VERIFIED source_pinned=true native_playback=false production_repairs=0"
