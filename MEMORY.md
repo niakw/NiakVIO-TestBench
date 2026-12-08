@@ -1,3 +1,10 @@
+## 2026-12-08 — Whole-work identity strengthened: 12-case source-pinned Bench
+
+- Standalone inspection of current Brain structured-response identity showed a **false-positive**: requested `Interstellar` (2014) matched `Interstellar 2` and `Interstellar Returns` (even when year=2014) because `identityLabelScore` accepted any title with the requested title as prefix. This is a material media identity risk; the earlier six-case Bench had not covered it.
+- NiakVIO now uses the generic, strict `responseIdentityStrictLabelScore` only for labelled JSON identities; it requires whole-work alias identity, with bounded release-year/technical quality annotations, plus season/episode labels matching the requested scope. The historical fuzzy label matcher for HTML search remains untouched. Wrong movie sequels, spinoffs and wrong year are rejected before media traversal and ID binding.
+- Upgraded the independent Bench to twelve executable actual-JS function cases and re-pinned exactly to NiakVIO `92bfac61138e6d3680ebb2dc6f763cbf2ec06396`, with three immutable blob verifications and the production generated-module regression. **TestBench run `48022636132`, job `147327279622`, SUCCESS**, logs confirm `adaptive request recipe behavior test passed` plus `FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=12 identity_and_episode=true native_playback=false`. Report `reports/ci-brain-recipe-48022636132.json`.
+- Earlier Bench `48022579631` failed when new negative cases were temporarily paired with the old source pin. The exact updated source pin subsequently passed; the negative was not hidden by weakening the test. This remains a synthetic Brain test, **0 provider repairs**; official native decoder/release Core/prod four-manifest acceptance are separate gates.
+
 ## 2026-12-08 — Brain recipe identity and chained binding requalification
 
 - Audited TestBench `main` at `8b078894`: last `brain-local-contracts.yml` run `47873112884` was green but pinned NiakVIO `a292f0a7` (7 Dec), **not** the current generator. A historical green run is not current-byte evidence.
