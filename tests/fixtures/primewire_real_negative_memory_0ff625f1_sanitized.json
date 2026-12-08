@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "niakw/NiakVIO",
+    "branch": "brain-learning/proposals",
+    "commit": "0ff625f1e6ac4c0b09ed32475527d45d93c618dc",
+    "memoryPath": "engine_v2/learning/latest.json",
+    "memoryBlobSha": "05f77f96381078d34bb9fb470e2f4817d9f76441",
+    "experimentSchema": 5,
+    "generatedAt": "2026-12-08T10:11:41.802Z",
+    "scope": "five exact historical causal misclassifications; only safe field names and counts; no raw host, url, token, body or headers"
+  },
+  "rows": [
+    {
+      "providerId": "primewire",
+      "profile": "document_request_contract_mining_v2",
+      "parentArtifactSha256": "81ee0287ce650b13b19434df9509b2264489a65560cfe96fec3b3351dea3e602",
+      "experimentVariant": 0,
+      "experimentGeneration": 1,
+      "executionObserved": true,
+      "causalExerciseObserved": true,
+      "lastOutcome": "rejected",
+      "lastReason": "safety_gate:no_playable_proof",
+      "attempts": 1,
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "networkExecutionSummary": {
+        "deepestStage": "episode",
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+        "successfulPlayerResponseCount": 0
+      },
+      "networkExecutionDelta": {
+        "providerRequestDelta": 3,
+        "successfulProviderRequestDelta": 3
+      }
+    },
+    {
+      "providerId": "primewire",
+      "profile": "document_request_contract_mining_v2",
+      "parentArtifactSha256": "7c445ab1ded1f64f22d6ca9100c87a3a3e3e94e36f70b190dfef3bbbb1937183",
+      "experimentVariant": 0,
+      "experimentGeneration": 1,
+      "executionObserved": true,
+      "causalExerciseObserved": true,
+      "lastOutcome": "rejected",
+      "lastReason": "safety_gate:no_playable_proof",
+      "attempts": 1,
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "networkExecutionSummary": {
+        "deepestStage": "episode",
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+        "successfulPlayerResponseCount": 0
+      },
+      "networkExecutionDelta": {
+        "providerRequestDelta": 3,
+        "successfulProviderRequestDelta": 3
+      }
+    },
+    {
+      "providerId": "primewire",
+      "profile": "document_request_contract_mining_v2",
+      "parentArtifactSha256": "7c445ab1ded1f64f22d6ca9100c87a3a3e3e94e36f70b190dfef3bbbb1937183",
+      "experimentVariant": 1,
+      "experimentGeneration": 1,
+      "executionObserved": true,
+      "causalExerciseObserved": true,
+      "lastOutcome": "rejected",
+      "lastReason": "safety_gate:no_playable_proof",
+      "attempts": 1,
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "networkExecutionSummary": {
+        "deepestStage": "episode",
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+        "successfulPlayerResponseCount": 0
+      },
+      "networkExecutionDelta": {
+        "providerRequestDelta": 3,
+        "successfulProviderRequestDelta": 3
+      }
+    },
+    {
+      "providerId": "primewire",
+      "profile": "document_request_contract_mining_v2",
+      "parentArtifactSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+      "experimentVariant": 1,
+      "experimentGeneration": 1,
+      "executionObserved": true,
+      "causalExerciseObserved": true,
+      "lastOutcome": "rejected",
+      "lastReason": "safety_gate:no_playable_proof",
+      "attempts": 1,
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "networkExecutionSummary": {
+        "deepestStage": "episode",
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+        "successfulPlayerResponseCount": 0
+      },
+      "networkExecutionDelta": {
+        "providerRequestDelta": 3,
+        "successfulProviderRequestDelta": 3
+      }
+    },
+    {
+      "providerId": "primewire",
+      "profile": "document_request_contract_mining_v2",
+      "parentArtifactSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+      "experimentVariant": 0,
+      "experimentGeneration": 1,
+      "executionObserved": true,
+      "causalExerciseObserved": true,
+      "lastOutcome": "rejected",
+      "lastReason": "safety_gate:no_playable_proof",
+      "attempts": 1,
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "networkExecutionSummary": {
+        "deepestStage": "episode",
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+        "successfulPlayerResponseCount": 0
+      },
+      "networkExecutionDelta": {
+        "providerRequestDelta": 3,
+        "successfulProviderRequestDelta": 3
+      }
+    }
+  ],
+  "safety": {
+    "publicationAuthority": false,
+    "productionMutationAuthority": false,
+    "nativePlaybackAuthority": false,
+    "productionRepairs": 0
+  }
+}
