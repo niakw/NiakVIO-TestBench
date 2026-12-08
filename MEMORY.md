@@ -1,3 +1,11 @@
+## 2026-12-08 — HTML anchor identity isolation and 16-case Bench
+
+- Independent source inspection found a second source-owned work-identity bypass in `correlatedHtml`: its fuzzy `identityLabelScore` accepted an anchor for a sequel/spinoff. The generic `collectRecipeBindings` text scraper also harvested `data-id` values from all HTML anchors regardless of their labels. Before the fix, a page with only `<a data-id="bad42">Interstellar Returns</a>` incorrectly generated `id=bad42`; a mixed matching/unrelated page stayed ambiguous.
+- NiakVIO's generic Brain generator now uses its strict whole-work identity score for HTML anchor correlation, and suppresses unscoped raw HTML ID scraping **when labelled anchors are present**. Matching title/year anchors still bind; HTML without anchors retains its existing fallback. No provider-specific fix or production manifest changes.
+- Exact generated JavaScript preflight on inert fixtures: unrelated-title anchor -> no ID, mixed anchors -> correct ID, wrong-year anchor -> none, correct anchor -> correct ID, unlabelled non-anchor ID fallback -> preserved. Production generated-module regression was extended to `html_wrong_id`, `html_mixed_id` and `html_unlabelled_id`.
+- Updated TestBench `tests/brain_recipe_identity_control.py` to **16 independent JS micro-oracle cases**, and workflow source pins to NiakVIO `4e78b69d9622bdcfc243d1788d21be07b68ffe12`. Run `48023088528`, job `147328829932`, completed **SUCCESS**: actual logs include `adaptive request recipe behavior test passed` and `FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=16 identity_and_episode=true native_playback=false`. Persistent result: `reports/ci-brain-recipe-48023088528.json`.
+- Scope: real source-pinned generator code under controlled Node VM and mocked HLS, not production network, NuvioTV decoder, provider acceptance, real playback, publication or repair. **0 provider repairs.**
+
 ## 2026-12-08 — Whole-work identity strengthened: 12-case source-pinned Bench
 
 - Standalone inspection of current Brain structured-response identity showed a **false-positive**: requested `Interstellar` (2014) matched `Interstellar 2` and `Interstellar Returns` (even when year=2014) because `identityLabelScore` accepted any title with the requested title as prefix. This is a material media identity risk; the earlier six-case Bench had not covered it.
