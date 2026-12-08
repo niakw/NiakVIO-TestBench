@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "benchCiRunId": 48027541298,
+  "benchCiJobId": 147343889842,
+  "benchCiUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48027541298",
+  "benchSha": "9517c44711a742e20182d0a2dabd35540ed2dfa5",
+  "benchCiConcluded": "success",
+  "exactNiakvioSource": "67efce1d652c34e0248c65eff476804099ed8f37",
+  "historicFastEvidence": {
+    "repo": "niakw/NiakVIO",
+    "runId": 48024619842,
+    "artifactId": 16153265073,
+    "artifactZipSha256": "fc44bb9ef7945ac322cabc05f6cc3a752d99c4162907a0e53aa7e3f3d88769a9",
+    "providersSelected": 5,
+    "generatedMutations": 7,
+    "evaluatedRejections": 5,
+    "validatedRepairs": 0,
+    "subject": "primewire",
+    "observedPlayerHtmlResponses": 16,
+    "playerScriptOrigins": [
+      "cross_origin"
+    ],
+    "recommendedProfile": "document_request_contract_mining_v2",
+    "sourceProfile": "search_contract_inference_v1"
+  },
+  "historicDispatchLedger": {
+    "branch": "brain-learning/proposals",
+    "path": "engine_v2/learning/dispatch-ledger.json",
+    "sourceBlobSha": "fbc16b72ac306897dbc4f6d3048be30a21d6217b",
+    "priorFingerprint": "9de0a3af8a44e355ada0aca7f200cf85d3ec1b19dca510f5abce2ccd25555d53",
+    "causalSuccessorFingerprint": "524a27f88c40c8faa8f8eff1c3276ebcb073f8570c6c615aff51271975088a94",
+    "distinct": true
+  },
+  "ciEvidence": [
+    "FIXTURE_COORDINATE_CONTROLS passed=38 total=38",
+    "Brain accepted runtime program -> Provider v3 DATA compiler contract passed",
+    "provider fast repair separation contract passed",
+    "Provider Learning causal dispatch gate tests passed",
+    "FIELD_TESTBENCH_REAL_FAST_CAUSAL_REPLAY source_run=48024619842 source_provider=primewire predecessor_generated_and_explored=true new_executor_scheduled=true existing_ledger_not_repeated=true all_false_proofs_rejected=true native_playback=false production_repairs=0"
+  ],
+  "scope": "read-only, source-pinned, sanitized actual Fast output replay through production Learning dispatch function. Proves selection/anti-replay only; native media, live site and production repair not established.",
+  "productionRepairs": 0,
+  "publicationAuthority": false
+}
