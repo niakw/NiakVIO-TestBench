@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 61110fe402251e8bf6cb7ab0315a5d6f67605023
+          ref: 637fe7af798baa8fb61d295f3409fc971b7e66b9
           path: sources/target-scope
           persist-credentials: false
           sparse-checkout: |
@@ -35,8 +35,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/target-scope
-          test "$(git rev-parse HEAD)" = "61110fe402251e8bf6cb7ab0315a5d6f67605023"
-          test "$(git hash-object engine_v2/scripts/learning-lab.mjs)" = "b8b21931f62478c27f905aedb599d7c808c1a641"
+          test "$(git rev-parse HEAD)" = "637fe7af798baa8fb61d295f3409fc971b7e66b9"
+          test "$(git hash-object engine_v2/scripts/learning-lab.mjs)" = "ea9c8b37b02af2b2e5237810a081dc084d9cf3aa"
           node --check engine_v2/scripts/learning-lab.mjs
           node ../../tests/brain_learning_target_scope_test.mjs
+          node engine_v2/tests/learning-lab-memory.test.mjs
+          node engine_v2/tests/native-reader-brain-v4.test.mjs
           echo "FIELD_TESTBENCH_LEARNING_TARGET_SCOPE_VERIFIED source_pinned=true native_playback=false production_repairs=0"
