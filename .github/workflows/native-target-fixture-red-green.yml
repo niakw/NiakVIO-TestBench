@@ -1,0 +1,52 @@
+name: Canonical native movie fixture selection red green
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-target-fixture-red-green.yml'
+      - 'tests/native_target_fixture_resolver_red_green.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout real old broken fixture resolver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: c96d37657bb85429f20d62ef470248deef7f5a05
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/native-corpus-device-targeted.yml
+            .github/triggers/nuvio-client-lab.json
+          sparse-checkout-cone-mode: false
+      - name: Checkout actual canonical target fixture fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/native-corpus-device-targeted.yml
+            .github/triggers/rotating-popular-corpus.json
+            .github/triggers/nuvio-client-lab.json
+            health-config.json
+            scripts/rotating_corpus.py
+          sparse-checkout-cone-mode: false
+      - name: Prove exact old failure and new canonical fixture resolution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "c96d37657bb85429f20d62ef470248deef7f5a05"
+          test "$(git -C sources/new rev-parse HEAD)" = "d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5"
+          python3 tests/native_target_fixture_resolver_red_green.py sources/old sources/new
+          echo "FIELD_TESTBENCH_NATIVE_TARGET_FIXTURE old_red_new_green=true canonical_source_attested=true repairs=0"
