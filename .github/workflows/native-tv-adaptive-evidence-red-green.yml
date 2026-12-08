@@ -1,0 +1,49 @@
+name: Official TV adaptive evidence red-green source-pinned
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-adaptive-evidence-red-green.yml
+      - tests/native_tv_adaptive_evidence_red_green.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-adaptive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact original unverified adaptive runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: cc6b7c716333532c66270d8acd8e046825c4a301
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout actual repaired adaptive runner and production test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 7bc3f81294017800aa631203579141ce938a691c
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Reproduce missing same-fixture identity and verify corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "cc6b7c716333532c66270d8acd8e046825c4a301"
+          test "$(git -C sources/new rev-parse HEAD)" = "7bc3f81294017800aa631203579141ce938a691c"
+          python3 tests/native_tv_adaptive_evidence_red_green.py
+          echo "FIELD_TESTBENCH_NATIVE_ADAPTIVE_RED_GREEN source_pinned=true old_red=true new_green=true native_playback=false production_repairs=0"
