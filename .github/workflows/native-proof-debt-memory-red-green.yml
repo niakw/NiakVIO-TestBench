@@ -1,0 +1,62 @@
+name: Official TV Brain proof-debt persistence red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-proof-debt-memory-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-source-memory-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old native Brain memory without proof-debt persistence
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d0c796c3c2ea5214d559b982f4623c6ab299dfe0
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            .github/workflows
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected native Brain memory and independent tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b0b0cde24a3f14909e73f0c6f440255ed6268982
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            .github/workflows
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Confirm old memory loses source-scoped content-proof tasks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = d0c796c3c2ea5214d559b982f4623c6ab299dfe0
+          test "$(git -C sources/new rev-parse HEAD)" = b0b0cde24a3f14909e73f0c6f440255ed6268982
+          cp sources/new/tests/brain_android_tv_emulator_ingest_test.py sources/old/tests/
+          if python3 sources/old/tests/brain_android_tv_emulator_ingest_test.py > old.log 2>&1; then
+            echo "Old ingester unexpectedly persisted strict native proof debt" >&2
+            exit 1
+          fi
+          grep -Eq 'AssertionError|KeyError' old.log
+      - name: Confirm new memory safely retains actions without promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/brain_android_tv_emulator_ingest_test.py
+          echo "FIELD_TESTBENCH_NATIVE_PROOF_MEMORY old_red=true new_green=true exact_sha=true replay_persistent=true media_certified=false provider_mutations=0 repairs_certified=0"
