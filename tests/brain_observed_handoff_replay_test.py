@@ -42,6 +42,28 @@ selection = mod.select(snapshot, ledger, ["primewire"])
 assert selection["eligibleProviders"] == ["primewire"], selection
 fingerprint = selection["eligible"][0]["fingerprint"]
 assert len(fingerprint) == 64 and selection["eligibleProviderCount"] == 1
+assert fingerprint == "524a27f88c40c8faa8f8eff1c3276ebcb073f8570c6c615aff51271975088a94"
+# Real existing Learning dispatch history used a different causal method.
+# The newly observed player document executor must not be suppressed as the
+# already-dispatched generic plan, yet it must still deduplicate on retry.
+prior_learning_ledger = {
+    "providers": {"primewire": {
+        "dispatchedFingerprints": [
+            "9de0a3af8a44e355ada0aca7f200cf85d3ec1b19dca510f5abce2ccd25555d53"
+        ],
+        "lastDispatchedFingerprint":
+            "9de0a3af8a44e355ada0aca7f200cf85d3ec1b19dca510f5abce2ccd25555d53",
+        "dispatchCount": 1,
+    }}
+}
+current_ledger_selection = mod.select(snapshot, prior_learning_ledger, ["primewire"])
+assert current_ledger_selection["eligibleProviders"] == ["primewire"]
+assert current_ledger_selection["eligible"][0]["fingerprint"] == fingerprint
+after_dispatch = mod.mark_dispatched(prior_learning_ledger, current_ledger_selection)
+assert after_dispatch["providers"]["primewire"]["dispatchCount"] == 2
+assert mod.select(snapshot, after_dispatch, ["primewire"])[
+    "suppressedRepeatProviders"
+] == ["primewire"]
 assert mod.executed_player_handoff_fingerprint("primewire", snapshot) is not None
 assert mod.select(snapshot, mod.mark_dispatched(ledger, selection), ["primewire"])[
     "suppressedRepeatProviders"
@@ -76,6 +98,7 @@ for other in ("corsflix", "shuttletv", "anikototv", "french-manga"):
 print(
     "FIELD_TESTBENCH_REAL_FAST_CAUSAL_REPLAY source_run=48024619842 "
     "source_provider=primewire predecessor_generated_and_explored=true "
-    "new_executor_scheduled=true all_false_proofs_rejected=true "
+    "new_executor_scheduled=true existing_ledger_not_repeated=true " 
+    "all_false_proofs_rejected=true "
     "native_playback=false production_repairs=0"
 )
