@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: add7156631b01f588fbaffd868f8daaafe046817
+          ref: 1142a9d1d586583f96813a9f4f0fd76a7d385771
           path: sources/reader-scope
           persist-credentials: false
           sparse-checkout: |
@@ -35,8 +35,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/reader-scope
-          test "$(git rev-parse HEAD)" = "add7156631b01f588fbaffd868f8daaafe046817"
-          test "$(git hash-object engine_v2/scripts/learning-lab.mjs)" = "985f0983e2c30e3e663cfad5fb5e67156556a415"
+          test "$(git rev-parse HEAD)" = "1142a9d1d586583f96813a9f4f0fd76a7d385771"
+          test "$(git hash-object engine_v2/scripts/learning-lab.mjs)" = "b8b21931f62478c27f905aedb599d7c808c1a641"
           node --check engine_v2/scripts/learning-lab.mjs
           node ../../tests/brain_native_reader_signal_scope_test.mjs
           echo "FIELD_TESTBENCH_NATIVE_READER_SCOPE_VERIFIED source_pinned=true native_playback=false production_repairs=0"
