@@ -1,0 +1,50 @@
+name: Official TV identity to Brain delivery red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-identity-brain-red-green.yml
+      - tests/native_tv_identity_brain_red_green.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-identity-receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Historical source that loses identity gate stdout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: c4ae3f4cc1d7ecea95ee9da8d5142bf35a01f7a1
+          path: sources/brain-old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Corrected source with identity verdict persistence and Brain receipt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 080eaa7b0ff552935488e37405ccf55357d3974a
+          path: sources/brain-new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Execute old negative, new source test and privacy gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/brain-old rev-parse HEAD)" = "c4ae3f4cc1d7ecea95ee9da8d5142bf35a01f7a1"
+          test "$(git -C sources/brain-new rev-parse HEAD)" = "080eaa7b0ff552935488e37405ccf55357d3974a"
+          python3 tests/native_tv_identity_brain_red_green.py
+          echo "FIELD_TESTBENCH_TV_BRAIN_RECEIPT source_pinned=true old_red=true new_green=true runtime_native=false functional_repairs=0"
