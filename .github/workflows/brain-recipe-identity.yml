@@ -1,0 +1,55 @@
+name: Brain recipe identity and chained request contracts (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-recipe-identity.yml
+      - tests/brain_recipe_identity_control.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-recipe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact NiakVIO Brain generator and regression
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e1dfefc0fafbb99c1f961f2410038a431a6bbfb3
+          path: sources/recipe
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+            scripts/provider_patches/adaptive_runtime_recovery_v5.py
+            tests/adaptive_request_recipe_behavior_test.py
+          sparse-checkout-cone-mode: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify immutable source blobs and run real generated-module regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -f tests/brain_recipe_identity_control.py
+          cd sources/recipe
+          test "$(git rev-parse HEAD)" = "e1dfefc0fafbb99c1f961f2410038a431a6bbfb3"
+          test "$(git hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "7ad4bde5753fbbf8a8b48a42719dba46b4b9ee51"
+          test "$(git hash-object scripts/provider_patches/adaptive_runtime_recovery_v5.py)" = "4f8f6d9623b1892e10c338a89843e66dc9ffdbff"
+          test "$(git hash-object tests/adaptive_request_recipe_behavior_test.py)" = "3dcd9bc93e64cc5373783394d2c910de440cbde4"
+          python3 -m py_compile scripts/adaptive_runtime/runtime_recovery_generator.py scripts/provider_patches/adaptive_runtime_recovery_v5.py tests/adaptive_request_recipe_behavior_test.py
+          python3 tests/adaptive_request_recipe_behavior_test.py
+          python3 ../../tests/brain_recipe_identity_control.py
+          echo "FIELD_TESTBENCH_RECIPE_IDENTITY exact_source=true correct_work_only=true wrong_work_rejected=true native_playback=false production_repairs=0"
