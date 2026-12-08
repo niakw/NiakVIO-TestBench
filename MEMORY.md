@@ -1,3 +1,8 @@
+## 2026-12-08 — Independent Node/TV runtime wall-time contract
+
+- Historical official TV runs 46790218034 and 46797109580 executed French-Manga and Neko-Sama on the real PluginManager and returned zero streams; minimal Node returned two and one respectively on matched selected fixtures. Duration/timeout parity could not be decided because the same-source Node sidecar did not record execution time. Native unclassified PluginRuntime fetch errors were unattributed diagnostics, not provider mutation proof.
+- Source-pinned NiakVIO 042a6faf (old) and b368b3ab (new) differ in the Node identity sidecar's bounded monotonic runtime wall-time measurement for enriched/minimal actual worker executions. Independent TestBench forces the old case to lack duration while the new case returns a strict 0..180000 ms integer and retains privacy/proof flags. This is diagnostic only; compare to Android only when real run evidence has matching provider bytes and work. No native decoded frames or provider fix is claimed.
+
 ## 2026-12-08 — Targeted Learning plan/Lab/hidden-failure scope (red→green)
 
 - The actual 67movies targeted Learning run `48056630049` had `activeProviderFilter=["67movies"]` but 7 `hidden_failure_discovered_by_learning` proposals for unrelated providers (coflix, kehflix, vidlove, animevostfr, voiranime-homes, sadisflix, hindmoviez), carried from global durable Learning queue. This is not valid current-session provider evidence.

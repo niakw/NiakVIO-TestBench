@@ -1,0 +1,51 @@
+name: Brain native Node elapsed differential source-pinned
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-native-node-walltime.yml
+      - tests/native_node_latency_scope.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-node-walltime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout the actual older NiakVIO module
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 042a6fafd86bb70ca21c848277334d70679882a1
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout exact new NiakVIO modules and production tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b368b3ab3acaccb63d9ace423ad7e9e64e00981a
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Reproduce loss and validate durable diagnostic on real source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "042a6fafd86bb70ca21c848277334d70679882a1"
+          test "$(git -C sources/new rev-parse HEAD)" = "b368b3ab3acaccb63d9ace423ad7e9e64e00981a"
+          node --check sources/new/scripts/native_provider_identity_sidecar.cjs
+          node tests/native_node_latency_scope.cjs
+          node sources/new/tests/native_provider_worker_context_differential.test.cjs
+          echo "FIELD_TESTBENCH_NATIVE_NODE_LATENCY_TEST source_pinned=true no_network=true no_provider_mutation=true native_playback=false production_repairs=0"
