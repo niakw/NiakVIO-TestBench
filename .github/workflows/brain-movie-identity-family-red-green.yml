@@ -1,0 +1,50 @@
+name: Brain movie identity family old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain-movie-identity-family-red-green.mjs
+      - .github/workflows/brain-movie-identity-family-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-movie-proof-debt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old family planner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2787bc8e2c6128acf34f319073f9dfbaba84937f
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2/src/native-proof-debt.mjs
+          sparse-checkout-cone-mode: false
+      - name: Checkout new family planner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 100c04525df197f5937e388c62ddf2adbdcd20d0
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2/src/native-proof-debt.mjs
+          sparse-checkout-cone-mode: false
+      - name: Verify source hashes and execute independent red green
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "2787bc8e2c6128acf34f319073f9dfbaba84937f"
+          test "$(git -C sources/new rev-parse HEAD)" = "100c04525df197f5937e388c62ddf2adbdcd20d0"
+          test "$(git -C sources/old hash-object engine_v2/src/native-proof-debt.mjs)" = "abdce64221b41119e256628f3d1eccf22c8ba510"
+          test "$(git -C sources/new hash-object engine_v2/src/native-proof-debt.mjs)" = "00c96ec878424e3c034ad049f957a1e359c83fb0"
+          node tests/brain-movie-identity-family-red-green.mjs \
+            sources/old/engine_v2/src/native-proof-debt.mjs \
+            sources/new/engine_v2/src/native-proof-debt.mjs
