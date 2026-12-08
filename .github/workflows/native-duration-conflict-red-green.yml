@@ -1,0 +1,53 @@
+name: Official native duration conflict source-pinned red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-duration-conflict-red-green.yml
+      - tests/native_duration_conflict_red_green.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-duration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact original NiakVIO source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 8b40d13a470099aac64e6b20522a5e6222f90de4
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout exact corrected NiakVIO source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: cc6b7c716333532c66270d8acd8e046825c4a301
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Reproduce old false healthy and validate new bounded conflict
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "8b40d13a470099aac64e6b20522a5e6222f90de4"
+          test "$(git -C sources/new rev-parse HEAD)" = "cc6b7c716333532c66270d8acd8e046825c4a301"
+          node --check sources/new/scripts/native_player_diagnostics.cjs
+          python3 -m py_compile sources/new/scripts/native_player_diagnostics_codegen.py
+          node tests/native_duration_conflict_red_green.cjs
+          node sources/new/tests/native_player_diagnostics.test.cjs
+          python3 sources/new/tests/native_player_diagnostics_codegen_test.py
+          echo "FIELD_TESTBENCH_DURATION_RED_GREEN exact_source=true native_runtime=false native_playback=false production_repairs=0"
