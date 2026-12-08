@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "evidenceSource": {
+    "repo": "niakw/NiakVIO",
+    "runId": 48029497992,
+    "runUrl": "https://github.com/niakw/NiakVIO/actions/runs/48029497992",
+    "artifactName": "provider-fast-repair-48029497992",
+    "artifactZipSha256": "e2021ddeb1bf5f75b90b9c937bbb65bcfb5b5ad64b7e73a66b51fcf5e29ae7f7",
+    "sourceReportBlobSha": "68b2e1fe1fcbf4385c5a21b63d2326a53719eae7",
+    "sourceCodeSha": "e1a7a47d",
+    "sourceCensusRunId": "48009048839",
+    "scope": "sanitized executed Deep source-to-Learning handoff only; no URLs, cookies, tokens, media or provider bytes"
+  },
+  "selectedProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "processedProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "learningHandoffProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "learningPreferredHandoffs": {
+    "corsflix": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "terminal_transition_graph_v1",
+      "deepestStage": "player",
+      "providerRequestCount": 336,
+      "providerRequestDelta": 186,
+      "successfulPlayerResponseCount": 11,
+      "successfulPlayerResponseDelta": 11,
+      "playerScriptResourceCount": 22,
+      "playerScriptResourceDelta": 22,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ]
+    },
+    "primewire": {
+      "profile": "document_request_contract_mining_v2",
+      "failureClass": "media_extraction_gap",
+      "reason": "chain_candidate_reached_successful_player_response_without_terminal_media",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "search_contract_inference_v1",
+      "deepestStage": "player",
+      "providerRequestCount": 224,
+      "providerRequestDelta": 200,
+      "successfulPlayerResponseCount": 16,
+      "successfulPlayerResponseDelta": 16,
+      "playerScriptResourceCount": 16,
+      "playerScriptResourceDelta": 16,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "cross_origin"
+      ]
+    }
+  },
+  "waves": [
+    {
+      "batches": [
+        {
+          "brain": {
+            "plans": {},
+            "attemptDiagnostics": [
+              {
+                "provider": "primewire",
+                "phase": "attempts",
+                "profile": "search_contract_inference_v1",
+                "status": "generated",
+                "round": 1,
+                "parentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+                "repairSha256": "1e632d81ce82009017d2db517253bd1a39354591c208ed27a63f0a17dbbafaf5"
+              },
+              {
+                "provider": "primewire",
+                "phase": "exploration_progress",
+                "profile": "search_contract_inference_v1",
+                "status": "",
+                "round": 1,
+                "parentSha256": "",
+                "repairSha256": "1e632d81ce82009017d2db517253bd1a39354591c208ed27a63f0a17dbbafaf5"
+              },
+              {
+                "provider": "primewire",
+                "phase": "attempts",
+                "profile": "search_contract_inference_v1",
+                "status": "generated",
+                "round": 2,
+                "parentSha256": "1e632d81ce82009017d2db517253bd1a39354591c208ed27a63f0a17dbbafaf5",
+                "repairSha256": "f0064db96fae922e911ca394b0b9547a585606f0502f817c05892f1b3134607c"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "batches": [
+        {
+          "brain": {
+            "plans": {},
+            "attemptDiagnostics": [
+              {
+                "provider": "corsflix",
+                "phase": "attempts",
+                "profile": "terminal_transition_graph_v1",
+                "status": "generated",
+                "round": 1,
+                "parentSha256": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd",
+                "repairSha256": "ee229bdf3304d54d7dd456fea92606138633ae841af47f62872e47befc544266"
+              },
+              {
+                "provider": "corsflix",
+                "phase": "exploration_progress",
+                "profile": "terminal_transition_graph_v1",
+                "status": "",
+                "round": 1,
+                "parentSha256": "",
+                "repairSha256": "ee229bdf3304d54d7dd456fea92606138633ae841af47f62872e47befc544266"
+              },
+              {
+                "provider": "corsflix",
+                "phase": "attempts",
+                "profile": "adaptive_runtime_recovery",
+                "status": "generated",
+                "round": 2,
+                "parentSha256": "ee229bdf3304d54d7dd456fea92606138633ae841af47f62872e47befc544266",
+                "repairSha256": "ac55fff923ef840c7bfc4f856789a0ccfd30c8e0ea415dcae92087d9f0677482"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "productionRepairs": 0,
+    "publicationAuthority": false,
+    "nativePlaybackAuthority": false
+  }
+}
