@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": 48038437864,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48038437864",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchSourceSha": "8266393cb253e6ad26afa944a256f3e06faadc4b",
+  "sourceBrainRepo": "niakw/NiakVIO",
+  "sourceBrainSha": "44d141157b9ad3a7710bda21c38d40a7976f797a",
+  "sourceLearningMemory": {
+    "branch": "brain-learning/proposals",
+    "commit": "0ff625f1e6ac4c0b09ed32475527d45d93c618dc",
+    "path": "engine_v2/learning/latest.json",
+    "blobSha": "05f77f96381078d34bb9fb470e2f4817d9f76441"
+  },
+  "observedLogEvidence": [
+    "FIELD_BRAIN_DOCUMENT_HISTORICAL_MEMORY_PROJECTION imported_pre_player=2 preserved_real_player_rejection=1 raw_history_unchanged=true native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_REAL_PRIMEWIRE_HISTORY source_branch_commit=0ff625f1 source_memory_blob=05f77f96 source_negative_rows=5 reprojected=5 debit_failures_after=0 actual_player_rejection_preserved=true history_bytes_unchanged=true native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true document_player_prerequisite=true historical_negatives_reprojected=true raw_memory_unchanged=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
+  ],
+  "realMisclassifiedExperimentRows": 5,
+  "retainedRawHistory": true,
+  "productionRepairs": 0,
+  "publicationAuthority": false,
+  "nativePlaybackAuthority": false
+}
