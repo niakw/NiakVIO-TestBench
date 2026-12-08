@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "runId": 48029132837,
+  "jobId": 147349305938,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48029132837",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchSourceCommit": "58060bb297b4bc07f2569e0eed0af56bebb3529b",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceCommit": "4e81b4e2786e267e54dc718c828bad09b313bb57",
+  "sourceBlobs": {
+    "scripts/provider_learning_dispatch_gate.py": "c8c9c6c28ea1ff2f1b7d59c3bbae5298cb678d84",
+    "scripts/plan_learning_family_dispatch.py": "702a79e029fd42e0cdf23732481d626693159373",
+    "scripts/dispatch_learning_family_cohorts.sh": "b1b00d7dcbf0aae44b800cea6d46fb39255b7e6a",
+    "tests/provider_learning_dispatch_gate_test.py": "78363ca745989038455f85a0621ea323b59f5c4c",
+    "tests/brain_learning_family_dispatch_test.py": "a34c4e6d6c1f37b1c66b5773e56711de61aff140"
+  },
+  "observedLogEvidence": [
+    "Provider Learning causal dispatch gate tests passed",
+    "Brain Learning bounded family-dispatch planner contract passed",
+    "FIELD_TESTBENCH_REAL_FAST_CAUSAL_REPLAY source_run=48024619842 source_provider=primewire predecessor_generated_and_explored=true new_executor_scheduled=true existing_ledger_not_repeated=true all_false_proofs_rejected=true native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_REAL_CAUSAL_FAMILY_SPLIT source_fast=48024619842 static_family_members=2 source_executed_methods=1 before_oracles=1 after_oracles=2 newly_admitted=primewire strict_negative_control=true native_playback=false production_repairs=0"
+  ],
+  "realFamilyEvidence": {
+    "staticBatchGroupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+    "staticFamilyMembers": [
+      "corsflix",
+      "primewire"
+    ],
+    "sourceExecutedPlayerSuccessorProvider": "primewire",
+    "causalSourceProfile": "search_contract_inference_v1",
+    "causalNextProfile": "document_request_contract_mining_v2",
+    "beforeOracles": 1,
+    "afterOracles": 2,
+    "strictFalseProofRejected": true,
+    "scope": "Corsflix generic selection is synthetic test counterpart; Primewire successor and family identity were drawn from real source-pinned Fast/census evidence."
+  },
+  "functionalProviderRepairs": 0,
+  "nativePlaybackAuthority": false,
+  "productionPublicationAuthority": false
+}
