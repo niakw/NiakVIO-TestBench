@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "evidenceSource": {
+    "repo": "niakw/NiakVIO",
+    "runId": 48024619842,
+    "runUrl": "https://github.com/niakw/NiakVIO/actions/runs/48024619842",
+    "artifactName": "provider-fast-repair-48024619842",
+    "artifactZipSha256": "fc44bb9ef7945ac322cabc05f6cc3a752d99c4162907a0e53aa7e3f3d88769a9",
+    "sourceCodeSha": "8eaadca5bce8a5692616684213e3115ac02b3830",
+    "sourceCensusRunId": "48009048839",
+    "scope": "sanitized executed Deep source-to-Learning handoff only, no URLs, no cookies, no playable media"
+  },
+  "processedProviders": [
+    "anikototv",
+    "corsflix",
+    "french-manga",
+    "primewire",
+    "shuttletv"
+  ],
+  "learningHandoffProviders": [
+    "anikototv",
+    "corsflix",
+    "primewire",
+    "shuttletv"
+  ],
+  "learningPreferredHandoffs": {
+    "primewire": {
+      "deepestStage": "player",
+      "externalScriptBootstrapRequestCount": 0,
+      "failureClass": "media_extraction_gap",
+      "playerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceCount": 16,
+      "playerScriptResourceOrigins": [
+        "cross_origin"
+      ],
+      "profile": "document_request_contract_mining_v2",
+      "proofAuthority": false,
+      "providerRequestCount": 224,
+      "providerRequestDelta": 200,
+      "publicationAuthority": false,
+      "reason": "chain_candidate_reached_successful_player_response_without_terminal_media",
+      "sourceProfile": "search_contract_inference_v1",
+      "successfulPlayerResponseCount": 16,
+      "successfulPlayerResponseDelta": 16,
+      "successfulProviderRequestCount": 200,
+      "successfulProviderRequestDelta": 176
+    }
+  },
+  "waves": [
+    {
+      "batches": [
+        {
+          "brain": {
+            "plans": {},
+            "attemptDiagnostics": [
+              {
+                "provider": "primewire",
+                "phase": "attempts",
+                "profile": "search_contract_inference_v1",
+                "status": "generated",
+                "round": 1,
+                "parentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+                "repairSha256": "1e632d81ce82009017d2db517253bd1a39354591c208ed27a63f0a17dbbafaf5"
+              },
+              {
+                "provider": "primewire",
+                "phase": "exploration_progress",
+                "profile": "search_contract_inference_v1",
+                "status": "",
+                "round": 1,
+                "parentSha256": "",
+                "repairSha256": "1e632d81ce82009017d2db517253bd1a39354591c208ed27a63f0a17dbbafaf5"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "productionRepairs": 0,
+    "publicationAuthority": false,
+    "nativePlaybackAuthority": false
+  }
+}
