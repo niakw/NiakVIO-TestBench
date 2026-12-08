@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "runId": 48040758347,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48040758347",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchSourceSha": "002eb206f0a4befa4339b7f4fec88c42cbbc02cf",
+  "sourceBrainRepo": "niakw/NiakVIO",
+  "sourceBrainSha": "23499fcce903270d14bb510b03844fa5182dba76",
+  "sourceFastRunId": 48034118927,
+  "sourceFastArtifactZipSha256": "dde7a3e2eda4934fe57330d1de0c9f4c7114641ef558d457bb8723df1f2a4cc2",
+  "sourceFastReportSha256": "4364bc4c2a51aadbd4048c3aa9d14426b113fc2de8cbb4baa471c889eb63cc09",
+  "realFastCapturedButDeferredProviders": [
+    "corsflix"
+  ],
+  "historicalRealReplayCount": 0,
+  "syntheticExactByteCarryoverReplays": 1,
+  "strictWaveCapRespected": true,
+  "oneHopReplayGuard": true,
+  "hashMismatchRejected": true,
+  "providerMutationAuthority": false,
+  "publicationAuthority": false,
+  "nativePlaybackAuthority": false,
+  "productionRepairs": 0,
+  "observedLogEvidence": [
+    "FIELD_TESTBENCH_REAL_DOCUMENT_V1_HISTORY cases=3 source_learning_runs=2 debit_failures_after=0 search_chain_unchanged=true player_rejection_preserved=true source_artifact_hashes_recorded=true native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_REAL_WAVE_PARENT source_fast=48034118927 captured_then_deferred=1 historical_replayed=0 synthetic_exact_sha_replay=1 caller_wave_cap_respected=true single_retest_only=true publication=false native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_REAL_PRIMEWIRE_HISTORY source_branch_commit=0ff625f1 source_memory_blob=05f77f96 source_negative_rows=5 reprojected=5 debit_failures_after=0 actual_player_rejection_preserved=true history_bytes_unchanged=true native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_BRAIN_EXECUTABLE_FIELD_PARITY consumer_fields=20 serialized=50 missing_executable=0 native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true document_player_prerequisite=true historical_negatives_reprojected=true raw_memory_unchanged=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
+  ]
+}
