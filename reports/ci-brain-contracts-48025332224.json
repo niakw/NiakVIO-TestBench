@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "runId": 48025332224,
+  "jobId": 147336427727,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48025332224",
+  "conclusion": "success",
+  "benchSha": "60bfa011c815b5cf145a1ff9c679b89e204d94fa",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "8eaadca5bce8a5692616684213e3115ac02b3830",
+  "observedEvidence": [
+    "FIXTURE_COORDINATE_CONTROLS passed=38 total=38",
+    "Brain accepted runtime program -> Provider v3 DATA compiler contract passed",
+    "FIELD_BRAIN_CONTROLLED_CLOSED_LOOP beforePassingFixtures=0 afterPassingFixtures=2 compiled=true rematerialized=true replayedOnNewBytes=true siblingFixes=2 wrongFixtureRejected=true",
+    "provider fast repair separation contract passed",
+    "FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0"
+  ],
+  "diagnosticHistory": [
+    {
+      "run": 48025084555,
+      "conclusion": "failure",
+      "rootCause": "sparse_checkout_missing_current_brain_counter_contract.py"
+    },
+    {
+      "run": 48025240715,
+      "conclusion": "failure",
+      "rootCause": "sparse_checkout_missing_current_resume_selector"
+    }
+  ],
+  "changes": "Added exact SHA-pinned read-only dependencies, no production implementation/test source edits",
+  "fullProviderRetest": false,
+  "liveProviderRequests": 0,
+  "officialNativePlayback": false,
+  "publicationAuthority": false,
+  "newProviderRepairs": 0
+}
