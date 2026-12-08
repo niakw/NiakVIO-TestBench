@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/brain-cross-wave-causal-successor.yml
       - tests/brain_real_67movies_fast_lineage_test.py
+      - tests/brain_cross_wave_generated_child_execution_test.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,4 +48,5 @@ jobs:
           node --check engine_v2/scripts/plan-repairs.mjs
           python3 tests/brain_cross_wave_causal_successor_test.py
           python3 ../../tests/brain_real_67movies_fast_lineage_test.py
+          python3 ../../tests/brain_cross_wave_generated_child_execution_test.py
           echo "FIELD_TESTBENCH_CAUSAL_EXECUTOR exact_child=true planner_evolved=true native_playback=false production_repairs=0"
