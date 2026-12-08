@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "runId": 48022636132,
+  "jobId": 147327279622,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48022636132",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchHead": "59d97b5864e3740c2227e659e7473e28638fd4aa",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "92bfac61138e6d3680ebb2dc6f763cbf2ec06396",
+  "sourceBlobs": {
+    "scripts/adaptive_runtime/runtime_recovery_generator.py": "d5a3113b69a2460bc1afc4659097e74bde873ff6",
+    "scripts/provider_patches/adaptive_runtime_recovery_v5.py": "4f8f6d9623b1892e10c338a89843e66dc9ffdbff",
+    "tests/adaptive_request_recipe_behavior_test.py": "1ea82c42d85baf7bf50e3710d6d1e7f7fa504af2"
+  },
+  "observedLogEvidence": [
+    "adaptive request recipe behavior test passed",
+    "FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=12 identity_and_episode=true native_playback=false",
+    "FIELD_TESTBENCH_RECIPE_IDENTITY exact_source=true correct_work_only=true wrong_work_rejected=true native_playback=false production_repairs=0"
+  ],
+  "scenarios": [
+    "mixed movie title and release-year catalogue",
+    "unrelated work",
+    "wrong-year remake",
+    "unlabelled direct source",
+    "anime S1E2 exact ID and source",
+    "anime wrong-episode-only rejection",
+    "numbered sequel rejection",
+    "named spinoff rejection",
+    "bounded VF/quality suffix accepted",
+    "matching release year suffix accepted",
+    "exact source alias accepted",
+    "anime spinoff rejected"
+  ],
+  "nativePlaybackAuthority": false,
+  "productionRepairCount": 0,
+  "publicationAuthority": false,
+  "notes": "Independent source-pinned microscopic JS oracle and production generated-module regression with mock HTTP. No live provider or real official NuvioTV decoder executed."
+}
