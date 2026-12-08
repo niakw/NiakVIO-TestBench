@@ -6,6 +6,7 @@ on:
       - .github/workflows/native-evidence-completeness.yml
       - tests/native_identity_join_scope.cjs
       - tests/native_reader_coverage_scope.cjs
+      - tests/native_hls_transport_red_green.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,6 +54,43 @@ jobs:
           test "$(git -C sources/completeness hash-object scripts/gate_native_identity_playback_join.cjs)" = "374b503bbf4255651670cea448f8cc92154dd0ef"
           test "$(git -C sources/completeness hash-object scripts/native_player_diagnostics.cjs)" = "0e6eebc244d7e871415f50dd86e2652cf10ffd43"
           node tests/native_identity_join_scope.cjs sources/completeness/scripts/gate_native_identity_playback_join.cjs
+      - name: Checkout pre-fix HLS transport gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 028513e5ba1cf8f057a2725dfe876d065b4cabba
+          path: sources/hls-old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/gate_native_identity_playback_join.cjs
+            scripts/native_player_diagnostics.cjs
+          sparse-checkout-cone-mode: false
+      - name: Checkout post-fix HLS transport gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 5ddcfb9cee2420a2cd59bd295ff3984152f76ecd
+          path: sources/hls-new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/gate_native_identity_playback_join.cjs
+            scripts/native_player_diagnostics.cjs
+          sparse-checkout-cone-mode: false
+      - name: Reproduce bad transport old-green and corrected new-red
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/hls-old rev-parse HEAD)" = "028513e5ba1cf8f057a2725dfe876d065b4cabba"
+          test "$(git -C sources/hls-new rev-parse HEAD)" = "5ddcfb9cee2420a2cd59bd295ff3984152f76ecd"
+          test "$(git -C sources/hls-old hash-object scripts/gate_native_identity_playback_join.cjs)" = "b5ff55bf2e91e162c523961ed3b66a2d970c2298"
+          test "$(git -C sources/hls-new hash-object scripts/gate_native_identity_playback_join.cjs)" = "97a565509052cdb6827583f46762d5ada6d0c01d"
+          test "$(git -C sources/hls-old hash-object scripts/native_player_diagnostics.cjs)" = "38da0047b06da1c14e478e0e83d085f3006f2c9e"
+          test "$(git -C sources/hls-new hash-object scripts/native_player_diagnostics.cjs)" = "38da0047b06da1c14e478e0e83d085f3006f2c9e"
+          node tests/native_hls_transport_red_green.cjs \
+            sources/hls-old/scripts/gate_native_identity_playback_join.cjs \
+            sources/hls-new/scripts/gate_native_identity_playback_join.cjs
+          echo "FIELD_TESTBENCH_HLS_TRANSPORT scope=synthetic_native_join historical_old_red=true current_new_green=true decoded_media=false provider_repairs=0"
       - name: Verify reader coverage bytes and execute synthetic coverage cases
         shell: bash
         run: |
