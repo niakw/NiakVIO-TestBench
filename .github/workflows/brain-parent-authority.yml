@@ -1,0 +1,39 @@
+name: Brain exact cross-wave parent identity
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-parent-authority.yml
+      - tests/brain_parent_authority_replay_test.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parent-lineage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact tested Brain helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 309a23ef8ca626454b3036e800be62067d623068
+          path: sources/brain-parent-lineage
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/brain_repair_runtime.py
+          sparse-checkout-cone-mode: false
+      - name: Run exact independent read-only parent authority replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/brain-parent-lineage
+          test "$(git rev-parse HEAD)" = "309a23ef8ca626454b3036e800be62067d623068"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "7065d6a948b91eaada186558d37b00c28928bba1"
+          python3 ../../tests/brain_parent_authority_replay_test.py
+          echo "FIELD_TESTBENCH_BRAIN_PARENT_AUTHORITY source_pinned=true sandbox_not_published=true native_playback=false production_repairs=0"
