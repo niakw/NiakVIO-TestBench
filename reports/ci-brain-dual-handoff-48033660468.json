@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "runId": 48033660468,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48033660468",
+  "status": "completed",
+  "conclusion": "success",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "899e211f00aef3aba7c998dcee8c39f0aa6f68f0",
+  "testBenchSourceSha": "f58b987375ea2ba61c4ed45eb61d601f201df75b",
+  "observedLogEvidence": [
+    "provider fast repair separation contract passed",
+    "Provider Learning causal dispatch gate tests passed",
+    "Brain Learning bounded family-dispatch planner contract passed",
+    "FIELD_TESTBENCH_REAL_DUAL_HANDOFF source_fast=48029497992 exact_generated_and_explored=2 causal_successors=2 replay_dedup=true wrong_proof_rejected=true sandbox_only=true native_playback=false production_repairs=0"
+  ],
+  "sourceFastRunId": 48029497992,
+  "sourceFastArtifactSha256": "e2021ddeb1bf5f75b90b9c937bbb65bcfb5b5ad64b7e73a66b51fcf5e29ae7f7",
+  "sourceFastReportBlob": "68b2e1fe1fcbf4385c5a21b63d2326a53719eae7",
+  "scope": "two actual generated/explored child digests, negative manipulations and deduplicated Learning successor selection",
+  "nativePlaybackAuthority": false,
+  "publicationAuthority": false,
+  "productionRepairs": 0
+}
