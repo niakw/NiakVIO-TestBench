@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "runId": 48034501808,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48034501808",
+  "status": "completed",
+  "conclusion": "success",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "899e211f00aef3aba7c998dcee8c39f0aa6f68f0",
+  "testBenchSourceSha": "0b33e0e3843f7e1eec3ba1be2a53a35620caff37",
+  "observedLogEvidence": [
+    "Brain third-order runtime strategy execution passed",
+    "Learning installed resolver replay contract passed",
+    "FIELD_TESTBENCH_BRAIN_EXECUTABLE_FIELD_PARITY consumer_fields=20 serialized=50 missing_executable=0 native_playback=false production_repairs=0",
+    "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
+  ],
+  "exemptNonexecutedLegacyExpression": "providerPositiveProgramReplay",
+  "productionRepairs": 0,
+  "publicationAuthority": false,
+  "nativePlaybackAuthority": false
+}
