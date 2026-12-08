@@ -1,0 +1,51 @@
+name: Global movie runtime corpus old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/global-movie-runtime-corpus-red-green.yml'
+      - 'tests/movie_corpus_runtime_red_green.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout absent-duration old source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 236d65d277e976ca8f2b642ce011ae8360c2652c
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/build_recent_global_lab_corpus.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout duration-resolving new source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 185ad4883f26732608796e846bf559b59fae7f9c
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/build_recent_global_lab_corpus.py
+          sparse-checkout-cone-mode: false
+      - name: Prove factual movie-runtime mechanism independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "236d65d277e976ca8f2b642ce011ae8360c2652c"
+          test "$(git -C sources/new rev-parse HEAD)" = "185ad4883f26732608796e846bf559b59fae7f9c"
+          test "$(git -C sources/old hash-object scripts/build_recent_global_lab_corpus.py)" = "2fa08e9febb561d8e1b82321422c0f5612e8b7a5"
+          test "$(git -C sources/new hash-object scripts/build_recent_global_lab_corpus.py)" = "022e01d10ca73bdff6c0f1cad891f742e8a3b7fa"
+          python3 tests/movie_corpus_runtime_red_green.py \
+            sources/old/scripts/build_recent_global_lab_corpus.py \
+            sources/new/scripts/build_recent_global_lab_corpus.py
+          echo "FIELD_TESTBENCH_MOVIE_RUNTIME_SOURCE old_red_new_green=true original_corrupt_corpus_unchanged=true source=tmdb-details native_playback=false certified_repairs=0"
