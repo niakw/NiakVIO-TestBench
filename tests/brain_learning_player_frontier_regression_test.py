@@ -41,9 +41,17 @@ for provider, case in learn["providerCases"].items():
         row for row in source_steps if row.get("phase") == "exploration_progress"
         and row.get("profile") == source["sourceProfile"]
     ]
-    assert len(generated) == len(explored) == 1, (provider, source_steps)
-    assert generated[0]["repairSha256"] == explored[0]["repairSha256"]
-    assert generated[0]["parentSha256"] == case["publishedParentSha256"]
+    # A source run may generate another (unselected) child after the first
+    # successful exploration. Bind only the exact generated child digest,
+    # round and profile that Deep actually selected as progress.
+    assert len(explored) == 1, (provider, source_steps)
+    matched = [
+        row for row in generated
+        if row["round"] == explored[0]["round"]
+        and row["repairSha256"] == explored[0]["repairSha256"]
+    ]
+    assert len(matched) == 1, (provider, source_steps)
+    assert matched[0]["parentSha256"] == case["publishedParentSha256"]
     assert source["deepestStage"] == "player"
     assert source["successfulPlayerResponseCount"] > 0
     assert source["successfulPlayerResponseDelta"] > 0
