@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "runId": 48047308381,
+  "jobId": 147411675846,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48047308381",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchSourceRef": "c2e196db209c085c961006779ba99e1b1474f29e",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "f7b479e78d8211db4074736134c44c86ea02b1d6",
+  "sourceBlobs": {
+    "scripts/adaptive_runtime/runtime_recovery_generator.py": "609d50ee30a2729757f487d4428059c2b4be16a1",
+    "scripts/provider_patches/adaptive_runtime_recovery_v5.py": "4f8f6d9623b1892e10c338a89843e66dc9ffdbff",
+    "tests/adaptive_request_recipe_behavior_test.py": "bd8fadac7cf2e6a755718af13db10cb6f53700c7"
+  },
+  "observedLogEvidence": [
+    "adaptive request recipe behavior test passed",
+    "FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=25 identity_and_episode=true native_playback=false",
+    "FIELD_TESTBENCH_RECIPE_IDENTITY exact_source=true correct_work_only=true wrong_work_rejected=true native_playback=false production_repairs=0"
+  ],
+  "diagnosis": [
+    "A matching root movie JSON previously admitted media URLs and IDs from nested related/recommendation/sequel entries",
+    "A media-context stream object previously returned a server's human-readable title as an invalid media URL",
+    "A nested same-title sequel with no year and a different title suffix remained eligible after first pruning; now rejected for movie while technical quality suffix retained"
+  ],
+  "scope": [
+    "Real generated-module request-chain Node replay with controlled HTTP fixtures",
+    "25 independent actual-JS micro-oracle movie/anime/HTML/JSON/ID/quality/sequel/sibling cases",
+    "Exact three-file source blob verification"
+  ],
+  "externalProviderRequestsExecuted": false,
+  "nativePlaybackAuthority": false,
+  "productionRepairCount": 0,
+  "publicationAuthority": false
+}
