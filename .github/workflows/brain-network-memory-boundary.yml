@@ -1,0 +1,49 @@
+name: Brain causal network memory boundary (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-network-memory-boundary.yml
+      - tests/brain_network_memory_boundary_replay_test.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  causal-network-memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout pinned NiakVIO Brain sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 3169cb93098581e255a855e0eb6c31da4a897f26
+          path: sources/brain-network-boundary
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            automation
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Validate source identity and independent causal boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/brain-network-boundary
+          test "$(git rev-parse HEAD)" = "3169cb93098581e255a855e0eb6c31da4a897f26"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "7065d6a948b91eaada186558d37b00c28928bba1"
+          test "$(git hash-object scripts/run_brain_learning_queue.py)" = "c861efd2398717e5a99c8396581351da40ffd4e3"
+          test "$(git hash-object scripts/brain_network_memory.py)" = "a625a889e81c9c1007e867f8c136f791df70668a"
+          test "$(git hash-object tests/brain_network_execution_memory_test.py)" = "391c4a9d0580365595bf1213d9f0240bb3d81e86"
+          python3 -m py_compile scripts/brain_repair_runtime.py scripts/run_brain_learning_queue.py tests/brain_network_execution_memory_test.py
+          python3 ../../tests/brain_network_memory_boundary_replay_test.py
+          python3 tests/brain_network_execution_memory_test.py
+          python3 tests/brain_causal_exercise_memory_test.py
+          echo "FIELD_TESTBENCH_CAUSAL_NETWORK_SOURCE_PINNED exact_bytes=true current_contract=true publication_authority=false native_playback=false production_repairs=0"
