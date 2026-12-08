@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "scope": "sanitized source-pinned Fast→Learning network-stage comparison; no URLs or media",
+  "sourceFastRunId": 48029497992,
+  "sourceFastFixture": "tests/fixtures/fast_dual_player_handoff_48029497992_sanitized.json",
+  "providerCases": {
+    "corsflix": {
+      "learningRunId": 48030952856,
+      "learningArtifactSha256": "917530f78df3012f9c52a333d14728f34fb84f6b43d0d8b0f5736346dd625289",
+      "publishedParentSha256": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd",
+      "first": {
+        "profile": "external_player_script_request_bootstrap_v1",
+        "status": "executed_inconclusive",
+        "reason": "causal_capability_not_exercised",
+        "deepestStage": "content_lookup",
+        "providerRequestCount": 47,
+        "successfulProviderRequestCount": 47,
+        "successfulPlayerResponseCount": 0,
+        "playerScriptResourceCount": 0,
+        "externalScriptBootstrapRequestCount": 0,
+        "providerRequestDelta": 8,
+        "successfulPlayerResponseDelta": 0
+      },
+      "second": {
+        "profile": "runtime_response_salvage_v1",
+        "status": "exploration_progress_nonpublishable",
+        "deepestStage": "player",
+        "providerRequestCount": 54,
+        "successfulPlayerResponseCount": 1,
+        "playerScriptResourceCount": 2,
+        "externalScriptBootstrapRequestCount": 0,
+        "successfulPlayerResponseDelta": 1
+      },
+      "third": {
+        "profile": "document_request_contract_mining_v1",
+        "status": "executed_inconclusive",
+        "deepestStage": "content_lookup",
+        "successfulPlayerResponseCount": 0
+      }
+    },
+    "primewire": {
+      "learningRunId": 48030944265,
+      "learningArtifactSha256": "cd7028d2c07522fd80cbb00fe803f2fcf26fc2eec322d6030e25b5a771a90a65",
+      "publishedParentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+      "first": {
+        "profile": "document_request_contract_mining_v2",
+        "status": "rejected",
+        "reason": "safety_gate:no_playable_proof",
+        "deepestStage": "episode",
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+        "successfulPlayerResponseCount": 0,
+        "playerScriptResourceCount": 0,
+        "externalScriptBootstrapRequestCount": 0,
+        "providerRequestDelta": 3,
+        "successfulPlayerResponseDelta": 0
+      },
+      "second": {
+        "profile": "runtime_response_salvage_v1",
+        "status": "exploration_progress_nonpublishable",
+        "deepestStage": "player",
+        "providerRequestCount": 54,
+        "successfulPlayerResponseCount": 3,
+        "playerScriptResourceCount": 6,
+        "externalScriptBootstrapRequestCount": 0,
+        "successfulPlayerResponseDelta": 3
+      },
+      "third": {
+        "profile": "document_request_contract_mining_v1",
+        "status": "executed_inconclusive",
+        "deepestStage": "episode",
+        "successfulPlayerResponseCount": 0
+      }
+    }
+  },
+  "safety": {
+    "productionRepairs": 0,
+    "publicationAuthority": false,
+    "nativePlaybackAuthority": false
+  }
+}
