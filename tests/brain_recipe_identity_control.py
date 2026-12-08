@@ -21,7 +21,8 @@ functions = (
     "correlatedJson", "correlatedHtml", "correlatedBindings",
     "identityLabelScore", "episodeNumber", "seasonNumber",
     "episodeScopedValue", "responseIdentityLabel", "responseIdentityYear",
-    "responseIdentityScore", "responseIdentityScope", "responseMediaAuxKey",
+    "responseIdentityStrictLabelScore", "responseIdentityScore",
+    "responseIdentityScope", "responseMediaAuxKey",
     "responseMediaFieldKey", "responseMediaGenericKey", "responseMediaValue",
     "responseMediaRows", "identityScopedSalvageRows", "jsonUrls",
     "collectRecipeBindings", "recipeCandidates",
@@ -74,6 +75,22 @@ test('wrong-year',{results:[
 ]},movie,movieQ,[],undefined);
 test('unlabelled-source',{source:'https://cdn.example/direct.m3u8'},
   movie,movieQ,['https://cdn.example/direct.m3u8'],undefined);
+test('sequel-title',{results:[
+  {title:'Fixture Movie 2',year:2020,id:'sequel',source:'https://cdn.example/sequel.m3u8'}
+]},movie,movieQ,[],undefined);
+test('near-title-subtitle',{results:[
+  {title:'Fixture Movie Returns',year:2020,id:'returns',source:'https://cdn.example/returns.m3u8'}
+]},movie,movieQ,[],undefined);
+test('source-quality-label',{results:[
+  {title:'Fixture Movie VF 1080p',year:2020,id:'quality',source:'https://cdn.example/quality.m3u8'}
+]},movie,movieQ,['https://cdn.example/quality.m3u8'],'quality');
+test('release-year-label',{results:[
+  {title:'Fixture Movie (2020)',year:2020,id:'labelYear',source:'https://cdn.example/year.m3u8'}
+]},movie,movieQ,['https://cdn.example/year.m3u8'],'labelYear');
+test('exact-alias',{results:[
+  {title:'Alternative Official Title',year:2020,id:'alias',source:'https://cdn.example/alias.m3u8'}
+]},{title:'Fixture Movie',aliases:['Alternative Official Title'],year:2020},movieQ,
+  ['https://cdn.example/alias.m3u8'],'alias');
 const anime={title:'Fixture Anime',year:2022}, episode={mediaType:'anime',season:1,episode:2};
 test('episode-scope',{results:[{title:'Fixture Anime',year:2022,episodes:[
   {season:1,episode:1,id:'ep1',source:'https://cdn.example/s1e1.m3u8'},
@@ -82,12 +99,15 @@ test('episode-scope',{results:[{title:'Fixture Anime',year:2022,episodes:[
 test('wrong-episode-only',{results:[{title:'Fixture Anime',year:2022,episodes:[
   {season:1,episode:1,id:'ep1',source:'https://cdn.example/s1e1.m3u8'}
 ]}]},anime,episode,[],undefined);
-console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=6 identity_and_episode=true native_playback=false');
+test('anime-spin-off',{results:[
+  {title:'Fixture Anime Film Red',year:2022,id:'spinOff',source:'https://cdn.example/spinoff.m3u8'}
+]},anime,episode,[],undefined);
+console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=12 identity_and_episode=true native_playback=false');
 """
 p = subprocess.run(
     ["node", "-e", node], input=json.dumps(body), text=True,
     capture_output=True, timeout=15, check=False,
 )
 assert p.returncode == 0, (p.stdout, p.stderr)
-assert "scenarios=6" in p.stdout, p.stdout
+assert "scenarios=12" in p.stdout, p.stdout
 print(p.stdout.strip())
