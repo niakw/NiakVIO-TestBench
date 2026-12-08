@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 3990c084d1992db0f885a3a22d4a8a22edbf0197
+          ref: 67efce1d652c34e0248c65eff476804099ed8f37
           path: sources/brain-contracts
           persist-credentials: false
           sparse-checkout: |
@@ -37,6 +37,10 @@ jobs:
             scripts/brain_network_memory.py
             scripts/rank_provider_repair_difficulty.py
             scripts/brain_counter_contract.py
+            scripts/provider_learning_dispatch_gate.py
+            tests/provider_learning_dispatch_gate_test.py
+            .github/workflows/provider-brain-autopilot.yml
+            .github/workflows/brain-learning-lab.yml
             scripts/select_provider_repair_resume_scope.py
             .github/workflows/provider-fast-repair.yml
             scripts/early_fast_repair_preflight.sh
@@ -48,7 +52,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-contracts
-          test "$(git rev-parse HEAD)" = "3990c084d1992db0f885a3a22d4a8a22edbf0197"
+          test "$(git rev-parse HEAD)" = "67efce1d652c34e0248c65eff476804099ed8f37"
           test "$(git hash-object scripts/brain_fixture_coordinate.py)" = "083211423d128cda6fb5fa9b9318d08647304e72"
           test "$(git hash-object tests/brain_fixture_coordinate_test.py)" = "796478e0c76522a347745c6817723cd7a812f4f3"
           test "$(git hash-object scripts/compile_brain_accepted_program_v3.py)" = "9431a9191db75dd2a3f196cd8175eacc96e82126"
@@ -70,6 +74,11 @@ jobs:
           test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "291992cb98556207b230c1be1534831eed9c98cc"
           test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "2ddb4a7969f34762942cae3769addfafd46527bf"
           test "$(git hash-object scripts/dispatch_learning_family_cohorts.sh)" = "d285ff436fc31a0f3743bc6ab012072b91076bc2"
+          test "$(git hash-object scripts/provider_learning_dispatch_gate.py)" = "2185852b36aa54922035e61f986f7ae2e03d18cb"
+          test "$(git hash-object tests/provider_learning_dispatch_gate_test.py)" = "0c96a699466faed3b0a332c9ea8b23ca1aaee06c"
+          test "$(git hash-object .github/workflows/provider-brain-autopilot.yml)" = "9b9076b841529385980686c6d64a992900b48b24"
+          test "$(git hash-object .github/workflows/brain-learning-lab.yml)" = "409d16625529c15cd96096f7d05c67655656b0d5"
           python3 tests/provider_fast_repair_separation_test.py
+          python3 tests/provider_learning_dispatch_gate_test.py
           echo 'FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0'
           echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'
