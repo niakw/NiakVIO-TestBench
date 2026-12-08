@@ -102,12 +102,22 @@ test('wrong-episode-only',{results:[{title:'Fixture Anime',year:2022,episodes:[
 test('anime-spin-off',{results:[
   {title:'Fixture Anime Film Red',year:2022,id:'spinOff',source:'https://cdn.example/spinoff.m3u8'}
 ]},anime,episode,[],undefined);
-console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=12 identity_and_episode=true native_playback=false');
+const htmlBinding = (name,html,expected) => {
+  const b={};collectRecipeBindings({body:html},b,movie,movieQ);
+  assert.equal(b.id,expected,name+' HTML id scope');
+};
+htmlBinding('wrong HTML title','<a data-id="bad42" href="/movie/bad42">Fixture Movie 2</a>',undefined);
+htmlBinding('wrong HTML year','<a data-id="bad42" href="/movie/bad42">Fixture Movie (2021)</a>',undefined);
+htmlBinding('HTML good and bad titles',
+  '<a data-id="bad42" href="/movie/bad42">Fixture Movie 2</a>'+
+  '<a data-id="right42" href="/movie/right42">Fixture Movie (2020)</a>','right42');
+htmlBinding('HTML without anchors retains fallback','<div data-id="opaque42">Opaque source</div>','opaque42');
+console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=16 identity_and_episode=true native_playback=false');
 """
 p = subprocess.run(
     ["node", "-e", node], input=json.dumps(body), text=True,
     capture_output=True, timeout=15, check=False,
 )
 assert p.returncode == 0, (p.stdout, p.stderr)
-assert "scenarios=12" in p.stdout, p.stdout
+assert "scenarios=16" in p.stdout, p.stdout
 print(p.stdout.strip())
