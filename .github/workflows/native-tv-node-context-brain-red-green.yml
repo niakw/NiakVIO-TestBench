@@ -61,3 +61,42 @@ jobs:
           set -euo pipefail
           node sources/new/tests/native_node_context_differential_test.cjs
           echo "FIELD_TESTBENCH_NATIVE_CONTEXT old_red=true new_green=true provider_mutation=false content_identity=false certified_repairs=0"
+      - name: Checkout native context counts before new diagnosis
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 7d3d319430403e63ee808b000c10a2d0d5348099
+          path: sources/context-before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Checkout bounded Node context counts and Brain strategy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 7a1f2e961c4ffcec93399b7797393f91389d0805
+          path: sources/context-after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Prove contextual family selection old-red new-green
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/context-before rev-parse HEAD)" = "7d3d319430403e63ee808b000c10a2d0d5348099"
+          test "$(git -C sources/context-after rev-parse HEAD)" = "7a1f2e961c4ffcec93399b7797393f91389d0805"
+          cp sources/context-after/tests/native_node_context_differential_test.cjs sources/context-before/tests/
+          if node sources/context-before/tests/native_node_context_differential_test.cjs > old-counts.log 2>&1; then
+            echo "Old Brain unexpectedly proved enriched-only context triage" >&2
+            exit 1
+          fi
+          grep -Fq 'AssertionError' old-counts.log
+          node sources/context-after/tests/native_node_context_differential_test.cjs
+          node sources/context-after/tests/native_proof_debt_test.mjs
+          echo "FIELD_TESTBENCH_ENRICHED_ONLY_CONTEXT old_red=true new_green=true official_client_source_context_diagnosed=true repairs=0 publication=false"
