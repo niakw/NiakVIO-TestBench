@@ -1,0 +1,52 @@
+name: Official TV targeted one-probe Kotlin red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-probe-codegen-red-green.yml
+      - tests/native_tv_probe_codegen_red_green.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-codegen-budget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout actual falsely failing test contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 1e6ab38b0ee79a2437390710640c042289d3c24c
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            .github/triggers
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected one-probe actual codegen test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 9488c3570a6beba2aed15851c4411230b265e979
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            .github/triggers
+          sparse-checkout-cone-mode: true
+      - name: Reproduce old false negative and verify exact Kotlin generated paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "1e6ab38b0ee79a2437390710640c042289d3c24c"
+          test "$(git -C sources/new rev-parse HEAD)" = "9488c3570a6beba2aed15851c4411230b265e979"
+          python3 tests/native_tv_probe_codegen_red_green.py
+          echo "FIELD_TESTBENCH_NATIVE_TV_CODEGEN old_red=true new_green=true source_pinned=true official_media_decoded=false repairs=0"
