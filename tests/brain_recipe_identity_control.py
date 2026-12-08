@@ -22,6 +22,7 @@ functions = (
     "identityLabelScore", "episodeNumber", "seasonNumber",
     "episodeScopedValue", "responseIdentityLabel", "responseIdentityYear",
     "responseIdentityStrictLabelScore", "responseIdentityScore",
+    "responseIdentityPruneNestedAux",
     "responseIdentityScope", "responseMediaAuxKey",
     "responseMediaFieldKey", "responseMediaGenericKey", "responseMediaValue",
     "responseMediaRows", "identityScopedSalvageRows", "jsonUrls",
@@ -102,6 +103,30 @@ test('wrong-episode-only',{results:[{title:'Fixture Anime',year:2022,episodes:[
 test('anime-spin-off',{results:[
   {title:'Fixture Anime Film Red',year:2022,id:'spinOff',source:'https://cdn.example/spinoff.m3u8'}
 ]},anime,episode,[],undefined);
+test('root-related-sequel',{title:'Fixture Movie',year:2020,id:'right',
+  sources:[{url:'https://cdn.example/correct.m3u8'}],
+  related:[{title:'Fixture Movie 2',year:2020,id:'bad',
+    stream:'https://cdn.example/wrong.m3u8'}]},movie,movieQ,
+  ['https://cdn.example/correct.m3u8'],'right');
+test('root-only-recommendations',{title:'Fixture Movie',year:2020,
+  recommendations:[{title:'Wrong Film',year:2020,id:'bad',
+    source:'https://cdn.example/wrong.m3u8'}]},movie,movieQ,[],undefined);
+test('labelled-nested-works',{title:'Fixture Movie',year:2020,streams:[
+  {title:'Wrong Film',year:2018,id:'bad',source:'https://cdn.example/wrong.m3u8'},
+  {title:'Fixture Movie',year:2020,id:'right',source:'https://cdn.example/correct.m3u8'}
+]},movie,movieQ,['https://cdn.example/correct.m3u8'],'right');
+test('server-quality-label-is-not-media-url',{title:'Fixture Movie',year:2020,
+  streams:[{title:'Server 1',quality:'1080p',source:'https://cdn.example/correct.m3u8'}]},
+  movie,movieQ,['https://cdn.example/correct.m3u8'],undefined);
+test('nested-movie-and-server-preserved',{title:'Fixture Movie',year:2020,streams:[
+  {title:'Unrelated Movie',releaseYear:2018,id:'bad',source:'https://cdn.example/wrong.m3u8'},
+  {title:'Server 1',source:'https://cdn.example/correct.m3u8'}]},
+  movie,movieQ,['https://cdn.example/correct.m3u8'],undefined);
+test('nested-other-anime-blocked',{title:'Fixture Anime',year:2022,episodes:[
+  {season:1,episode:2,id:'rightEp',source:'https://cdn.example/s1e2.m3u8'}],
+  related:[{title:'Fixture Anime Film Red',year:2022,
+    season:1,episode:2,id:'wrongEp',source:'https://cdn.example/spinoff.m3u8'}]},
+  anime,episode,['https://cdn.example/s1e2.m3u8'],'rightEp');
 const htmlBinding = (name,html,expected) => {
   const b={};collectRecipeBindings({body:html},b,movie,movieQ);
   assert.equal(b.id,expected,name+' HTML id scope');
@@ -112,12 +137,12 @@ htmlBinding('HTML good and bad titles',
   '<a data-id="bad42" href="/movie/bad42">Fixture Movie 2</a>'+
   '<a data-id="right42" href="/movie/right42">Fixture Movie (2020)</a>','right42');
 htmlBinding('HTML without anchors retains fallback','<div data-id="opaque42">Opaque source</div>','opaque42');
-console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=16 identity_and_episode=true native_playback=false');
+console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=22 identity_and_episode=true native_playback=false');
 """
 p = subprocess.run(
     ["node", "-e", node], input=json.dumps(body), text=True,
     capture_output=True, timeout=15, check=False,
 )
 assert p.returncode == 0, (p.stdout, p.stderr)
-assert "scenarios=16" in p.stdout, p.stdout
+assert "scenarios=22" in p.stdout, p.stdout
 print(p.stdout.strip())
