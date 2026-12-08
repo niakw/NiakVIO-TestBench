@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: fbb6955a8c6924c463f6e3f91f3f5afaa603c861
+          ref: d2848ad296b23a4019254d73186d40d794798e26
           path: sources/new
           persist-credentials: false
           sparse-checkout: |
@@ -46,10 +46,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C sources/old rev-parse HEAD)" = "fba7ab7500789b81807eaaf4fc76a39021b7f7a3"
-          test "$(git -C sources/new rev-parse HEAD)" = "fbb6955a8c6924c463f6e3f91f3f5afaa603c861"
+          test "$(git -C sources/new rev-parse HEAD)" = "d2848ad296b23a4019254d73186d40d794798e26"
           test "$(git -C sources/old hash-object scripts/gate_native_identity_playback_join.cjs)" = "0e8eafa7b89f3fa1f5b1cd19d4ed5516e667779c"
           test "$(git -C sources/new hash-object scripts/gate_native_identity_playback_join.cjs)" = "f23448f41a9eb34eb7f181649d2efb907b1634fb"
           test "$(git -C sources/new hash-object scripts/native_title_duration_fallback.cjs)" = "e7a1a891ac48acd489698fb634581059e45e9806"
+          test "$(git -C sources/new hash-object tests/native_title_duration_fallback_test.cjs)" = "814a739c421437c7cca0633058dafe6504818d7f"
           node tests/native_title_duration_red_green.cjs \
             sources/old/scripts/gate_native_identity_playback_join.cjs \
             sources/new/scripts/gate_native_identity_playback_join.cjs
