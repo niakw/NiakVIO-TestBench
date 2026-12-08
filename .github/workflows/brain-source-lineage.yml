@@ -1,0 +1,48 @@
+name: Brain Learning executable source-lineage contracts (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-source-lineage.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  learning-lineage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact NiakVIO Brain code and dependencies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 888d5e74aab660297a6ae6bf29eb4b83915a6b64
+          path: sources/brain-lineage
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            automation
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Verify source hashes and execute real planner-to-generator lineage regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/brain-lineage
+          test "$(git rev-parse HEAD)" = "888d5e74aab660297a6ae6bf29eb4b83915a6b64"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "2bbfa21c784b01c5290205b0951e0b2fb0e8ea4d"
+          test "$(git hash-object tests/brain_third_order_strategy_runtime_test.py)" = "03a8544d38bc532d1dbfae4e56b38140f5a2684e"
+          test "$(git hash-object scripts/adaptive_runtime/runtime_repair.py)" = "845e4e072a468296b60f653c3c7b2ebfd72bd37c"
+          test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "7145d96b08364226481b1ab4b19f45fe743fa81c"
+          python3 -m py_compile scripts/brain_repair_runtime.py scripts/adaptive_runtime/runtime_repair.py tests/brain_third_order_strategy_runtime_test.py
+          node --version
+          python3 tests/brain_third_order_strategy_runtime_test.py
+          python3 tests/brain_learning_installed_resolver_replay_test.py
+          echo "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true executable_branch_replayed=true native_playback=false production_repairs=0"
