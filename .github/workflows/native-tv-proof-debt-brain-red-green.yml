@@ -1,0 +1,61 @@
+name: Official TV unproven media to Brain proof-debt red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-proof-debt-brain-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-media-frontier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout historical Brain with lost proof frontier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d991daaa4dcda34197e26ce4b03b936bea037814
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected Brain and causal source test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 67769b2f89eb619323dd239fbc8b72cce10a12cc
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Prove old Brain loses unverified-content work despite same markers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "d991daaa4dcda34197e26ce4b03b936bea037814"
+          test "$(git -C sources/new rev-parse HEAD)" = "67769b2f89eb619323dd239fbc8b72cce10a12cc"
+          cp sources/new/tests/native_proof_debt_brain_contract.cjs sources/old/tests/
+          if node sources/old/tests/native_proof_debt_brain_contract.cjs > old.log 2>&1; then
+            echo "Old Brain unexpectedly emitted full proof-debt tasks" >&2
+            exit 1
+          fi
+          grep -Fq 'AssertionError' old.log
+      - name: Verify new proof tasks without promotion or provider mutation
+        shell: bash
+        run: |
+          set -euo pipefail
+          node sources/new/tests/native_proof_debt_test.mjs
+          node sources/new/tests/native_proof_debt_brain_contract.cjs
+          echo "FIELD_TESTBENCH_NATIVE_PROOF_DEBT old_red=true new_green=true provider_repair=false media_not_certified=true"
