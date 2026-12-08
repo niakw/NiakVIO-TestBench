@@ -36,6 +36,7 @@ jobs:
             scripts/brain_network_memory.py
             scripts/rank_provider_repair_difficulty.py
             scripts/brain_counter_contract.py
+            scripts/select_provider_repair_resume_scope.py
             .github/workflows/provider-fast-repair.yml
             scripts/early_fast_repair_preflight.sh
             scripts/dispatch_learning_family_cohorts.sh
@@ -63,6 +64,7 @@ jobs:
           test "$(git hash-object scripts/brain_network_memory.py)" = "a625a889e81c9c1007e867f8c136f791df70668a"
           test "$(git hash-object scripts/rank_provider_repair_difficulty.py)" = "7d1350a37a7156ccabf862c3977711c3f35120f8"
           test "$(git hash-object scripts/brain_counter_contract.py)" = "a9b95f4a0f149437d130d9e0b21659c5e6894c11"
+          test "$(git hash-object scripts/select_provider_repair_resume_scope.py)" = "1122bb41ff033a271c1da24a0ad7ddfc647a7c80"
           test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "291992cb98556207b230c1be1534831eed9c98cc"
           test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "2ddb4a7969f34762942cae3769addfafd46527bf"
           test "$(git hash-object scripts/dispatch_learning_family_cohorts.sh)" = "d285ff436fc31a0f3743bc6ab012072b91076bc2"
