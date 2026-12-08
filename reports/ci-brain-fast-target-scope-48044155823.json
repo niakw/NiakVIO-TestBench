@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "source": "NiakVIO-TestBench",
+  "runId": 48044155823,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48044155823",
+  "conclusion": "success",
+  "niakvioSource": "74f8780dad6fcd8945feace1958f57ed072869e1",
+  "benchSource": "ce6576d9323aa912b4e8a21336fe3a0008dd6983",
+  "test": "source-pinned actual Fast target-scope script via isolated temporary Git history",
+  "realCensusSnapshots": [
+    "48034947715",
+    "48040439542"
+  ],
+  "unrelatedMetadataIgnored": true,
+  "targetHandoffMutationRejected": true,
+  "targetFamilyMutationRejected": true,
+  "missingTargetFamilyRejected": true,
+  "invalidRefRejected": true,
+  "scope": "controlled Git/replayed Census metadata",
+  "nativeDecodedMedia": false,
+  "acceptedRepairs": 0,
+  "publicationAuthority": false
+}

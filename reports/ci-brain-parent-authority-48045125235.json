@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "source": "NiakVIO-TestBench",
+  "runId": 48045125235,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48045125235",
+  "conclusion": "success",
+  "niakvioSource": "309a23ef8ca626454b3036e800be62067d623068",
+  "benchSource": "e013d920afff293e0bc072b010ee52adc09f8361",
+  "test": "exact AST-extracted Brain parent-identity helper with historical Fast parent/child sha256",
+  "historicalFastRunId": 48042283275,
+  "publishedParentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+  "capturedSandboxChildSha256": "c1faca700a967f14e2395ddec570e730ee611ab6adbeec2eacb067fef8b8abac",
+  "unpublishedSandboxAuthorityRetained": true,
+  "malformedMarkersRejected": 9,
+  "originalProductionParentUnchanged": true,
+  "scope": "source-code/controlled static helper; historical live media not replayed",
+  "nativeDecodedMedia": false,
+  "acceptedRepairs": 0,
+  "publicationAuthority": false
+}
