@@ -1,0 +1,44 @@
+name: Fast Repair source-pinned stale-target gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-fast-stale-target-gate.yml
+      - tests/brain_fast_stale_target_gate_test.py
+      - tests/fixtures/fast_plan_census_metadata_drift_48040439542.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  target-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact NiakVIO workflow and drift helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 74f8780dad6fcd8945feace1958f57ed072869e1
+          path: sources/fast-target-contract
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/fast_repair_target_scope.sh
+            scripts/early_fast_repair_preflight.sh
+            .github/workflows/provider-fast-repair.yml
+          sparse-checkout-cone-mode: false
+      - name: Validate exact source and independently replay target-scope semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/fast-target-contract
+          test "$(git rev-parse HEAD)" = "74f8780dad6fcd8945feace1958f57ed072869e1"
+          test "$(git hash-object scripts/fast_repair_target_scope.sh)" = "f218da21ee26bde111ea712abf8a4dea23d80fd5"
+          test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "2ddb4a7969f34762942cae3769addfafd46527bf"
+          test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "9229c69bb75c9545c6a2cec05427e17c3a0e15be"
+          python3 ../../tests/brain_fast_stale_target_gate_test.py
+          echo "FIELD_TESTBENCH_FAST_STALE_GATE exact_source=true unrelated_metadata_drift_ignored=true selected_family_fail_closed=true native_playback=false publication_authority=false repairs=0"
