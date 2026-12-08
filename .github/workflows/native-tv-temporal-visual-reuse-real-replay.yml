@@ -1,0 +1,113 @@
+name: Official TV temporal visual-reuse evidence red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-temporal-visual-reuse-real-replay.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  in-player-temporal-source-pinned-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old NuvioTV visual heuristic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 11fcc48b45f8cb8fccffe9fe42c1fe1f1158d285
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected per-work temporal image inspection
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: de5e47c8d48974c5a66dbb0f8aa80f52b9b0a815
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Reproduce old false same-static-picture suspicion
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 11fcc48b45f8cb8fccffe9fe42c1fe1f1158d285
+          test "$(git -C sources/new rev-parse HEAD)" = de5e47c8d48974c5a66dbb0f8aa80f52b9b0a815
+          cp sources/new/tests/native_tv_visual_probe_test.py sources/old/tests/
+          if python3 sources/old/tests/native_tv_visual_probe_test.py > "$RUNNER_TEMP/old.log" 2>&1; then
+            echo "Old static-image reuse heuristic unexpectedly passed temporal requirements" >&2
+            exit 1
+          fi
+          grep -q AssertionError "$RUNNER_TEMP/old.log"
+      - name: New temporal diagnostic forbids same static UI false-positive
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_tv_visual_probe_test.py
+          echo "FIELD_TESTBENCH_TV_TEMPORAL_VISUAL old_red=true new_green=true moving_required=true static_cross_work_rejected=true publication_authority=false provider_mutations=0 repairs_certified=0"
+      - name: Download the exact earlier official four-family native screenshot artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/niakw/NiakVIO/actions/runs/48105659700 --jq .head_sha)" = 532fefcb21275de34356579da3e05f5c55c42902
+          mkdir -p "$RUNNER_TEMP/native"
+          gh run download 48105659700 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-*-global-all-48105659700' \
+            --dir "$RUNNER_TEMP/native"
+      - name: Reclassify real NuvioTV app-private screenshots, without media claims
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/native" <<'PY'
+          import json,subprocess,sys
+          from pathlib import Path
+          native=Path(sys.argv[1])
+          for provider,expect in [('neko-sama','static_or_low_change'),
+                                  ('purstream','static_or_low_change'),
+                                  ('french-manga','transition_into_visible_scene_unverified')]:
+              folder=native/f'native-corpus-tv-{provider}-global-all-48105659700'
+              assert folder.is_dir(),folder
+              report=folder/'temporal-diagnosis.json'
+              result=subprocess.run([
+                  sys.executable,'sources/new/scripts/native_tv_visual_probe.py',
+                  '--root',str(folder/'native-evidence/tv'),
+                  '--logs-dir',str(folder),
+                  '--provider',provider,'--output',str(report),
+              ],capture_output=True,text=True)
+              assert result.returncode==0,(provider,result.stderr)
+              data=json.loads(report.read_text())
+              observations=[row for row in data['observations'] if row['inPlayerFrames']==2]
+              assert observations,(provider,'missing official screenshots')
+              assert len(data['suspectedPairs'])==0,provider
+              assert data['publicationAuthority'] is False
+              assert data['proofAuthority'] is False
+              assert data['rawAddressRetained'] is False
+              assert not data['screenshotContentPersisted']
+              if provider!='french-manga':
+                  assert len(observations)>=2,(provider,observations)
+                  assert all(x['temporalState']==expect for x in observations),(provider,observations)
+              else:
+                  assert any(x['temporalState']==expect for x in observations),observations
+                  assert any(x['temporalChangedFraction']>.3 for x in observations),observations
+              assert not any('_temporal' in json.dumps(row) for row in observations)
+              print('FIELD_REAL_OFFICIAL_TV_TEMPORAL provider='+provider+
+                    ' frames_joined='+str(len(observations))+' state='+expect+
+                    ' exact_source_archived=true content_identity_certified=false provider_repairs=0')
+          PY
