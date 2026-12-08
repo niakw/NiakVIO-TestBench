@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 7bc3f81294017800aa631203579141ce938a691c
+          ref: d1d5358faab14c5b140af0f673df05500cea1048
           path: sources/new
           persist-credentials: false
           sparse-checkout: |
@@ -44,6 +44,6 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C sources/old rev-parse HEAD)" = "cc6b7c716333532c66270d8acd8e046825c4a301"
-          test "$(git -C sources/new rev-parse HEAD)" = "7bc3f81294017800aa631203579141ce938a691c"
+          test "$(git -C sources/new rev-parse HEAD)" = "d1d5358faab14c5b140af0f673df05500cea1048"
           python3 tests/native_tv_adaptive_evidence_red_green.py
           echo "FIELD_TESTBENCH_NATIVE_ADAPTIVE_RED_GREEN source_pinned=true old_red=true new_green=true native_playback=false production_repairs=0"
