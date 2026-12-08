@@ -1,0 +1,62 @@
+name: Official TV screenshot foreground ownership red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-foreground-ownership-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-foreign-surface-rejection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout screenshot parser before foreground owner guard
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 297be219121480620f61f9ff0dc46630862b436d
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Checkout complete screenshot and foreground guard
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 29a3d2fc08fecacc0bb5f727c5f75ed50cc31eed
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Confirm old visual observer wrongly accepts screenshots from another app
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 297be219121480620f61f9ff0dc46630862b436d
+          test "$(git -C sources/new rev-parse HEAD)" = 29a3d2fc08fecacc0bb5f727c5f75ed50cc31eed
+          cp sources/new/tests/native_tv_visual_probe_test.py sources/old/tests/
+          if python3 sources/old/tests/native_tv_visual_probe_test.py > old.log 2>&1; then
+            echo "Old parser unexpectedly rejects foreign-app screenshot" >&2
+            exit 1
+          fi
+          grep -Fq 'AssertionError' old.log
+      - name: Verify new foreground probe and full Brain visual parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_tv_foreground_ownership_test.py
+          python3 sources/new/tests/native_tv_visual_probe_test.py
+          bash -n sources/new/scripts/capture_native_device_frontend.sh
+          echo "FIELD_TESTBENCH_TV_FOREGROUND old_red=true new_green=true foreign_surface_rejected=true current_tv_video_certified=false provider_mutations=0 repairs_certified=0"
