@@ -1,0 +1,87 @@
+name: Official TV later in-player frame old-red new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-temporal-player-frame-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-pinned-later-player-picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout earlier 800ms official-TV frame generator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2c56b2b46c6e7a692762c91e1d05afe356f670d7
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected 4s in-player frame generator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: f1ed4b32925106e8657000336471ff5ffe9c7998
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Old source cannot satisfy temporal provenance sampling contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 2c56b2b46c6e7a692762c91e1d05afe356f670d7
+          test "$(git -C sources/new rev-parse HEAD)" = f1ed4b32925106e8657000336471ff5ffe9c7998
+          cp sources/new/tests/native_player_diagnostics_codegen_test.py sources/old/tests/
+          if python3 sources/old/tests/native_player_diagnostics_codegen_test.py > "$RUNNER_TEMP/old.log" 2>&1; then
+            echo "Old 800ms capture unexpectedly passed the separated-frame contract" >&2
+            exit 1
+          fi
+          grep -Fq 'AssertionError' "$RUNNER_TEMP/old.log"
+      - name: New generated Kotlin source retains official player route and samples at +4s
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_player_diagnostics_codegen_test.py
+          echo "FIELD_TESTBENCH_TV_LATE_FRAME old_red=true new_green=true official_client_route=true second_frame_delay_ms=4000 content_identity_certified=false provider_mutations=0 repairs_certified=0"
+      - name: Compare original real French-Manga 800ms screenshots without certifying title
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/niakw/NiakVIO/actions/runs/48105659700 --jq .head_sha)" = 532fefcb21275de34356579da3e05f5c55c42902
+          mkdir -p "$RUNNER_TEMP/official-french-manga"
+          gh run download 48105659700 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-french-manga-global-all-48105659700' \
+            --dir "$RUNNER_TEMP/official-french-manga"
+          python3 - "$RUNNER_TEMP/official-french-manga" <<'PY'
+          from pathlib import Path
+          import importlib.util,sys
+          spec=importlib.util.spec_from_file_location('visual',Path('sources/new/scripts/native_tv_visual_probe.py'))
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          folder=Path(sys.argv[1])/'native-corpus-tv-french-manga-global-all-48105659700'/'native-evidence/tv/health-anime-95479-s1e1'
+          a=mod.inspect_png(folder/'official-player-live-0.png')
+          b=mod.inspect_png(folder/'official-player-live-1.png')
+          assert a['observability']=='low_visual_information',a
+          assert b['observability']=='visible_scene_candidate',b
+          assert b['activeFraction']>.2,b
+          print('FIELD_ACTUAL_FRENCH_MANGA_PICTURE source=old_800ms first=low_information second=visible_scene_candidate title_identity=unverified decoder_certified=false')
+          PY
