@@ -1,0 +1,59 @@
+name: Official TV visual evidence to Brain red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-visual-brain-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-source-visual-brain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout historical source before Brain visual receipt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b6ce6a3b296e36012d984acc4fd3ccc07e212c3b
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected Brain and visual probe tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b38067e2b30abcfd3844e5a98de550837103c580
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Assert old Brain loses diagnosis but probe itself succeeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp sources/new/tests/native_tv_visual_probe_test.py sources/old/tests/native_tv_visual_probe_test.py
+          if python3 sources/old/tests/native_tv_visual_probe_test.py >old.log 2>&1; then
+            echo "historical Brain unexpectedly accepted the visual marker" >&2
+            exit 1
+          fi
+          grep -Fq 'NATIVE_VISUAL_PROBE_TEST_OK' old.log
+          grep -Fq "KeyError: 'nativeVisualReuseSuspected'" old.log
+      - name: Execute new source full positive negative and privacy contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_tv_visual_probe_test.py
+          echo "FIELD_TESTBENCH_TV_VISUAL_BRAIN old_red=true new_green=true native_decoder_certified=false provider_mutations=0 repairs_certified=0"
