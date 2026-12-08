@@ -1,0 +1,50 @@
+name: Strict incomplete native movie debt old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/incomplete_native_movie_debt_red_green.py
+      - .github/workflows/incomplete-native-movie-debt-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-ingest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout previously broken Learning importer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 4648c59883ce6003721aad3c6b0fc495404b5ef7
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ingest_brain_android_tv_emulator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected Learning importer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: fe5e3bc9572d968779602dd6ea3a7801041a9575
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ingest_brain_android_tv_emulator.py
+          sparse-checkout-cone-mode: false
+      - name: Verify source hashes and independent old-red/new-green
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 4648c59883ce6003721aad3c6b0fc495404b5ef7
+          test "$(git -C sources/new rev-parse HEAD)" = fe5e3bc9572d968779602dd6ea3a7801041a9575
+          test "$(git -C sources/old hash-object scripts/ingest_brain_android_tv_emulator.py)" = de5b0bccc6cfffbe8084b3d7882fbcd6867602b9
+          test "$(git -C sources/new hash-object scripts/ingest_brain_android_tv_emulator.py)" = d9a18751b93e2b2fdeff403c9ab7a94ef19b66cf
+          python3 tests/incomplete_native_movie_debt_red_green.py \
+            sources/old/scripts/ingest_brain_android_tv_emulator.py \
+            sources/new/scripts/ingest_brain_android_tv_emulator.py
