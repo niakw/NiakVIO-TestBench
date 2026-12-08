@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": 48036616872,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48036616872",
+  "status": "completed",
+  "conclusion": "success",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "ca519ac75b947de3b14c1b51dfeefccd30aac40f",
+  "testBenchSourceSha": "de68045665cab1d9e108ebc1ca5ecb655f2f89d7",
+  "sourceComponents": [
+    "scripts/brain_repair_runtime.py",
+    "tests/brain_causal_exercise_memory_test.py",
+    "scripts/run_brain_learning_queue.py"
+  ],
+  "observedLogEvidence": [
+    "FIELD_BRAIN_CAUSAL_EXERCISE bytes_executed=true capability_exercised=false negative_memory=false",
+    "FIELD_BRAIN_DOCUMENT_MINER_CAUSAL_STAGE pre_player_extra_requests=3 debited_failures=0 player_reached_extra_requests=6 debited_failures=1 native_playback=false production_repairs=0",
+    "planner_negative_memory_causal_bridge=true",
+    "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true document_player_prerequisite=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
+  ],
+  "realFamilyNegativeOracleRunId": 48030944265,
+  "failClosedReason": "player prerequisite not reacquired; no media-extraction causal exercise",
+  "publicationAuthority": false,
+  "nativePlaybackAuthority": false,
+  "productionRepairs": 0
+}
