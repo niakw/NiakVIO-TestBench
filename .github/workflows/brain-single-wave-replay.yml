@@ -1,0 +1,45 @@
+name: Brain single sandbox replay (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-single-wave-replay.yml
+      - tests/brain_exact_single_wave_replay_test.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  single-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout pinned NiakVIO Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b07e696d0bde00e5599fe326412ed09f725bcceb
+          path: sources/brain-one-hop
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Verify executable source and replay boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/brain-one-hop
+          test "$(git rev-parse HEAD)" = "b07e696d0bde00e5599fe326412ed09f725bcceb"
+          test "$(git hash-object scripts/run_provider_brain_repair.py)" = "22ad852fb80bdbe7d42916aa070b117b90bf75c9"
+          test "$(git hash-object tests/provider_brain_repair_orchestrator_test.py)" = "9227ea9c99035a33f69d9550d7d3e11c2b61498a"
+          python3 -m py_compile scripts/run_provider_brain_repair.py tests/provider_brain_repair_orchestrator_test.py
+          python3 ../../tests/brain_exact_single_wave_replay_test.py
+          echo "FIELD_TESTBENCH_SOURCE_PINNED_SINGLE_REPLAY exact_source=true repeated_overlay_rejected=true native_playback=false production_repairs=0"
