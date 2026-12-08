@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: b6ce6a3b296e36012d984acc4fd3ccc07e212c3b
+          ref: b38067e2b30abcfd3844e5a98de550837103c580
           path: sources/old
           persist-credentials: false
           sparse-checkout: |
@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: b38067e2b30abcfd3844e5a98de550837103c580
+          ref: ae480608b4b51be6080f7a5838547dfc87ba44d6
           path: sources/new
           persist-credentials: false
           sparse-checkout: |
@@ -40,7 +40,7 @@ jobs:
             engine_v2
             tests
           sparse-checkout-cone-mode: true
-      - name: Assert old Brain loses diagnosis but probe itself succeeds
+      - name: Assert old visual probe misattributes a stale screenshot
         shell: bash
         run: |
           set -euo pipefail
@@ -49,11 +49,10 @@ jobs:
             echo "historical Brain unexpectedly accepted the visual marker" >&2
             exit 1
           fi
-          grep -Fq 'NATIVE_VISUAL_PROBE_TEST_OK' old.log
-          grep -Fq "KeyError: 'nativeVisualReuseSuspected'" old.log
+          grep -Fq 'AssertionError' old.log
       - name: Execute new source full positive negative and privacy contract
         shell: bash
         run: |
           set -euo pipefail
           python3 sources/new/tests/native_tv_visual_probe_test.py
-          echo "FIELD_TESTBENCH_TV_VISUAL_BRAIN old_red=true new_green=true native_decoder_certified=false provider_mutations=0 repairs_certified=0"
+          echo "FIELD_TESTBENCH_TV_VISUAL_BRAIN stale_frame_old_red=true fixture_guard_new_green=true native_decoder_certified=false provider_mutations=0 repairs_certified=0"
