@@ -8,6 +8,8 @@ on:
       - tests/brain_family_causal_split_replay_test.py
       - tests/brain_real_dual_handoff_48029497992_test.py
       - tests/brain_learning_player_frontier_regression_test.py
+      - tests/brain_real_terminal_graph_v2_handoff_test.py
+      - tests/fixtures/fast_terminal_v2_handoff_48034118927_sanitized.json
       - tests/fixtures/learning_player_frontier_regression_48030952856_48030944265.json
       - tests/fixtures/fast_dual_player_handoff_48029497992_sanitized.json
       - tests/fixtures/fast_player_handoff_48024619842_sanitized.json
@@ -96,5 +98,6 @@ jobs:
           python3 ../../tests/brain_family_causal_split_replay_test.py
           python3 ../../tests/brain_real_dual_handoff_48029497992_test.py
           python3 ../../tests/brain_learning_player_frontier_regression_test.py
+          python3 ../../tests/brain_real_terminal_graph_v2_handoff_test.py
           echo 'FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0'
           echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'
