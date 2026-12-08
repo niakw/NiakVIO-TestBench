@@ -39,6 +39,8 @@ jobs:
             scripts/gate_native_identity_playback_join.cjs
             scripts/native_title_duration_fallback.cjs
             scripts/native_player_diagnostics.cjs
+            scripts/nuvio_client_lab.cjs
+            scripts/native_fixture_identity_guard.cjs
             tests/native_title_duration_fallback_test.cjs
           sparse-checkout-cone-mode: false
       - name: Verify pinned bytes and prove red-green against real gate
