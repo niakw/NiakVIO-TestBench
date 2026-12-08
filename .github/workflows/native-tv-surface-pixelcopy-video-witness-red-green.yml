@@ -1,0 +1,103 @@
+name: Real NuvioTV SurfaceView PixelCopy screenshot provenance old-red new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-surface-pixelcopy-video-witness-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  official-player-surface-pixelcopy-source-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old NuvioTV UIAutomator-only reader bench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 11fcc48b45f8cb8fccffe9fe42c1fe1f1158d285
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Checkout new source with app-private PixelCopy and exact provenance
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d3abf76e65d6665260bdabada0946bab2d79b26e
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Reproduce old missing SurfaceView buffer evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 11fcc48b45f8cb8fccffe9fe42c1fe1f1158d285
+          test "$(git -C sources/new rev-parse HEAD)" = d3abf76e65d6665260bdabada0946bab2d79b26e
+          if grep -Fq 'android.view.PixelCopy.request(' sources/old/scripts/native_player_diagnostics_codegen.py; then
+            echo "Old TV bench unexpectedly already samples video SurfaceView" >&2
+            exit 1
+          fi
+          grep -Fq 'device.takeScreenshot(file)' sources/old/scripts/native_player_diagnostics_codegen.py
+          grep -Fq 'android.view.PixelCopy.request(' sources/new/scripts/native_player_diagnostics_codegen.py
+      - name: Validate new PixelCopy, actual ADB export and Brain frame ownership
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_tv_surface_pixelcopy_test.py
+          python3 sources/new/tests/native_player_diagnostics_codegen_test.py
+          python3 sources/new/tests/native_player_live_export_test.py
+          python3 sources/new/tests/native_tv_visual_probe_test.py
+          node sources/new/tests/native_proof_debt_test.mjs
+          python3 sources/new/tests/brain_android_tv_emulator_ingest_test.py
+          echo "FIELD_TESTBENCH_TV_PIXELCOPY old_red=true new_green=true app=official_nuvio_tv owner=private_surfaceview privacy=bounded decoder_certified=false provider_repairs=0"
+      - name: Replay exact archived pre-PixelCopy three-family native screenshot evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/niakw/NiakVIO/actions/runs/48105659700 --jq .head_sha)" = 532fefcb21275de34356579da3e05f5c55c42902
+          mkdir -p "$RUNNER_TEMP/real-old-native"
+          gh run download 48105659700 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-*-global-all-48105659700' \
+            --dir "$RUNNER_TEMP/real-old-native"
+          python3 - "$RUNNER_TEMP/real-old-native" <<'PY'
+          import json,subprocess,sys,tempfile
+          from pathlib import Path
+          native=Path(sys.argv[1])
+          for provider in ('purstream','neko-sama','french-manga'):
+              path=native/f'native-corpus-tv-{provider}-global-all-48105659700'
+              with tempfile.TemporaryDirectory() as work:
+                  out=Path(work)/'visual.json'
+                  result=subprocess.run([
+                      sys.executable,'sources/new/scripts/native_tv_visual_probe.py',
+                      '--root',str(path/'native-evidence/tv'),
+                      '--logs-dir',str(path),'--provider',provider,'--output',str(out),
+                  ],capture_output=True,text=True)
+                  assert result.returncode==0,(provider,result.stderr)
+                  data=json.loads(out.read_text())
+                  observed=[o for o in data['observations'] if o['inPlayerFrames']==2]
+                  assert observed,provider
+                  assert all(o['captureSource']=='official_player_live' for o in observed),(provider,observed)
+                  assert data['publicationAuthority'] is False
+                  assert data['proofAuthority'] is False
+                  print('FIELD_ACTUAL_OLDER_TV_SURFACE_UNOBSERVED provider='+provider+
+                        ' old_window_frames='+str(len(observed))+
+                        ' pixelcopy_source=not_executed title_identity_certified=false')
+          PY
