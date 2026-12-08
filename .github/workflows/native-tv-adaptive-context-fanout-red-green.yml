@@ -1,0 +1,58 @@
+name: Official TV adaptive Node evidence fanout red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-adaptive-context-fanout-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-source-rotated-fixture-witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout historical adaptive runner with missing Node context evidence
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b0b0cde24a3f14909e73f0c6f440255ed6268982
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected common native adaptive runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 297be219121480620f61f9ff0dc46630862b436d
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Demonstrate historical loss of source-scoped rotated Node evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = b0b0cde24a3f14909e73f0c6f440255ed6268982
+          test "$(git -C sources/new rev-parse HEAD)" = 297be219121480620f61f9ff0dc46630862b436d
+          cp sources/new/tests/native_adaptive_tv_evidence_test.py sources/old/tests/
+          if python3 sources/old/tests/native_adaptive_tv_evidence_test.py > old.log 2>&1; then
+            echo "Old adaptive runner unexpectedly delivered new strict Node evidence" >&2
+            exit 1
+          fi
+          grep -Fq 'AssertionError' old.log
+      - name: Reproduce rotated Kurage sidecar and assert exact Brain marker
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_adaptive_tv_evidence_test.py
+          echo "FIELD_TESTBENCH_ADAPTIVE_NODE_EVIDENCE old_red=true new_green=true scope_exact=true visual_rotated=true authority=false repairs_certified=0"
