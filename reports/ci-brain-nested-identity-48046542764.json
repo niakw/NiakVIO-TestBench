@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "runId": 48046542764,
+  "jobId": 147409069624,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48046542764",
+  "status": "completed",
+  "conclusion": "success",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "b3bb8058a80abe07b93bd53dd5f28b010797e6b7",
+  "sourceBlobs": {
+    "scripts/adaptive_runtime/runtime_recovery_generator.py": "1918c01dd3d1f6dc0feb38102e24162fb320cf60",
+    "scripts/provider_patches/adaptive_runtime_recovery_v5.py": "4f8f6d9623b1892e10c338a89843e66dc9ffdbff",
+    "tests/adaptive_request_recipe_behavior_test.py": "549584ccca911097898ca65e5e413c70b595445f"
+  },
+  "observedLogEvidence": [
+    "adaptive request recipe behavior test passed",
+    "FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=22 identity_and_episode=true native_playback=false",
+    "FIELD_TESTBENCH_RECIPE_IDENTITY exact_source=true correct_work_only=true wrong_work_rejected=true native_playback=false production_repairs=0"
+  ],
+  "diagnosis": [
+    "A root labelled as the requested work previously admitted media and IDs from nested recommendations/same-title sequels or unrelated film entries",
+    "Nested stream server titles such as Server 1 could be misclassified as relative media URLs"
+  ],
+  "changes": [
+    "Prune auxiliary recommendation and related subtrees when a JSON work identity is explicit",
+    "Reject nested unrelated year/TMDB/IMDB-labelled works before identity-authorized URL or ID extraction",
+    "Treat technical metadata labels/IDs as non-media, preserving actual source URLs, exact aliases, anime season/episode and unlabelled fallback"
+  ],
+  "proofLimits": [
+    "Synthetic controlled Node VM and generated module mocks only",
+    "No real provider host tested",
+    "No actual Android TV native decoding or new functional provider repairs"
+  ],
+  "nativeClientExecuted": false,
+  "publicationAuthority": false,
+  "productionRepairs": 0
+}
