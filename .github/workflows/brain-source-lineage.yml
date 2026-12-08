@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 899e211f00aef3aba7c998dcee8c39f0aa6f68f0
+          ref: edf3c32c3d33520c2888f51c8355bc53ac6a254a
           path: sources/brain-lineage
           persist-credentials: false
           sparse-checkout: |
@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-lineage
-          test "$(git rev-parse HEAD)" = "899e211f00aef3aba7c998dcee8c39f0aa6f68f0"
+          test "$(git rev-parse HEAD)" = "edf3c32c3d33520c2888f51c8355bc53ac6a254a"
           test "$(git hash-object scripts/brain_repair_runtime.py)" = "05484d2466b31d3b2192837ba7955339449016b1"
           test "$(git hash-object tests/brain_third_order_strategy_runtime_test.py)" = "03a8544d38bc532d1dbfae4e56b38140f5a2684e"
           test "$(git hash-object scripts/adaptive_runtime/runtime_repair.py)" = "845e4e072a468296b60f653c3c7b2ebfd72bd37c"

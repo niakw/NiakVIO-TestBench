@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 899e211f00aef3aba7c998dcee8c39f0aa6f68f0
+          ref: edf3c32c3d33520c2888f51c8355bc53ac6a254a
           path: sources/brain-contracts
           persist-credentials: false
           sparse-checkout: |
@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-contracts
-          test "$(git rev-parse HEAD)" = "899e211f00aef3aba7c998dcee8c39f0aa6f68f0"
+          test "$(git rev-parse HEAD)" = "edf3c32c3d33520c2888f51c8355bc53ac6a254a"
           test "$(git hash-object scripts/brain_fixture_coordinate.py)" = "083211423d128cda6fb5fa9b9318d08647304e72"
           test "$(git hash-object tests/brain_fixture_coordinate_test.py)" = "796478e0c76522a347745c6817723cd7a812f4f3"
           test "$(git hash-object scripts/compile_brain_accepted_program_v3.py)" = "9431a9191db75dd2a3f196cd8175eacc96e82126"
@@ -83,8 +83,8 @@ jobs:
           test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "291992cb98556207b230c1be1534831eed9c98cc"
           test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "2ddb4a7969f34762942cae3769addfafd46527bf"
           test "$(git hash-object scripts/dispatch_learning_family_cohorts.sh)" = "b1b00d7dcbf0aae44b800cea6d46fb39255b7e6a"
-          test "$(git hash-object scripts/provider_learning_dispatch_gate.py)" = "24b49cd77919d14bb934b742fb7ab6b81f015e56"
-          test "$(git hash-object tests/provider_learning_dispatch_gate_test.py)" = "ef5f7b375e86a2bc5a0810f1541b50a669b264f6"
+          test "$(git hash-object scripts/provider_learning_dispatch_gate.py)" = "046db68786c6fc13f542c219a6998ccd32feb3fd"
+          test "$(git hash-object tests/provider_learning_dispatch_gate_test.py)" = "b4390b5d31ee997b40c4e98cc709125bb555af7f"
           test "$(git hash-object .github/workflows/provider-brain-autopilot.yml)" = "9b9076b841529385980686c6d64a992900b48b24"
           test "$(git hash-object .github/workflows/brain-learning-lab.yml)" = "409d16625529c15cd96096f7d05c67655656b0d5"
           python3 tests/provider_fast_repair_separation_test.py
