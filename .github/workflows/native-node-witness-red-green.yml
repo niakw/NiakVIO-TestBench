@@ -1,0 +1,54 @@
+name: Native source-pinned Node witness selection red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-node-witness-red-green.yml
+      - tests/native_node_witness_scope.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-witnesses:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original NiakVIO source without fixture scheduler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b368b3ab3acaccb63d9ace423ad7e9e64e00981a
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout exact new NiakVIO source and synthetic oracle
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 236122f2e65589baf0a105a842bb4977c67d0444
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            .github/triggers
+            health-config.json
+          sparse-checkout-cone-mode: true
+      - name: Independent old-negative and real-source new-positive tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "b368b3ab3acaccb63d9ace423ad7e9e64e00981a"
+          test "$(git -C sources/new rev-parse HEAD)" = "236122f2e65589baf0a105a842bb4977c67d0444"
+          python3 -m py_compile sources/new/scripts/native_node_witness_schedule.py
+          python3 -m py_compile sources/new/tests/native_node_witness_schedule_test.py
+          python3 tests/native_node_witness_scope.py
+          echo "FIELD_TESTBENCH_NATIVE_NODE_WITNESS old_red=true new_green=true runtime_native=false production_repairs=0"
