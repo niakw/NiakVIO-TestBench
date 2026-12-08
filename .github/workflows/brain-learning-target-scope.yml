@@ -1,0 +1,42 @@
+name: Brain Learning target scope (source-pinned)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-learning-target-scope.yml
+      - tests/brain_learning_target_scope_test.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  target-cohort:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact Brain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 61110fe402251e8bf6cb7ab0315a5d6f67605023
+          path: sources/target-scope
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Execute Learning target-family scope oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sources/target-scope
+          test "$(git rev-parse HEAD)" = "61110fe402251e8bf6cb7ab0315a5d6f67605023"
+          test "$(git hash-object engine_v2/scripts/learning-lab.mjs)" = "b8b21931f62478c27f905aedb599d7c808c1a641"
+          node --check engine_v2/scripts/learning-lab.mjs
+          node ../../tests/brain_learning_target_scope_test.mjs
+          echo "FIELD_TESTBENCH_LEARNING_TARGET_SCOPE_VERIFIED source_pinned=true native_playback=false production_repairs=0"
