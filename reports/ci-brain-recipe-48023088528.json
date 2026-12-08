@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": 48023088528,
+  "jobId": 147328829932,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48023088528",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchHead": "dd6fb96289f9472c55a55d4dc7965ca47c0a7639",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "4e78b69d9622bdcfc243d1788d21be07b68ffe12",
+  "sourceBlobs": {
+    "scripts/adaptive_runtime/runtime_recovery_generator.py": "6cd66f1713ab545bdd35cd4b49cfa1bc0084d15c",
+    "scripts/provider_patches/adaptive_runtime_recovery_v5.py": "4f8f6d9623b1892e10c338a89843e66dc9ffdbff",
+    "tests/adaptive_request_recipe_behavior_test.py": "8c0763db2a47f260d58a8b7e15ebc332bf708837"
+  },
+  "observedLogEvidence": [
+    "adaptive request recipe behavior test passed",
+    "FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=16 identity_and_episode=true native_playback=false",
+    "FIELD_TESTBENCH_RECIPE_IDENTITY exact_source=true correct_work_only=true wrong_work_rejected=true native_playback=false production_repairs=0"
+  ],
+  "scope": {
+    "structuredJson": "whole-work alias, quality/year annotations, wrong title/year/sequel/spinoff rejection",
+    "anime": "correct S1E2 only, reject S1E1-only evidence",
+    "html": "reject wrong-titled data-id anchors, select matching anchor from mixed page, retain unlabelled non-anchor fallback",
+    "fullGeneratedModule": "POST request recipe, ID-bound API and HLS fixture, no real external transport"
+  },
+  "nativeClientExecuted": false,
+  "publicationAuthority": false,
+  "productionRepairCount": 0
+}
