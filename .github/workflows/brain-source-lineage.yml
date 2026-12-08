@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: edf3c32c3d33520c2888f51c8355bc53ac6a254a
+          ref: ca519ac75b947de3b14c1b51dfeefccd30aac40f
           path: sources/brain-lineage
           persist-credentials: false
           sparse-checkout: |
@@ -37,14 +37,16 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-lineage
-          test "$(git rev-parse HEAD)" = "edf3c32c3d33520c2888f51c8355bc53ac6a254a"
-          test "$(git hash-object scripts/brain_repair_runtime.py)" = "05484d2466b31d3b2192837ba7955339449016b1"
+          test "$(git rev-parse HEAD)" = "ca519ac75b947de3b14c1b51dfeefccd30aac40f"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "52854682a518f393253579dd4f99609a6f3999d2"
+          test "$(git hash-object tests/brain_causal_exercise_memory_test.py)" = "2655db7daa78cff93aa828495e05b91a19998638"
           test "$(git hash-object tests/brain_third_order_strategy_runtime_test.py)" = "03a8544d38bc532d1dbfae4e56b38140f5a2684e"
           test "$(git hash-object scripts/adaptive_runtime/runtime_repair.py)" = "845e4e072a468296b60f653c3c7b2ebfd72bd37c"
           test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "7145d96b08364226481b1ab4b19f45fe743fa81c"
           python3 -m py_compile scripts/brain_repair_runtime.py scripts/adaptive_runtime/runtime_repair.py tests/brain_third_order_strategy_runtime_test.py
           node --version
           python3 tests/brain_third_order_strategy_runtime_test.py
+          python3 tests/brain_causal_exercise_memory_test.py
           python3 tests/brain_learning_installed_resolver_replay_test.py
           python3 ../../tests/brain_executable_plan_field_parity_test.py
-          echo "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
+          echo "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true document_player_prerequisite=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
