@@ -1,0 +1,49 @@
+name: Adaptive TV broken shell to bounded player red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-adaptive-player-policy-red-green.yml
+      - tests/native_tv_adaptive_player_policy_red_green.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact corrupt adaptive TV source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b61cef3018d2d97ae3e5523ce7269fc43cf762a4
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout rebuilt script and real tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e11d43f55ad8c2236462b31a4f4fecad0ee84e03
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Independent old-negative and current-source player-policy tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "b61cef3018d2d97ae3e5523ce7269fc43cf762a4"
+          test "$(git -C sources/new rev-parse HEAD)" = "e11d43f55ad8c2236462b31a4f4fecad0ee84e03"
+          python3 tests/native_tv_adaptive_player_policy_red_green.py
+          echo "FIELD_TESTBENCH_ADAPTIVE_PLAYER_RED_GREEN source_pinned=true official_media_decoded=false repairs=0"
