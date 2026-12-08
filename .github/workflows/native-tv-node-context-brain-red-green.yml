@@ -1,0 +1,61 @@
+name: Official TV Node context differential to Brain red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-node-context-brain-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-context-causal-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout context probe before Brain intake
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 1c6231d99b5bc5ed022e735a17e085c19340ce0c
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected Node-to-Brain contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2937c5a454d4cd164eb7f237fae82a8e2ea34fd4
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Reproduce missing Brain reception on original Node source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "1c6231d99b5bc5ed022e735a17e085c19340ce0c"
+          test "$(git -C sources/new rev-parse HEAD)" = "2937c5a454d4cd164eb7f237fae82a8e2ea34fd4"
+          cp sources/new/tests/native_node_context_differential_test.cjs sources/old/tests/
+          if node sources/old/tests/native_node_context_differential_test.cjs > old.log 2>&1; then
+            echo "Old Brain unexpectedly accepted context observations" >&2
+            exit 1
+          fi
+          grep -Fq 'NATIVE_NODE_CONTEXT_PRIMITIVE_OK' old.log
+          grep -Fq 'AssertionError' old.log
+      - name: Verify corrected Brain receives only bounded privacy-safe evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          node sources/new/tests/native_node_context_differential_test.cjs
+          echo "FIELD_TESTBENCH_NATIVE_CONTEXT old_red=true new_green=true provider_mutation=false content_identity=false certified_repairs=0"
