@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/brain-source-lineage.yml
       - tests/brain_executable_plan_field_parity_test.py
+      - tests/brain_real_negative_memory_reprojection_test.py
+      - tests/fixtures/primewire_real_negative_memory_0ff625f1_sanitized.json
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +49,7 @@ jobs:
           node --version
           python3 tests/brain_third_order_strategy_runtime_test.py
           python3 tests/brain_causal_exercise_memory_test.py
+          python3 ../../tests/brain_real_negative_memory_reprojection_test.py
           python3 tests/brain_learning_installed_resolver_replay_test.py
           python3 ../../tests/brain_executable_plan_field_parity_test.py
           echo "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true document_player_prerequisite=true historical_negatives_reprojected=true raw_memory_unchanged=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
