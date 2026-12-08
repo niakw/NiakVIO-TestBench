@@ -1,0 +1,57 @@
+name: Provider metadata title and runtime native fallback red green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-title-duration-red-green.yml
+      - tests/native_title_duration_red_green.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata-strict-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old strict gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: fba7ab7500789b81807eaaf4fc76a39021b7f7a3
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/gate_native_identity_playback_join.cjs
+            scripts/native_player_diagnostics.cjs
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected common metadata fallback
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: fbb6955a8c6924c463f6e3f91f3f5afaa603c861
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/gate_native_identity_playback_join.cjs
+            scripts/native_title_duration_fallback.cjs
+            scripts/native_player_diagnostics.cjs
+            tests/native_title_duration_fallback_test.cjs
+          sparse-checkout-cone-mode: false
+      - name: Verify pinned bytes and prove red-green against real gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "fba7ab7500789b81807eaaf4fc76a39021b7f7a3"
+          test "$(git -C sources/new rev-parse HEAD)" = "fbb6955a8c6924c463f6e3f91f3f5afaa603c861"
+          test "$(git -C sources/old hash-object scripts/gate_native_identity_playback_join.cjs)" = "0e8eafa7b89f3fa1f5b1cd19d4ed5516e667779c"
+          test "$(git -C sources/new hash-object scripts/gate_native_identity_playback_join.cjs)" = "f23448f41a9eb34eb7f181649d2efb907b1634fb"
+          test "$(git -C sources/new hash-object scripts/native_title_duration_fallback.cjs)" = "e7a1a891ac48acd489698fb634581059e45e9806"
+          node tests/native_title_duration_red_green.cjs \
+            sources/old/scripts/gate_native_identity_playback_join.cjs \
+            sources/new/scripts/gate_native_identity_playback_join.cjs
+          ( cd sources/new && node tests/native_title_duration_fallback_test.cjs )
+          echo "FIELD_TESTBENCH_TITLE_DURATION scope=synthetic_native_gate real_provider_execution=false current_media_certification=false provider_repairs=0"
