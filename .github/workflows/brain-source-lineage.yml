@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/brain-source-lineage.yml
+      - tests/brain_executable_plan_field_parity_test.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,4 +46,5 @@ jobs:
           node --version
           python3 tests/brain_third_order_strategy_runtime_test.py
           python3 tests/brain_learning_installed_resolver_replay_test.py
-          echo "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true executable_branch_replayed=true native_playback=false production_repairs=0"
+          python3 ../../tests/brain_executable_plan_field_parity_test.py
+          echo "FIELD_TESTBENCH_SOURCE_LINEAGE exact_source=true planner_snapshot_retained=true source_failure_provenance=true field_parity=true executable_branch_replayed=true native_playback=false production_repairs=0"
