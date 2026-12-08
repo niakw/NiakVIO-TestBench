@@ -1,0 +1,54 @@
+name: Official reader same-stream HLS conflict red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-stream-conflict-red-green.yml
+      - tests/native_stream_conflict_red_green.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-reader-conflict:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original false-healthy NiakVIO source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d1d5358faab14c5b140af0f673df05500cea1048
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected common reader and Brain code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 050e8bc7e94dc00ee916b2edd465284f548b9bd9
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+          sparse-checkout-cone-mode: true
+      - name: Reproduce native false healthy and validate exact stream ownership
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old rev-parse HEAD)" = "d1d5358faab14c5b140af0f673df05500cea1048"
+          test "$(git -C sources/new rev-parse HEAD)" = "050e8bc7e94dc00ee916b2edd465284f548b9bd9"
+          node --check sources/new/scripts/gate_native_reader_result.cjs
+          node tests/native_stream_conflict_red_green.cjs
+          node sources/new/tests/native_player_diagnostics.test.cjs
+          python3 sources/new/tests/native_reader_gate_test.py
+          node sources/new/engine_v2/tests/native-reader-diagnosis.test.mjs
+          echo "FIELD_TESTBENCH_NATIVE_STREAM_RED_GREEN source_pinned=true old_red=true new_green=true native_playback=false production_repairs=0"
