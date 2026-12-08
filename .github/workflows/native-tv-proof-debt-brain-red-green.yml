@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 67769b2f89eb619323dd239fbc8b72cce10a12cc
+          ref: 24809fe08403902bfa66fde83370aea3c293f01f
           path: sources/new
           persist-credentials: false
           sparse-checkout: |
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C sources/old rev-parse HEAD)" = "d991daaa4dcda34197e26ce4b03b936bea037814"
-          test "$(git -C sources/new rev-parse HEAD)" = "67769b2f89eb619323dd239fbc8b72cce10a12cc"
+          test "$(git -C sources/new rev-parse HEAD)" = "24809fe08403902bfa66fde83370aea3c293f01f"
           cp sources/new/tests/native_proof_debt_brain_contract.cjs sources/old/tests/
           if node sources/old/tests/native_proof_debt_brain_contract.cjs > old.log 2>&1; then
             echo "Old Brain unexpectedly emitted full proof-debt tasks" >&2
