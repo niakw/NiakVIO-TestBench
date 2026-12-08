@@ -49,7 +49,9 @@
       ],
       "playerScriptResourceOrigins": [
         "same_origin"
-      ]
+      ],
+      "successfulProviderRequestCount": 302,
+      "successfulProviderRequestDelta": 152
     },
     "primewire": {
       "profile": "document_request_contract_mining_v2",
@@ -76,7 +78,9 @@
       ],
       "playerScriptResourceOrigins": [
         "cross_origin"
-      ]
+      ],
+      "successfulProviderRequestCount": 200,
+      "successfulProviderRequestDelta": 176
     }
   },
   "waves": [
