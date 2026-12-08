@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: a292f0a700c9bea560aa1e768131c79f3491ebba
+          ref: 8eaadca5bce8a5692616684213e3115ac02b3830
           path: sources/brain-contracts
           persist-credentials: false
           sparse-checkout: |
@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-contracts
-          test "$(git rev-parse HEAD)" = "a292f0a700c9bea560aa1e768131c79f3491ebba"
+          test "$(git rev-parse HEAD)" = "8eaadca5bce8a5692616684213e3115ac02b3830"
           test "$(git hash-object scripts/brain_fixture_coordinate.py)" = "083211423d128cda6fb5fa9b9318d08647304e72"
           test "$(git hash-object tests/brain_fixture_coordinate_test.py)" = "796478e0c76522a347745c6817723cd7a812f4f3"
           test "$(git hash-object scripts/compile_brain_accepted_program_v3.py)" = "9431a9191db75dd2a3f196cd8175eacc96e82126"
@@ -57,13 +57,13 @@ jobs:
           test "$(git hash-object tests/brain_typed_recovery_offline_closed_loop_test.py)" = "27f9b443084cbe338065a3b7f28f3c7fd0b335e7"
           python3 tests/brain_typed_recovery_offline_closed_loop_test.py
           test "$(git hash-object scripts/run_provider_fast_repair.py)" = "c3fb45d9dc300cb6592cbbf3e276b066e284befa"
-          test "$(git hash-object tests/provider_fast_repair_separation_test.py)" = "710c85cfc041db7add076705cc15a899e904b1e1"
-          test "$(git hash-object scripts/brain_causal_followup.py)" = "00a2c46f87172e27ad10cfb667512e81c7154533"
-          test "$(git hash-object scripts/brain_network_memory.py)" = "988b86aa65d25f9dd989a206ba0a26b55e591e27"
-          test "$(git hash-object scripts/rank_provider_repair_difficulty.py)" = "373bd6939294386db972d8d1517a9988614ed5de"
-          test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "270bd074dd735ca3833b077fbf99e248331b8346"
-          test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "716dcc1d72b6ed5e6b84b73bf7ee3bffb8208e30"
-          test "$(git hash-object scripts/dispatch_learning_family_cohorts.sh)" = "97de745933dfa1905c02ac14a37313962830b2e3"
+          test "$(git hash-object tests/provider_fast_repair_separation_test.py)" = "e60601a2a7308cc2bfc70e9914896535f53c22cc"
+          test "$(git hash-object scripts/brain_causal_followup.py)" = "a91cf47b50820ada8629799329693b26a427fa7a"
+          test "$(git hash-object scripts/brain_network_memory.py)" = "a625a889e81c9c1007e867f8c136f791df70668a"
+          test "$(git hash-object scripts/rank_provider_repair_difficulty.py)" = "7d1350a37a7156ccabf862c3977711c3f35120f8"
+          test "$(git hash-object .github/workflows/provider-fast-repair.yml)" = "291992cb98556207b230c1be1534831eed9c98cc"
+          test "$(git hash-object scripts/early_fast_repair_preflight.sh)" = "2ddb4a7969f34762942cae3769addfafd46527bf"
+          test "$(git hash-object scripts/dispatch_learning_family_cohorts.sh)" = "d285ff436fc31a0f3743bc6ab012072b91076bc2"
           python3 tests/provider_fast_repair_separation_test.py
           echo 'FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0'
           echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'
