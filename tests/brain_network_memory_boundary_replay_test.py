@@ -54,7 +54,9 @@ def execute(network):
     assert len(rows) == 1, rows
     row = rows[0]
     assert row["executionObserved"] is True, row
-    assert row["publicationAllowed"] is False, row
+    state = queue.merge_phase_learning_state({}, rows)
+    assert state["publicationAllowed"] is False, state
+    assert state["productionWritesAllowed"] is False, state
     assert row["networkExecutionSummary"]["proofAuthority"] is False, row
     assert "must-not-persist" not in repr(row), row
     assert "cookie" not in repr(row), row
