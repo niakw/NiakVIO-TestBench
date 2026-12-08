@@ -1,0 +1,51 @@
+name: Brain portfolio source-family breadth old-red new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/portfolio_family_breadth_red_green.py
+      - .github/workflows/portfolio-family-breadth-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-real-census:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch source-pinned old coarse Learning scheduler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 715831b4521d67149775fb95665297d271f629fa
+          path: old-source
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/plan_learning_family_dispatch.py
+          sparse-checkout-cone-mode: false
+      - name: Fetch source-pinned new broad Learning scheduler and census
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 359ae36a219b974f4bc4dfcf84438c5aca1c55b0
+          path: new-source
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/plan_learning_family_dispatch.py
+            automation/provider-census-status.json
+            automation/provider-repair-batch-plan-latest.json
+          sparse-checkout-cone-mode: false
+      - name: Independent old-red new-green on real 14-provider census
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-source rev-parse HEAD)" = 715831b4521d67149775fb95665297d271f629fa
+          test "$(git -C new-source rev-parse HEAD)" = 359ae36a219b974f4bc4dfcf84438c5aca1c55b0
+          python3 tests/portfolio_family_breadth_red_green.py \
+            old-source/scripts/plan_learning_family_dispatch.py \
+            new-source/scripts/plan_learning_family_dispatch.py \
+            new-source
