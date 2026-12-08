@@ -80,5 +80,6 @@ jobs:
           test "$(git hash-object .github/workflows/brain-learning-lab.yml)" = "409d16625529c15cd96096f7d05c67655656b0d5"
           python3 tests/provider_fast_repair_separation_test.py
           python3 tests/provider_learning_dispatch_gate_test.py
+          python3 ../../tests/brain_observed_handoff_replay_test.py
           echo 'FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0'
           echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'
