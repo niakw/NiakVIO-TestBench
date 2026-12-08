@@ -1,0 +1,50 @@
+name: Native TV cold boot source-pinned red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-cold-boot-scope.yml
+      - tests/native_tv_cold_boot_scope.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cold-boot-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original NiakVIO launcher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 5a6a7a07df15058783775719bd239c5ae92a748d
+          path: sources/before
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected NiakVIO launcher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2892a10d70fbe6bd40f5c42fd32786e1560954ab
+          path: sources/after
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Verify the actual old launcher fails and new launcher passes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/before rev-parse HEAD)" = "5a6a7a07df15058783775719bd239c5ae92a748d"
+          test "$(git -C sources/after rev-parse HEAD)" = "2892a10d70fbe6bd40f5c42fd32786e1560954ab"
+          python3 -m py_compile tests/native_tv_cold_boot_scope.py
+          python3 tests/native_tv_cold_boot_scope.py --source sources/before/.github/workflows/native-corpus-device-targeted.yml --expect unsafe
+          python3 tests/native_tv_cold_boot_scope.py --source sources/after/.github/workflows/native-corpus-device-targeted.yml --expect safe
+          echo "FIELD_TESTBENCH_TV_COLD_BOOT source_pinned=true old_red=true new_green=true native_playback=false production_repairs=0"
