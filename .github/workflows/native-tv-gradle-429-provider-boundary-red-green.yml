@@ -1,0 +1,127 @@
+name: Real official TV Gradle 429 provenance red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-gradle-429-provider-boundary-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-official-tv-gradle-429:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original native source that misclassified Maven 429
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 532fefcb21275de34356579da3e05f5c55c42902
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected native Brain and environment classifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6a6a7afecec77b7f7d167db663d3b104c55a1f43
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            engine_v2
+            .github/workflows
+          sparse-checkout-cone-mode: true
+      - name: Reproduce old false provider digest mismatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 532fefcb21275de34356579da3e05f5c55c42902
+          test "$(git -C sources/new rev-parse HEAD)" = 6a6a7afecec77b7f7d167db663d3b104c55a1f43
+          cp sources/new/tests/native_gradle_environment_test.py sources/old/tests/
+          if python3 sources/old/tests/native_gradle_environment_test.py > "$RUNNER_TEMP/old.log" 2>&1; then
+            echo "Old Brain unexpectedly classified compiler 429 as infrastructure" >&2
+            exit 1
+          fi
+          grep -Eq 'AssertionError|FileNotFoundError|KeyError' "$RUNNER_TEMP/old.log"
+      - name: Verify corrected Gradle infra classifier, gate and Brain synthesis
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 sources/new/tests/native_gradle_environment_test.py
+          echo "FIELD_TESTBENCH_NATIVE_GRADLE_429 old_red=true new_green=true gradle_dependency_cache_enabled=true real_provider_repairs=0"
+      - name: Download exact completed official Kurage Android TV artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/niakw/NiakVIO/actions/runs/48105659700 --jq .head_sha)" = 532fefcb21275de34356579da3e05f5c55c42902
+          mkdir -p "$RUNNER_TEMP/official-kurage"
+          gh run download 48105659700 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-kurage-global-all-48105659700' \
+            --dir "$RUNNER_TEMP/official-kurage"
+      - name: Independently reclassify BOTH actual failed Kurage Gradle fixtures
+        shell: bash
+        env:
+          NIAKVIO_BRAIN_NONBLOCKING: '1'
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/official-kurage" <<'PY'
+          from pathlib import Path
+          import json,os,subprocess,sys,tempfile
+          root=Path(sys.argv[1])/'native-corpus-tv-kurage-global-all-48105659700'
+          src=Path('sources/new')
+          fixture_names=['black-clover-2017-s01e01','mushoku-tensei-jobless-reincarnation-2021-s01e01']
+          for fixture in fixture_names:
+              original=root/f'tv-native-corpus-{fixture}.log'
+              gradle=root/'native-evidence/tv'/fixture/'gradle.log'
+              sidecar=root/'native-evidence/tv'/fixture/'provider-identity.json'
+              assert original.is_file() and gradle.is_file() and sidecar.is_file(),fixture
+              source=json.loads(sidecar.read_text())
+              assert source['sourceNiakvioSha']=='532fefcb21275de34356579da3e05f5c55c42902'
+              assert source['provider']=='kurage' and source['fixture']==fixture
+              with tempfile.TemporaryDirectory() as name:
+                  log=Path(name)/f'{fixture}.log'
+                  log.write_text(original.read_text())
+                  args=[sys.executable,str(src/'scripts/native_gradle_environment_probe.py'),
+                        '--gradle-log',str(gradle),'--fixture-log',str(log),'--fixture',fixture,
+                        '--provider','kurage','--runtime-status','1']
+                  classified=subprocess.run(args,capture_output=True,text=True,check=True)
+                  assert classified.stdout.count('FIELD_NATIVE_BUILD_BLOCK ') == 1,fixture
+                  assert 'cause=gradle_dependency_http_429' in classified.stdout
+                  assert 'repo.maven' not in classified.stdout and 'Bearer' not in classified.stdout
+                  with log.open('a') as fd: fd.write(classified.stdout)
+                  gate=subprocess.run(['node',str(src/'scripts/gate_native_identity_playback_join.cjs'),
+                    '--sidecar',str(sidecar),'--log',str(log),'--client','tv',
+                    '--provider','kurage','--fixture',fixture,
+                    '--source-sha','532fefcb21275de34356579da3e05f5c55c42902'],
+                    text=True,capture_output=True)
+                  assert gate.returncode == 2,gate.stdout+gate.stderr
+                  assert 'blocking_stage=environment_blocked_gradle_dependency_http_429' in gate.stdout
+                  assert 'loaded_provider_digest_mismatch' not in gate.stderr
+                  with log.open('a') as fd: fd.write(gate.stdout)
+                  destination=Path(name)/'brain.json'
+                  brain=subprocess.run(['node',str(src/'engine_v2/scripts/diagnose-native-reader.mjs'),
+                    '--output',str(destination),str(log)],
+                    text=True,capture_output=True,env={**os.environ,'NIAKVIO_BRAIN_NONBLOCKING':'1'})
+                  assert brain.returncode==0,brain.stderr
+                  data=json.loads(destination.read_text())
+                  assert data['nativeBuildEnvironmentBlockObserved']==1
+                  assert data['nativeProofDebtTaskCount']==0
+                  assert data['providerOutcomes']==[]
+                  assert data['policy']['productionWritesAllowed'] is False
+                  print('FIELD_REAL_KURAGE_GRADLE_BLOCK fixture='+fixture+
+                        ' original_429=true provider_executed=false brain_env_block=1 proof_debts=0 repairs_certified=0')
+          PY
