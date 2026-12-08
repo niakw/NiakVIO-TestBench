@@ -115,7 +115,10 @@ split = scheduler.plan(providers, batch, census, learning_selection=selection)
 assert split["familyCount"] == 2, split
 assert set(split["selectedProviders"]) == set(providers), split
 assert split["deferredProviders"] == [], split
-assert split["sourceExecutedCausalProviderCount"] == 2, split
+# The scheduler counts *additional split families*, not source-executed
+# providers. Corsflix is the original family oracle, Primewire is the one
+# source-executed causal split. The gate above attests both separately.
+assert split["sourceExecutedCausalProviderCount"] == 1, split
 
 # A 2xx/HTML count, altered digest, unexecuted child or wrong-origin claim
 # must never qualify a successor as an executed, safely reusable capability.
