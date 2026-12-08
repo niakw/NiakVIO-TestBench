@@ -27,6 +27,7 @@ jobs:
           sparse-checkout: |
             scripts
             tests
+            providers
             .github/triggers
           sparse-checkout-cone-mode: true
       - name: Checkout corrected one-probe actual codegen test
@@ -39,6 +40,7 @@ jobs:
           sparse-checkout: |
             scripts
             tests
+            providers
             .github/triggers
           sparse-checkout-cone-mode: true
       - name: Reproduce old false negative and verify exact Kotlin generated paths
