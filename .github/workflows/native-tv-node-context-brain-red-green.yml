@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: c20c4e5345eb8e48527be1a158bfa94d94f093fb
+          ref: 38594940a94a905cb27a1be98fb03beeb223d9f6
           path: sources/new
           persist-credentials: false
           sparse-checkout: |
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C sources/old rev-parse HEAD)" = "1c6231d99b5bc5ed022e735a17e085c19340ce0c"
-          test "$(git -C sources/new rev-parse HEAD)" = "c20c4e5345eb8e48527be1a158bfa94d94f093fb"
+          test "$(git -C sources/new rev-parse HEAD)" = "38594940a94a905cb27a1be98fb03beeb223d9f6"
           cp sources/new/tests/native_node_context_differential_test.cjs sources/old/tests/
           if node sources/old/tests/native_node_context_differential_test.cjs > old.log 2>&1; then
             echo "Old Brain unexpectedly accepted context observations" >&2
