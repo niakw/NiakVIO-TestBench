@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: de096092288cd81ee26f5a5e172c53ad7bd82133
+          ref: 9c683237152dc52eb9daf63a84a19a9aa0e659c6
           path: sources/causal-fallback
           persist-credentials: false
           sparse-checkout: |
@@ -36,9 +36,9 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/causal-fallback
-          test "$(git rev-parse HEAD)" = "de096092288cd81ee26f5a5e172c53ad7bd82133"
-          test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "aa581e8b7858515e279c3657454542a64f39d5ed"
-          test "$(git hash-object tests/brain_cross_wave_causal_successor_test.py)" = "03344a62c2215fd1bff71456d40b636aa7747865"
+          test "$(git rev-parse HEAD)" = "9c683237152dc52eb9daf63a84a19a9aa0e659c6"
+          test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "c3d24545796f0afb8deec572b8a8363d68a56ec6"
+          test "$(git hash-object tests/brain_cross_wave_causal_successor_test.py)" = "818f79983b140e23f5650814aaa39750b034f029"
           test "$(git hash-object scripts/run_provider_brain_repair.py)" = "baed0fa605c65071066cbfd3a2f19b9d16708fb5"
           test "$(git hash-object scripts/brain_repair_runtime.py)" = "dd13bfc5a263a356a7866415834c0a84b1527f37"
           node --check engine_v2/scripts/plan-repairs.mjs
