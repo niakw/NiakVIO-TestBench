@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 23499fcce903270d14bb510b03844fa5182dba76
+          ref: 3c075d3145039d03822e6fa478ef4f6e72460989
           path: sources/brain-lineage
           persist-credentials: false
           sparse-checkout: |
@@ -43,13 +43,13 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-lineage
-          test "$(git rev-parse HEAD)" = "23499fcce903270d14bb510b03844fa5182dba76"
+          test "$(git rev-parse HEAD)" = "3c075d3145039d03822e6fa478ef4f6e72460989"
           test "$(git hash-object scripts/brain_repair_runtime.py)" = "181fd255dd25f984e57f989268fcd546ec8154c8"
           test "$(git hash-object tests/brain_causal_exercise_memory_test.py)" = "405bbeb4150373111d1a96c198673d9a4a01f5e1"
           test "$(git hash-object scripts/run_brain_learning_queue.py)" = "c861efd2398717e5a99c8396581351da40ffd4e3"
           test "$(git hash-object scripts/run_brain_learning_sandbox.py)" = "5e4331c6e334cc47b6aa3b9ffae011bd372d5e46"
-          test "$(git hash-object scripts/run_provider_brain_repair.py)" = "908087308e388c283cb01900bc72bbf2d8c95e86"
-          test "$(git hash-object tests/provider_brain_repair_orchestrator_test.py)" = "2a546333f3e8e0e5ecb8d9067197ac6600bf763a"
+          test "$(git hash-object scripts/run_provider_brain_repair.py)" = "5278e8a4514417ca30e92c6bc6746e8a16669c9b"
+          test "$(git hash-object tests/provider_brain_repair_orchestrator_test.py)" = "3a7037023020ee875e482e13af9bef6cd940ec64"
           test "$(git hash-object tests/brain_third_order_strategy_runtime_test.py)" = "03a8544d38bc532d1dbfae4e56b38140f5a2684e"
           test "$(git hash-object scripts/adaptive_runtime/runtime_repair.py)" = "845e4e072a468296b60f653c3c7b2ebfd72bd37c"
           test "$(git hash-object engine_v2/scripts/plan-repairs.mjs)" = "7145d96b08364226481b1ab4b19f45fe743fa81c"

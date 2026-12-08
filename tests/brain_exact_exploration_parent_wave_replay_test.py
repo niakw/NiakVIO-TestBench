@@ -113,3 +113,105 @@ print(
   "synthetic_exact_sha_replay=1 caller_wave_cap_respected=true "
   "single_retest_only=true publication=false native_playback=false production_repairs=0"
 )
+
+# Real 48041565889 requested three waves but executed only two:
+# wave 1 captured a Primewire player-reaching sandbox child, wave 2 visited
+# Corsflix without progress, and the no-progress stop discarded Primewire's
+# still-unreplayed candidate. Primewire was not deferred in wave 1, so a
+# deferred-only retest scheduler cannot fix this actual case.
+real_stall={
+    "sourceRunId":48041565889,
+    "sourceZipSha256":"b0c788cacbd48e6ed098336e479506bec1af5b8a0327de33d5b2dc33cf091669",
+    "sourceReportSha256":"68e093c41a5e208c26f4a87b69f846528560fa02dd0079fcd39262c096a71f3a",
+    "requestedWaves":3,"executedWaves":2,
+    "captureWave":1,"capturedProvider":"primewire",
+    "deferredInCaptureWave":[],
+    "secondWaveProvider":"corsflix",
+    "secondWaveProgress":0,
+    "unvisitedAfterWave2":0,
+    "realVideoProof":False,
+}
+assert real_stall["requestedWaves"]==3 and real_stall["executedWaves"]==2
+assert real_stall["deferredInCaptureWave"]==[]
+assert len(real_stall["sourceZipSha256"])==64
+assert len(real_stall["sourceReportSha256"])==64
+assert real_stall["realVideoProof"] is False
+with tempfile.TemporaryDirectory() as work:
+    root=Path(work)
+    wave1=root/"wave1"
+    wave3=root/"wave3"
+    path=Path("providers/runtime-repairs/synthetic-primewire.js")
+    payload=b"// inert synthetic cross-sibling player frontier\n"
+    child_sha=hashlib.sha256(payload).hexdigest()
+    (wave1/path).parent.mkdir(parents=True,exist_ok=True)
+    (wave1/path).write_bytes(payload)
+    register=wave1/"candidates.json"
+    register.write_text(json.dumps({"candidates":[{
+        "key":"published:primewire","canonical_id":"primewire",
+        "sha256":child_sha,"local_path":str(path),
+        "brain_exploration_parent":{
+            "round":1,"productionAccepted":False,
+            "reason":"sandbox_diagnostic_progress:provider-frontier:player,provider-requests",
+        },
+    }]}))
+    carried=mod.capture_cross_wave_exploration_parents(
+        wave1,register,{"primewire"},source_wave=1,
+    )
+    assert set(carried)=={"primewire"}
+    deferred=set(real_stall["deferredInCaptureWave"])
+    assert deferred==set(),deferred
+    assert mod.replayable_next_wave_parents(
+        set(carried),carried,set(),wave=1,max_waves=3,
+        budget_remaining_seconds=800,min_start_batch_seconds=120,
+    )=={"primewire"}, "captured-and-not-deferred must gain a pending slot"
+    assert mod.repeated_wave_no_frontier(
+        wave=2,remaining_count=2,unvisited_provider_count=0,
+        accepted_count=0,exploration_progress_count=0,
+        advisor_rotation_pending=False,observation_complete=True,
+    ) is True, "the generic stalled guard must still flag no new observations"
+    pending=mod.replayable_next_wave_parents(
+        {"primewire"},carried,set(),wave=2,max_waves=3,
+        budget_remaining_seconds=400,min_start_batch_seconds=120,
+    )
+    assert pending=={"primewire"},pending
+    assert mod.replayable_next_wave_parents(
+        {"primewire"},carried,set(),wave=2,max_waves=2,
+        budget_remaining_seconds=400,min_start_batch_seconds=120,
+    )==set(), "strict two-wave cap is final"
+    assert mod.replayable_next_wave_parents(
+        {"primewire"},carried,{"primewire"},wave=2,max_waves=3,
+        budget_remaining_seconds=400,min_start_batch_seconds=120,
+    )==set(), "one-hop replay limit"
+    assert mod.replayable_next_wave_parents(
+        {"primewire"},carried,set(),wave=2,max_waves=3,
+        budget_remaining_seconds=10,min_start_batch_seconds=120,
+    )==set(), "budget gate"
+    src=SCRIPT.read_text(encoding="utf-8")
+    assert "set(captured_carryover), captured_carryover, sandbox_exploration_replayed" in src
+    assert "FIELD_PROVIDER_BRAIN_EXACT_PARENT_RETEST_ROTATION" in src
+    assert src.index("elif exact_parent_retest_pending:") < src.index("elif stalled_frontier:")
+    baseline=Path("providers/primewire.js")
+    (wave3/baseline).parent.mkdir(parents=True,exist_ok=True)
+    (wave3/baseline).write_bytes(b"// isolated original baseline\n")
+    dst=wave3/"candidates.json"
+    dst.write_text(json.dumps({"candidates":[{
+      "key":"published:primewire","canonical_id":"primewire",
+      "local_path":str(baseline),"sha256":hashlib.sha256((wave3/baseline).read_bytes()).hexdigest(),
+    }]}))
+    applied=mod.apply_cross_wave_exploration_parents(
+        wave3,dst,carried,sorted(pending),target_wave=3,
+    )
+    assert applied==["primewire"],applied
+    selected=json.loads(dst.read_text())["candidates"][0]
+    assert selected["sha256"]==child_sha
+    assert (wave3/path).read_bytes()==payload
+    assert selected["brain_cross_wave_exploration_parent"]["requiresBaselineRetest"] is True
+    assert selected["brain_cross_wave_exploration_parent"]["publicationAuthority"] is False
+
+print(
+  "FIELD_TESTBENCH_REAL_STALL_WAVE2 source_fast=48041565889 "
+  "requested_waves=3 historic_executed_waves=2 captured_primewire_wave1=1 "
+  "wave2_corsflix_progress=0 future_pending_replay=1 "
+  "synthetic_wave3_rematerialized=true source_bytes_inert=true "
+  "native_playback=false production_repairs=0"
+)
