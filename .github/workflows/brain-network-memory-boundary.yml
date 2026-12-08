@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 3169cb93098581e255a855e0eb6c31da4a897f26
+          ref: 6b2e76fdf59d1254a7d6c0d04326b189bff91772
           path: sources/brain-network-boundary
           persist-credentials: false
           sparse-checkout: |
@@ -37,11 +37,11 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-network-boundary
-          test "$(git rev-parse HEAD)" = "3169cb93098581e255a855e0eb6c31da4a897f26"
-          test "$(git hash-object scripts/brain_repair_runtime.py)" = "7065d6a948b91eaada186558d37b00c28928bba1"
+          test "$(git rev-parse HEAD)" = "6b2e76fdf59d1254a7d6c0d04326b189bff91772"
+          test "$(git hash-object scripts/brain_repair_runtime.py)" = "969f9ee1b69c470af5df6a3d87a5252f109e9057"
           test "$(git hash-object scripts/run_brain_learning_queue.py)" = "c861efd2398717e5a99c8396581351da40ffd4e3"
           test "$(git hash-object scripts/brain_network_memory.py)" = "a625a889e81c9c1007e867f8c136f791df70668a"
-          test "$(git hash-object tests/brain_network_execution_memory_test.py)" = "391c4a9d0580365595bf1213d9f0240bb3d81e86"
+          test "$(git hash-object tests/brain_network_execution_memory_test.py)" = "7ad4cc7ba626f493df86a72ef23877342b4effd7"
           python3 -m py_compile scripts/brain_repair_runtime.py scripts/run_brain_learning_queue.py tests/brain_network_execution_memory_test.py
           python3 ../../tests/brain_network_memory_boundary_replay_test.py
           python3 tests/brain_network_execution_memory_test.py

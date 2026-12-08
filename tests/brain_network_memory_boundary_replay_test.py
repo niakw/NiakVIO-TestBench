@@ -90,8 +90,38 @@ for malformed in (True, 1.5, "1.5", "bogus", None):
     assert row["lastOutcome"] == "executed_inconclusive", row
     assert row["failures"] == 0, row
 
+# Historical rejected experiments that did not receive any HTTP-successful
+# player document must be reprojected read-only, including 403 at player/media.
+for historical_stage in ("player", "media"):
+    stale = {
+        **missing_player,
+        "lastOutcome": "rejected",
+        "causalExerciseObserved": True,
+        "successes": 0,
+        "failures": 4,
+        "consecutiveFailures": 2,
+        "networkExecutionSummary": {
+            **missing_player["networkExecutionSummary"],
+            "deepestStage": historical_stage,
+        },
+    }
+    projected = brain.reproject_legacy_document_player_evidence(stale)
+    assert projected is not stale
+    assert projected["historicalCausalReprojection"] is True, projected
+    assert projected["lastOutcome"] == "executed_inconclusive", projected
+    assert projected["causalExerciseObserved"] is False, projected
+    assert projected["failures"] == projected["consecutiveFailures"] == 0, projected
+    assert stale["lastOutcome"] == "rejected" and stale["failures"] == 4, stale
+
+historical_with_player = {
+    **stale, "networkExecutionSummary": {
+        **stale["networkExecutionSummary"], "successfulPlayerResponseCount": 1,
+    },
+}
+assert brain.reproject_legacy_document_player_evidence(historical_with_player) is historical_with_player
+
 print(
-    "FIELD_TESTBENCH_CAUSAL_NETWORK_BOUNDARY cases=7 "
+    "FIELD_TESTBENCH_CAUSAL_NETWORK_BOUNDARY cases=9 "
     "pre_player_negative_debit=0 player_exercised_negative_debit=1 "
     "malformed_player_evidence_not_positive=true "
     "publication_authority=false native_playback=false production_repairs=0"
