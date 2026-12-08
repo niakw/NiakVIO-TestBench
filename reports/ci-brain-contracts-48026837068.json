@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "runId": 48026837068,
+  "jobId": 147341506911,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48026837068",
+  "status": "completed",
+  "conclusion": "success",
+  "benchSha": "d9a100b6306302cb5dcfff92f18f3cc7a99665fd",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "67efce1d652c34e0248c65eff476804099ed8f37",
+  "sourceBlobPins": {
+    "scripts/provider_learning_dispatch_gate.py": "2185852b36aa54922035e61f986f7ae2e03d18cb",
+    "tests/provider_learning_dispatch_gate_test.py": "0c96a699466faed3b0a332c9ea8b23ca1aaee06c"
+  },
+  "observedLogEvidence": [
+    "FIXTURE_COORDINATE_CONTROLS passed=38 total=38",
+    "Brain accepted runtime program -> Provider v3 DATA compiler contract passed",
+    "FIELD_BRAIN_CONTROLLED_CLOSED_LOOP beforePassingFixtures=0 afterPassingFixtures=2 compiled=true rematerialized=true replayedOnNewBytes=true siblingFixes=2 wrongFixtureRejected=true",
+    "provider fast repair separation contract passed",
+    "Provider Learning causal dispatch gate tests passed",
+    "FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false"
+  ],
+  "positiveCausalHandoffOracle": {
+    "kind": "source-owned HTML player response",
+    "sourceProfile": "search_contract_inference_v1",
+    "followupProfile": "document_request_contract_mining_v2",
+    "failureClass": "media_extraction_gap",
+    "requiredEvidence": [
+      "same-batch exact generated and exploration child SHA",
+      "same provider, causal source profile and Deep round",
+      "positive HTTP player response count and delta, explicit HTML player kind",
+      "positive provider request delta",
+      "untried successor, no dispatch ledger fingerprint"
+    ],
+    "validSiblingSource": "proven_route_terminal_traversal_v1"
+  },
+  "negativeControls": [
+    "no processed provider",
+    "no Learning handoff",
+    "missing HTML player evidence",
+    "JSON-only response",
+    "missing successful player response delta",
+    "boolean request counters",
+    "unsupported source",
+    "mismatched cause",
+    "missing exact generation",
+    "invalid generated parent hash",
+    "mismatched exploration child SHA",
+    "mismatched exploration round",
+    "mismatched source profile",
+    "successor already executed",
+    "stable duplicate dispatch fingerprint"
+  ],
+  "limitations": [
+    "All proof is exact-byte source-pinned offline synthetic Python Node fixtures, not a live site repair or official native playback.",
+    "Learning scheduler approval is not player/runtime/publication authority."
+  ],
+  "productionRepairs": 0,
+  "publicationAuthority": false
+}
