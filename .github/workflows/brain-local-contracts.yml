@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/brain-local-contracts.yml
       - tests/brain_observed_handoff_replay_test.py
+      - tests/brain_family_causal_split_replay_test.py
       - tests/fixtures/fast_player_handoff_48024619842_sanitized.json
   workflow_dispatch:
 permissions:
@@ -88,5 +89,6 @@ jobs:
           python3 tests/provider_learning_dispatch_gate_test.py
           python3 tests/brain_learning_family_dispatch_test.py
           python3 ../../tests/brain_observed_handoff_replay_test.py
+          python3 ../../tests/brain_family_causal_split_replay_test.py
           echo 'FIELD_TESTBENCH_FAST_REPAIR_ACCEPTANCE scope=synthetic_only verified_same_run=true provider_execution=false new_production_repairs=0'
           echo 'FIELD_TESTBENCH_BRAIN_CONTRACTS scope=local_synthetic_only generated_candidate=false native_client_tested=false repairs=0 publication_authority=false'
