@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: ca519ac75b947de3b14c1b51dfeefccd30aac40f
+          ref: 44d141157b9ad3a7710bda21c38d40a7976f797a
           path: sources/brain-contracts
           persist-credentials: false
           sparse-checkout: |
@@ -63,7 +63,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd sources/brain-contracts
-          test "$(git rev-parse HEAD)" = "ca519ac75b947de3b14c1b51dfeefccd30aac40f"
+          test "$(git rev-parse HEAD)" = "44d141157b9ad3a7710bda21c38d40a7976f797a"
           test "$(git hash-object scripts/brain_fixture_coordinate.py)" = "083211423d128cda6fb5fa9b9318d08647304e72"
           test "$(git hash-object tests/brain_fixture_coordinate_test.py)" = "796478e0c76522a347745c6817723cd7a812f4f3"
           test "$(git hash-object scripts/compile_brain_accepted_program_v3.py)" = "9431a9191db75dd2a3f196cd8175eacc96e82126"
