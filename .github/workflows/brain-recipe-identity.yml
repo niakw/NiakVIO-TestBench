@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: e1dfefc0fafbb99c1f961f2410038a431a6bbfb3
+          ref: 92bfac61138e6d3680ebb2dc6f763cbf2ec06396
           path: sources/recipe
           persist-credentials: false
           sparse-checkout: |
@@ -45,10 +45,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -f tests/brain_recipe_identity_control.py
           cd sources/recipe
-          test "$(git rev-parse HEAD)" = "e1dfefc0fafbb99c1f961f2410038a431a6bbfb3"
-          test "$(git hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "7ad4bde5753fbbf8a8b48a42719dba46b4b9ee51"
+          test "$(git rev-parse HEAD)" = "92bfac61138e6d3680ebb2dc6f763cbf2ec06396"
+          test "$(git hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "d5a3113b69a2460bc1afc4659097e74bde873ff6"
           test "$(git hash-object scripts/provider_patches/adaptive_runtime_recovery_v5.py)" = "4f8f6d9623b1892e10c338a89843e66dc9ffdbff"
-          test "$(git hash-object tests/adaptive_request_recipe_behavior_test.py)" = "3dcd9bc93e64cc5373783394d2c910de440cbde4"
+          test "$(git hash-object tests/adaptive_request_recipe_behavior_test.py)" = "1ea82c42d85baf7bf50e3710d6d1e7f7fa504af2"
           python3 -m py_compile scripts/adaptive_runtime/runtime_recovery_generator.py scripts/provider_patches/adaptive_runtime_recovery_v5.py tests/adaptive_request_recipe_behavior_test.py
           python3 tests/adaptive_request_recipe_behavior_test.py
           python3 ../../tests/brain_recipe_identity_control.py
