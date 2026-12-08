@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "sourceFastRunId": 48034118927,
+  "sourceFastRunUrl": "https://github.com/niakw/NiakVIO/actions/runs/48034118927",
+  "sourceArtifactZipSha256": "dde7a3e2eda4934fe57330d1de0c9f4c7114641ef558d457bb8723df1f2a4cc2",
+  "sourceCensusRunId": "48030978233",
+  "selectedProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "processedProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "learningHandoffProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "learningPreferredHandoffs": {
+    "corsflix": {
+      "profile": "document_request_contract_mining_v2",
+      "failureClass": "media_extraction_gap",
+      "reason": "chain_candidate_reached_successful_player_response_without_terminal_media",
+      "sourceProfile": "terminal_transition_graph_v2",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "deepestStage": "player",
+      "playerResponseKinds": [
+        "html"
+      ],
+      "providerRequestCount": 302,
+      "providerRequestDelta": 152,
+      "successfulProviderRequestCount": 302,
+      "successfulProviderRequestDelta": 152,
+      "successfulPlayerResponseCount": 1,
+      "successfulPlayerResponseDelta": 1,
+      "playerScriptResourceCount": 0,
+      "externalScriptBootstrapRequestCount": 0
+    }
+  },
+  "waves": [
+    {
+      "batches": [
+        {
+          "brain": {
+            "plans": {},
+            "attemptDiagnostics": [
+              {
+                "provider": "corsflix",
+                "phase": "attempts",
+                "profile": "terminal_transition_graph_v2",
+                "status": "generated",
+                "round": 1,
+                "parentSha256": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd",
+                "repairSha256": "e2aaedd7892517a9bebd10359be7cd53be2b0279ab9916912e03cbb4f845cc78"
+              },
+              {
+                "provider": "corsflix",
+                "phase": "exploration_progress",
+                "profile": "terminal_transition_graph_v2",
+                "status": "",
+                "round": 1,
+                "parentSha256": "",
+                "repairSha256": "e2aaedd7892517a9bebd10359be7cd53be2b0279ab9916912e03cbb4f845cc78"
+              },
+              {
+                "provider": "corsflix",
+                "phase": "attempts",
+                "profile": "adaptive_runtime_recovery",
+                "status": "generated",
+                "round": 2,
+                "parentSha256": "e2aaedd7892517a9bebd10359be7cd53be2b0279ab9916912e03cbb4f845cc78",
+                "repairSha256": "6f52766d6eaa71daa79b5f89b56aa0656308e10cb970be5a98da06af239131f6"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "productionRepairs": 0,
+    "publicationAuthority": false,
+    "nativePlaybackAuthority": false
+  },
+  "scope": "real Fast-generated child digest only, sanitized network counters without URLs or bodies"
+}
