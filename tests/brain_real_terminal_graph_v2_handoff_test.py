@@ -39,10 +39,12 @@ assert attempts[0]["parentSha256"] != attempts[0]["repairSha256"]
 assert attempts[1]["round"] == attempts[0]["round"] == 1
 assert attempts[2]["round"] == 2 and attempts[2]["parentSha256"] == attempts[0]["repairSha256"]
 fingerprint = mod.executed_player_handoff_fingerprint("corsflix", fixture)
-assert isinstance(fingerprint, str) and len(fingerprint) == 64, fingerprint
+assert (isinstance(fingerprint, tuple) and len(fingerprint) == 2
+        and isinstance(fingerprint[0], str) and len(fingerprint[0]) == 64
+        and isinstance(fingerprint[1], str) and len(fingerprint[1]) == 20), fingerprint
 selection = mod.select(fixture, {"providers": {}}, ["corsflix"])
 assert selection["eligibleProviders"] == ["corsflix"], selection
-assert selection["eligible"][0]["fingerprint"] == fingerprint
+assert selection["eligible"][0]["fingerprint"] == fingerprint[0]
 ledger = mod.mark_dispatched({"providers": {}}, selection)
 assert mod.select(fixture, ledger, ["corsflix"])["suppressedRepeatProviders"] == ["corsflix"]
 
