@@ -1,0 +1,49 @@
+name: Strict native reader proof publication old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-proof-publisher-red-green.yml
+      - tests/native_proof_publisher_red_green.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-proof-publisher:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old publication source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 789f7275dc7d77ab69a76b414158616747799b33
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/update_provider_device_results.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected publication source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 4c097e61e167279aceca66b63486015c9c3a2db8
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/update_provider_device_results.py
+          sparse-checkout-cone-mode: false
+      - name: Pin both importer bytes and replay independent counterexamples
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "789f7275dc7d77ab69a76b414158616747799b33"
+          test "$(git -C sources/new rev-parse HEAD)" = "4c097e61e167279aceca66b63486015c9c3a2db8"
+          test "$(git -C sources/old hash-object scripts/update_provider_device_results.py)" = "19128718ab10f2a5718d7be9428259815420908d"
+          test "$(git -C sources/new hash-object scripts/update_provider_device_results.py)" = "c9cf6dfd7b84be33bca625cd962cfb8722a2ee7a"
+          python3 tests/native_proof_publisher_red_green.py \
+            sources/old/scripts/update_provider_device_results.py \
+            sources/new/scripts/update_provider_device_results.py
