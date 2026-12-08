@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "runId": 48022059205,
+  "jobId": 147325322170,
+  "runUrl": "https://github.com/niakw/NiakVIO-TestBench/actions/runs/48022059205",
+  "status": "completed",
+  "conclusion": "success",
+  "testBenchHead": "c11383996c9ce9d675bc35f231397e41110c7e97",
+  "sourceRepo": "niakw/NiakVIO",
+  "sourceSha": "e1dfefc0fafbb99c1f961f2410038a431a6bbfb3",
+  "sourceBlobs": {
+    "scripts/adaptive_runtime/runtime_recovery_generator.py": "7ad4bde5753fbbf8a8b48a42719dba46b4b9ee51",
+    "scripts/provider_patches/adaptive_runtime_recovery_v5.py": "4f8f6d9623b1892e10c338a89843e66dc9ffdbff",
+    "tests/adaptive_request_recipe_behavior_test.py": "3dcd9bc93e64cc5373783394d2c910de440cbde4"
+  },
+  "observedLogEvidence": [
+    "adaptive request recipe behavior test passed",
+    "FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=6 identity_and_episode=true native_playback=false",
+    "FIELD_TESTBENCH_RECIPE_IDENTITY exact_source=true correct_work_only=true wrong_work_rejected=true native_playback=false production_repairs=0"
+  ],
+  "testScope": [
+    "generated-module POST/JSON recipe and ID-bound requests",
+    "wrong-title and wrong-year rejection",
+    "correct ID and HLS fixture acceptance",
+    "unlabelled direct source preservation",
+    "six independent JS function micro-oracle movie+anime identity/episode fixtures"
+  ],
+  "notProven": [
+    "live provider repair",
+    "real network/WAF",
+    "official Android TV decoded media",
+    "production publication",
+    "current-main certification beyond pinned source SHA"
+  ],
+  "productionRepairs": 0,
+  "publicationAuthority": false
+}
