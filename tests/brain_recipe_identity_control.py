@@ -127,6 +127,15 @@ test('nested-other-anime-blocked',{title:'Fixture Anime',year:2022,episodes:[
   related:[{title:'Fixture Anime Film Red',year:2022,
     season:1,episode:2,id:'wrongEp',source:'https://cdn.example/spinoff.m3u8'}]},
   anime,episode,['https://cdn.example/s1e2.m3u8'],'rightEp');
+test('nested-sequel-no-year',{title:'Fixture Movie',year:2020,streams:[
+  {title:'Fixture Movie 2',id:'sequel',source:'https://cdn.example/sequel.m3u8'}
+]},movie,movieQ,[],undefined);
+test('nested-spin-off-no-year',{title:'Fixture Movie',year:2020,streams:[
+  {title:'Fixture Movie Returns',id:'returns',source:'https://cdn.example/returns.m3u8'}
+]},movie,movieQ,[],undefined);
+test('nested-quality-no-year',{title:'Fixture Movie',year:2020,streams:[
+  {title:'Fixture Movie VF 1080p',id:'right',source:'https://cdn.example/correct.m3u8'}
+]},movie,movieQ,['https://cdn.example/correct.m3u8'],'right');
 const htmlBinding = (name,html,expected) => {
   const b={};collectRecipeBindings({body:html},b,movie,movieQ);
   assert.equal(b.id,expected,name+' HTML id scope');
@@ -137,12 +146,12 @@ htmlBinding('HTML good and bad titles',
   '<a data-id="bad42" href="/movie/bad42">Fixture Movie 2</a>'+
   '<a data-id="right42" href="/movie/right42">Fixture Movie (2020)</a>','right42');
 htmlBinding('HTML without anchors retains fallback','<div data-id="opaque42">Opaque source</div>','opaque42');
-console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=22 identity_and_episode=true native_playback=false');
+console.log('FIELD_TESTBENCH_BRAIN_RECIPE_MICRO_ORACLE scenarios=25 identity_and_episode=true native_playback=false');
 """
 p = subprocess.run(
     ["node", "-e", node], input=json.dumps(body), text=True,
     capture_output=True, timeout=15, check=False,
 )
 assert p.returncode == 0, (p.stdout, p.stderr)
-assert "scenarios=22" in p.stdout, p.stdout
+assert "scenarios=25" in p.stdout, p.stdout
 print(p.stdout.strip())
