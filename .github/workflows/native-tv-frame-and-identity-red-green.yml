@@ -1,0 +1,63 @@
+name: Official TV frame and identity causal red-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-tv-frame-and-identity-red-green.yml
+      - tests/native_tv_frame_red_green.py
+      - tests/native_tv_identity_stage_red_green.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-frame-identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout pre-fallback original TV screenshot source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e11d43f55ad8c2236462b31a4f4fecad0ee84e03
+          path: sources/screen-old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: true
+      - name: Checkout app-scoped frame export and old join
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6a1d8691247de891b6fc07b68dbdbcdcdbd55c87
+          path: sources/screen-new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Checkout strict causal-stage identity diagnostics
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d040243e13bfb6f998e01e01d52a50987ec0e1d8
+          path: sources/join-new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+          sparse-checkout-cone-mode: true
+      - name: Reproduce old gaps and verify bounded exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/screen-old rev-parse HEAD)" = "e11d43f55ad8c2236462b31a4f4fecad0ee84e03"
+          test "$(git -C sources/screen-new rev-parse HEAD)" = "6a1d8691247de891b6fc07b68dbdbcdcdbd55c87"
+          test "$(git -C sources/join-new rev-parse HEAD)" = "d040243e13bfb6f998e01e01d52a50987ec0e1d8"
+          python3 tests/native_tv_frame_red_green.py
+          node tests/native_tv_identity_stage_red_green.cjs
+          echo "FIELD_TESTBENCH_FRAME_IDENTITY_RED_GREEN real_source=true no_provider_mutations=true decoded_media=false certified_repairs=0"
