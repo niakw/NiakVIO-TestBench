@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/brain-network-memory-boundary.yml
       - tests/brain_network_memory_boundary_replay_test.py
+      - tests/brain_exact_current_handoff_67movies_test.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +30,8 @@ jobs:
             tests
             engine_v2
             automation
+            providers
+            provider_catalog.json
             provider-overrides.json
           sparse-checkout-cone-mode: true
       - name: Validate source identity and independent causal boundary
@@ -44,6 +47,7 @@ jobs:
           test "$(git hash-object tests/brain_network_execution_memory_test.py)" = "7ad4cc7ba626f493df86a72ef23877342b4effd7"
           python3 -m py_compile scripts/brain_repair_runtime.py scripts/run_brain_learning_queue.py tests/brain_network_execution_memory_test.py
           python3 ../../tests/brain_network_memory_boundary_replay_test.py
+          python3 ../../tests/brain_exact_current_handoff_67movies_test.py
           python3 tests/brain_network_execution_memory_test.py
           python3 tests/brain_causal_exercise_memory_test.py
           echo "FIELD_TESTBENCH_CAUSAL_NETWORK_SOURCE_PINNED exact_bytes=true current_contract=true publication_authority=false native_playback=false production_repairs=0"
