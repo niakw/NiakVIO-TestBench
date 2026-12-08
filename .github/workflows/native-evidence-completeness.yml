@@ -8,6 +8,7 @@ on:
       - tests/native_reader_coverage_scope.cjs
       - tests/native_hls_transport_red_green.cjs
       - tests/native_source_identity_priority_red_green.cjs
+      - tests/native_player_timeout_red_green.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -115,6 +116,29 @@ jobs:
             sources/hls-new/scripts/gate_native_identity_playback_join.cjs \
             sources/identity-source-new/scripts/gate_native_identity_playback_join.cjs
           echo "FIELD_TESTBENCH_SOURCE_IDENTITY scope=synthetic_native_join missing_source_precedes_signed_url_rotation=true native_certifications=0"
+      - name: Checkout timeout-priority diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 027ddc59b2eb2d4bf885929bce3e0f159d4c3b71
+          path: sources/timeout-new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/gate_native_identity_playback_join.cjs
+            scripts/native_player_diagnostics.cjs
+            engine_v2/src/native-proof-debt.mjs
+          sparse-checkout-cone-mode: false
+      - name: Prove official reader timeout takes priority without certification
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/timeout-new rev-parse HEAD)" = "027ddc59b2eb2d4bf885929bce3e0f159d4c3b71"
+          test "$(git -C sources/timeout-new hash-object scripts/gate_native_identity_playback_join.cjs)" = "0e8eafa7b89f3fa1f5b1cd19d4ed5516e667779c"
+          node tests/native_player_timeout_red_green.cjs \
+            sources/identity-source-new/scripts/gate_native_identity_playback_join.cjs \
+            sources/timeout-new/scripts/gate_native_identity_playback_join.cjs \
+            sources/timeout-new/engine_v2/src/native-proof-debt.mjs
+          echo "FIELD_TESTBENCH_PLAYER_TIMEOUT historical_wrong_stage=true official_timeout_priority=true native_execution=false certified_repairs=0"
       - name: Verify reader coverage bytes and execute synthetic coverage cases
         shell: bash
         run: |
