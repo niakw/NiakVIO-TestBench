@@ -1,0 +1,55 @@
+name: Census historical media response old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/census_historical_media_old_red_new_green.py
+      - .github/workflows/census-historical-media-old-red-new-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-old-red-new-green:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact previous NiakVIO source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: d23c05333d003010fcd752f881560a81df4f9ad8
+          path: old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/render_provider_census_status.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout exact candidate media ledger code without publishing it
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 5ca3f955ac2b25f4de9248bffc5a12d70fee5e2d
+          path: new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/render_provider_census_status.py
+            scripts/census_media_observation_history.py
+            scripts/project_provider_census_media_status.py
+            scripts/render_provider_census_status_from_state.py
+            tests/provider_census_historical_media_attribution_test.py
+            automation/provider-census-status.json
+            automation/provider-census-media-history.json
+            manifest.json
+            vf/manifest.json
+            no-anime/manifest.json
+            vf-no-anime/manifest.json
+          sparse-checkout-cone-mode: false
+      - name: Independent old/red new/green source and historical real Census
+        run: |
+          set -euo pipefail
+          test "$(git -C old rev-parse HEAD)" = d23c05333d003010fcd752f881560a81df4f9ad8
+          test "$(git -C new rev-parse HEAD)" = 5ca3f955ac2b25f4de9248bffc5a12d70fee5e2d
+          python3 tests/census_historical_media_old_red_new_green.py old new
