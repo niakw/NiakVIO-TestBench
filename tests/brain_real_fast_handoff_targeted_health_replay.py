@@ -122,6 +122,12 @@ def run_health(stage:Path,output:Path, names:tuple[str,...]):
                 for event in (
                     "external_script_candidates_found",
                     "external_script_candidates_empty",
+                    "external_script_tags_seen",
+                    "external_script_src_missing",
+                    "external_script_src_seen",
+                    "external_script_url_invalid",
+                    "external_script_origin_rejected",
+                    "external_script_duplicate",
                     "external_script_fetch_attempted",
                     "external_script_response_2xx",
                     "external_script_response_4xx",
@@ -267,6 +273,12 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
               f"successor_stages={','.join(next_result['network_stages']) or 'none'} "
               f"scripts_found={events['external_script_candidates_found']} "
               f"scripts_empty={events['external_script_candidates_empty']} "
+              f"external_script_tags_seen={events['external_script_tags_seen']} "
+              f"external_script_src_missing={events['external_script_src_missing']} "
+              f"external_script_src_seen={events['external_script_src_seen']} "
+              f"external_script_url_invalid={events['external_script_url_invalid']} "
+              f"external_script_origin_rejected={events['external_script_origin_rejected']} "
+              f"external_script_duplicate={events['external_script_duplicate']} "
               f"script_fetch_attempts={events['external_script_fetch_attempted']} "
               f"script_2xx={events['external_script_response_2xx']} "
               f"script_4xx={events['external_script_response_4xx']} "
