@@ -1,0 +1,50 @@
+name: Brain conditional literal member compiler old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_conditional_literal_members_old_red_new_green.py
+      - .github/workflows/brain-conditional-literal-member-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-player-compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old provider-agnostic Brain compiler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 211317d9ae34df7e994079cd6266645474a575af
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected Brain compiler and shared oracle
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: a9298f83f03c30d302d12f4a798fabab2684e078
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+            tests/brain_player_response_continuation_test.py
+          sparse-checkout-cone-mode: false
+      - name: Compare old red and new green with identical fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = 211317d9ae34df7e994079cd6266645474a575af
+          test "$(git -C after rev-parse HEAD)" = a9298f83f03c30d302d12f4a798fabab2684e078
+          python3 tests/brain_conditional_literal_members_old_red_new_green.py before after

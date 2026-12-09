@@ -1,3 +1,7 @@
+## 2026-12-09 — Independent old-red/new-green for conditional JS literal-member URL compilation
+
+- Source-pinned old NiakVIO 211317d9 vs corrected a9298f83; the same new synthetic external player fixture must fail specifically on conditional object-member request rows against the old generator and pass against the new generator. Same-origin GET/manual redirects and rejected cross-origin/login branches are verified; no real media authority. TestBench workflow .github/workflows/brain-conditional-literal-member-red-green.yml. Check CI before drawing any conclusion. **0 provider repairs**.
+
 ## 2026-12-09 — Independent TestBench source-positive fixture old/red new/green
 
 - Root incident: source Census 48230449302 observed media on exact provider+title+season+episode rows; old Android TV fixture selection rotated independently and could test unrelated works, so native zero cannot disprove the source-positive work.
