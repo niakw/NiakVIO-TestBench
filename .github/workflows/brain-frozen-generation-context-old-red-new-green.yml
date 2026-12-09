@@ -1,0 +1,78 @@
+name: BRAIN frozen generation context old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_frozen_generation_context_old_red_new_green.py
+      - .github/workflows/brain-frozen-generation-context-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-source-frozen-event:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout before source freeze
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 0832443b72d3cd92840b70c5e3a77190ba985daa
+          path: sources/old-generation
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            .github/workflows
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Checkout frozen generation correction
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e85d9756e151e450263f4dc53b0cc9ed1e5d5d87
+          path: sources/causal-successor
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            .github/workflows
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Execute old-negative and corrected frozen event; compile controlled JS
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old-generation rev-parse HEAD)" = "0832443b72d3cd92840b70c5e3a77190ba985daa"
+          test "$(git -C sources/causal-successor rev-parse HEAD)" = "e85d9756e151e450263f4dc53b0cc9ed1e5d5d87"
+          test "$(git -C sources/causal-successor hash-object scripts/deep_repair_loop.py)" = "6f79493bcd5b396d434cd03d0cf9a32557a7fcf7"
+          test "$(git -C sources/causal-successor hash-object scripts/run_provider_brain_repair.py)" = "aa151afb5bf4ed6850216c9da587474136f0986c"
+          test "$(git -C sources/causal-successor hash-object scripts/fast_child_observation_context.py)" = "f791226cb1bc3cf22b75c35eb30611bd499b05ac"
+          test "$(git -C sources/causal-successor hash-object tests/brain_cross_wave_causal_successor_test.py)" = "486328a340cd68c8d1be0d2ad800923cde8276f1"
+          if python3 tests/brain_frozen_generation_context_old_red_new_green.py sources/old-generation > "$RUNNER_TEMP/old.out" 2>&1; then
+            echo "Old mutable context unexpectedly survived the discarded Deep round" >&2
+            exit 1
+          fi
+          tail -n 8 "$RUNNER_TEMP/old.out"
+          grep -q 'frozen_source_context_missing_or_drifted' "$RUNNER_TEMP/old.out"
+          echo "FIELD_TESTBENCH_FROZEN_OLD_RED old_wrong_generation_context_rejected=true"
+          python3 tests/brain_frozen_generation_context_old_red_new_green.py sources/causal-successor
+          cd sources/causal-successor
+          python3 -m py_compile scripts/deep_repair_loop.py scripts/run_provider_brain_repair.py scripts/fast_child_observation_context.py tests/brain_cross_wave_causal_successor_test.py
+          node --check engine_v2/scripts/plan-repairs.mjs
+          python3 tests/brain_cross_wave_causal_successor_test.py
+          cd ../..
+          python3 tests/brain_cross_wave_generated_child_execution_test.py
+          echo "FIELD_TESTBENCH_FROZEN_OLD_RED_NEW_GREEN source_pinned=true captured_event_plan=true captured_safe_recipes=true generated_js_compiled_executed=true real_provider_media=false native_playback=false production_repairs=0"
