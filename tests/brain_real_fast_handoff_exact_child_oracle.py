@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT/"sources"/"actual-fast-handoff"
 sys.path.insert(0,str(UPSTREAM/"scripts"))
 from restore_fast_player_frontier import restore_exact_fast_player_parent
+from adaptive_runtime import runtime_repair as adaptive
+import copy
+import hashlib
 
 handoffs=json.loads((UPSTREAM/"automation/provider-repair-learn-handoff-v1.json").read_text(encoding="utf-8"))
 providers=handoffs.get("providers") if isinstance(handoffs.get("providers"),dict) else {}
@@ -115,6 +118,54 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
               f"historical_source={row['sourceFastSha'][:12]} publication=false playback=false",
               flush=True)
         status.append((name,result.get("status"),category))
+
+        restored_row=next(entry for entry in json.loads(registry.read_text(encoding="utf-8"))["candidates"]
+                          if entry.get("canonical_id")==name)
+        source_js=(stage/restored_row["local_path"]).read_text(encoding="utf-8")
+        plan=copy.deepcopy(restored_row.get("brain_repair_plan") or {})
+        plan.update({"providerId":name,"parentArtifactSha256":restored_row["sha256"],
+                     "action":"probe-targeted-repair",
+                     "allowedProfiles":["external_player_script_request_bootstrap_v1"],
+                     "failureClass":"media_extraction_gap",
+                     "experimentVariant":1,"experimentGeneration":1,
+                     "postExhaustionStrategyProfile":"external_player_script_request_bootstrap_v1",
+                     "postExhaustionSourceFailureClass":"media_extraction_gap"})
+        diagnostic_candidate={**restored_row,"brain_repair_plan":plan}
+        raw_options=adaptive._adaptive_runtime_options(diagnostic_candidate,adaptive.load_overrides())
+        assert isinstance(raw_options,dict),("missing_generator_options",name)
+        idx=source_js.rfind(adaptive.ADAPTIVE_CALL)
+        core="NUVIO_ADAPTIVE_RUNTIME_CORE_V7:" in source_js
+        prior={}
+        signature=False
+        if idx>=0:
+            try:
+                begin=idx+len(adaptive.ADAPTIVE_CALL)
+                old_config,size=json.JSONDecoder().raw_decode(source_js[begin:begin+65536])
+                prior=old_config if isinstance(old_config,dict) else {}
+                signature=("NUVIO_ADAPTIVE_RUNTIME_CORE_V7:"
+                    +hashlib.sha256(source_js[begin:begin+size].encode("utf-8")).hexdigest()[:12]) in source_js[:idx]
+            except (TypeError,ValueError):
+                pass
+        old_base=adaptive._origin(prior.get("baseUrl"))
+        new_base=adaptive._origin(raw_options.get("base_url"))
+        merged=adaptive.inherited_compiled_player_frontier(source_js,raw_options,diagnostic_candidate)
+        applied=bool(merged.get("inherited_compiled_frontier"))
+        print("FIELD_BRAIN_SOURCE_CONFIG_PARITY "
+              f"provider={name} core_marker={str(core).lower()} "
+              f"call_found={str(idx>=0).lower()} "
+              f"embedded_config={str(bool(prior)).lower()} "
+              f"marker_digest={str(signature).lower()} "
+              f"base_equal={str(old_base==new_base).lower()} "
+              f"old_search={len(prior.get('searchPaths') or [])} "
+              f"old_direct={len(prior.get('directPaths') or [])} "
+              f"old_recipes={len(prior.get('requestRecipes') or [])} "
+              f"new_search={len(raw_options.get('search_paths') or [])} "
+              f"new_direct={len(raw_options.get('direct_paths') or [])} "
+              f"merged_search={len(merged.get('search_paths') or [])} "
+              f"merged_direct={len(merged.get('direct_paths') or [])} "
+              f"inherit_applied={str(applied).lower()} "
+              "publication=false native_playback=false",flush=True)
+
         learning=restore_exact_fast_player_parent(learning_stage,learning_registry,name,row)
         flags=("generatedShaMatchesExpected","parentProvenanceMatches",
                "profileProvenanceMatches","roundProvenanceMatches",
