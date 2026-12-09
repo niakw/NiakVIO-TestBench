@@ -1,0 +1,53 @@
+name: Brain Learning script-bootstrap-before-continuation old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_learning_bootstrap_prerequisite_red_green.py
+      - .github/workflows/brain-learning-bootstrap-prerequisite-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-causal-prerequisite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout Brain before causal ordering fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: beabab5712dd2f690b7cc60f33cf3a13b76e9dee
+          path: old-brain
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2/scripts/plan-repairs.mjs
+            engine_v2/src/repair-brain.mjs
+            engine_v2/src/recipe-memory.mjs
+            engine_v2/src/strategy-fingerprint.mjs
+          sparse-checkout-cone-mode: false
+      - name: Checkout exact Brain causal scheduling fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 043e3bffd0707c817f195b6f6d2d8f70e9d49bcc
+          path: new-brain
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2/scripts/plan-repairs.mjs
+            engine_v2/src/repair-brain.mjs
+            engine_v2/src/recipe-memory.mjs
+            engine_v2/src/strategy-fingerprint.mjs
+          sparse-checkout-cone-mode: false
+      - name: Execute old/red new/green on source-pinned planner
+        run: |
+          set -euo pipefail
+          test "$(git -C old-brain rev-parse HEAD)" = beabab5712dd2f690b7cc60f33cf3a13b76e9dee
+          test "$(git -C new-brain rev-parse HEAD)" = 043e3bffd0707c817f195b6f6d2d8f70e9d49bcc
+          python3 tests/brain_learning_bootstrap_prerequisite_red_green.py \
+            old-brain/engine_v2/scripts/plan-repairs.mjs \
+            new-brain/engine_v2/scripts/plan-repairs.mjs
