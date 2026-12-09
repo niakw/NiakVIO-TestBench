@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 27f38d495483bd20d51c977ea82c0ee15c2c2e97
+          ref: 39a63d2cfd056b58dd62bc5163ecedca4c962b3e
           path: new-niakvio
           persist-credentials: false
           sparse-checkout: |
@@ -48,5 +48,5 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C old-niakvio rev-parse HEAD)" = 05967c7fd32a388ed768c8b97ea89eb49c2833d1
-          test "$(git -C new-niakvio rev-parse HEAD)" = 27f38d495483bd20d51c977ea82c0ee15c2c2e97
+          test "$(git -C new-niakvio rev-parse HEAD)" = 39a63d2cfd056b58dd62bc5163ecedca4c962b3e
           python3 tests/fast_repair_memory_handoff_old_red_new_green.py old-niakvio new-niakvio
