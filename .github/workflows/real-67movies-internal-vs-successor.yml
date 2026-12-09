@@ -1,0 +1,50 @@
+name: Real 67movies internal script vs successor request old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/real_67movies_internal_vs_successor_old_red_new_green.py
+      - .github/workflows/real-67movies-internal-vs-successor.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-original-script-evidence-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout Deep old exercise-only gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: fa037d0984ee6dfd368eaaa1f1eda7ce1367f22a
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2/config/brain-policy.json
+          sparse-checkout-cone-mode: false
+      - name: Checkout Deep successor-authorization gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 37aa7c6cb342c5b0919f808afc92bcd48f8dc758
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2/config/brain-policy.json
+          sparse-checkout-cone-mode: false
+      - name: Compare exact old new and run bounded archived event counters
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = fa037d0984ee6dfd368eaaa1f1eda7ce1367f22a
+          test "$(git -C after rev-parse HEAD)" = 37aa7c6cb342c5b0919f808afc92bcd48f8dc758
+          python3 tests/real_67movies_internal_vs_successor_old_red_new_green.py before after
