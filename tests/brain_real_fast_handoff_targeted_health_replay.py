@@ -128,6 +128,10 @@ def run_health(stage:Path,output:Path, names:tuple[str,...]):
                     "external_script_url_invalid",
                     "external_script_origin_rejected",
                     "external_script_duplicate",
+                    "observed_reader_html_selected",
+                    "observed_reader_script_candidates",
+                    "observed_reader_script_empty",
+                    "observed_reader_bootstrap_docs",
                     "external_script_fetch_attempted",
                     "external_script_response_2xx",
                     "external_script_response_4xx",
@@ -279,6 +283,10 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
               f"external_script_url_invalid={events['external_script_url_invalid']} "
               f"external_script_origin_rejected={events['external_script_origin_rejected']} "
               f"external_script_duplicate={events['external_script_duplicate']} "
+              f"observed_reader_html_selected={events['observed_reader_html_selected']} "
+              f"observed_reader_script_candidates={events['observed_reader_script_candidates']} "
+              f"observed_reader_script_empty={events['observed_reader_script_empty']} "
+              f"observed_reader_bootstrap_docs={events['observed_reader_bootstrap_docs']} "
               f"script_fetch_attempts={events['external_script_fetch_attempted']} "
               f"script_2xx={events['external_script_response_2xx']} "
               f"script_4xx={events['external_script_response_4xx']} "
