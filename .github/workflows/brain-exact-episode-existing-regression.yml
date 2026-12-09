@@ -1,0 +1,55 @@
+name: BRAIN existing TV and anime exact episode filter regression
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-exact-episode-existing-regression.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-existing-episode-filter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original positive source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 314aea7ddd481084161435dcd94bc8b478d66482
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout current unchanged generator and expanded regression
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2d88325c07cfa3769f8df72c28199ba5ccdfb4b1
+          path: current-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+            tests/brain_search_card_identity_relevance_test.py
+          sparse-checkout-cone-mode: false
+      - name: Prove preexisting TV/anime episode safety and expanded fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = "314aea7ddd481084161435dcd94bc8b478d66482"
+          test "$(git -C current-niakvio rev-parse HEAD)" = "2d88325c07cfa3769f8df72c28199ba5ccdfb4b1"
+          test "$(git -C old-niakvio hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "a3b1fa6dbbe75c94574d5353af8c2d71bc566635"
+          test "$(git -C current-niakvio hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "a3b1fa6dbbe75c94574d5353af8c2d71bc566635"
+          test "$(git -C current-niakvio hash-object tests/brain_search_card_identity_relevance_test.py)" = "555552bca5190ce69ef1c89bd175e38963ddc421"
+          mkdir -p old-niakvio/tests
+          cp current-niakvio/tests/brain_search_card_identity_relevance_test.py old-niakvio/tests/
+          python3 old-niakvio/tests/brain_search_card_identity_relevance_test.py
+          python3 current-niakvio/tests/brain_search_card_identity_relevance_test.py
+          echo "FIELD_TESTBENCH_EXACT_EPISODE_EXISTING_FILTER old_green=true current_green=true tv_anime_wrong_episode_rejected=true correct_episode_preserved=true wrong_title_guard_retained=true source_generator_identical=true new_provider_repairs=0 native_playback=false"
