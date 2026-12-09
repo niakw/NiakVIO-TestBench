@@ -1,0 +1,51 @@
+name: Provider France-only bundle inspector old red new green
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tests/provider_france_union_inspector_old_red_new_green.py
+      - .github/workflows/provider-france-union-inspector-old-red-new-green.yml
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-france-union:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old inspector
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 05967c7fd32a388ed768c8b97ea89eb49c2833d1
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: scripts/inspect_provider_fast_bundle_plans.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected inspector and season-aware JSON contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 8a555f66a43c8642923a7227e217c5f5c48dfa0b
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/inspect_provider_fast_bundle_plans.py
+            scripts/current_provider_scope.py
+            scripts/provider_base_store.py
+            tests/inspect_provider_fast_bundle_union_test.py
+            tests/provider_response_value_correlation_v20_test.py
+          sparse-checkout-cone-mode: false
+      - name: Replay old failure and new guarded union
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = 05967c7fd32a388ed768c8b97ea89eb49c2833d1
+          test "$(git -C new-niakvio rev-parse HEAD)" = 8a555f66a43c8642923a7227e217c5f5c48dfa0b
+          python3 tests/provider_france_union_inspector_old_red_new_green.py old-niakvio new-niakvio
