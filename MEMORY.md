@@ -1,3 +1,7 @@
+## 2026-12-09 — Cross-strategy negative-memory isolation replay after conditional compiler change
+
+- Source-pinned old generator 211317d9, unnormalized Brain a9298f83 and corrected Brain 770f4bfc; independent test explicitly proves sibling implementation fingerprints would drift on the unnormalized Brain but remain unchanged for seven sibling profiles with corrected Brain. Owning continuation fingerprint must advance. Source-only comparison, never a playback or provider repair. Test workflow: .github/workflows/brain-conditional-fingerprint-old-red-new-green.yml. Require CI job success before claiming valid correction; **0 provider repairs**.
+
 ## 2026-12-09 — Independent old-red/new-green for conditional JS literal-member URL compilation
 
 - Source-pinned old NiakVIO 211317d9 vs corrected a9298f83; the same new synthetic external player fixture must fail specifically on conditional object-member request rows against the old generator and pass against the new generator. Same-origin GET/manual redirects and rejected cross-origin/login branches are verified; no real media authority. TestBench workflow .github/workflows/brain-conditional-literal-member-red-green.yml. Check CI before drawing any conclusion. **0 provider repairs**.

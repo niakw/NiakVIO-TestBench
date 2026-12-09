@@ -1,0 +1,58 @@
+name: Brain conditional compiler fingerprint old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_conditional_fingerprint_old_red_new_green.mjs
+      - .github/workflows/brain-conditional-fingerprint-old-red-new-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-strategy-memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout historical generator before extension
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 211317d9ae34df7e994079cd6266645474a575af
+          path: historical
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout previous Brain fingerprint implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: a9298f83f03c30d302d12f4a798fabab2684e078
+          path: broken
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2/src/strategy-fingerprint.mjs
+          sparse-checkout-cone-mode: false
+      - name: Checkout fixed Brain fingerprint implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 770f4bfc5b7a40e16b5b0ee1ab71ab5dbec69eae
+          path: fixed
+          persist-credentials: false
+          sparse-checkout: |
+            engine_v2/src/strategy-fingerprint.mjs
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Run independent historical negative-memory provenance proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C historical rev-parse HEAD)" = 211317d9ae34df7e994079cd6266645474a575af
+          test "$(git -C broken rev-parse HEAD)" = a9298f83f03c30d302d12f4a798fabab2684e078
+          test "$(git -C fixed rev-parse HEAD)" = 770f4bfc5b7a40e16b5b0ee1ab71ab5dbec69eae
+          node tests/brain_conditional_fingerprint_old_red_new_green.mjs historical broken fixed
