@@ -47,6 +47,33 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
         cwd=UPSTREAM,check=True,capture_output=True,text=True,timeout=120,
     )
     production_registry=production_stage/"candidates.json"
+    # Exact targeted Learning preparation, including the reconstructed path
+    # and metadata inherited before published parent bytes are overlaid.
+    reconstruction_stage=work/"reconstruction"
+    commands=(
+        [sys.executable,str(UPSTREAM/"scripts/discover_candidates.py"),
+         "--stage",str(reconstruction_stage),"--require-all-upstreams",
+         "--clean-reconstruction","--provider","67movies","--provider","primewire",
+         "--local-catalog-only"],
+        [sys.executable,str(UPSTREAM/"scripts/build_provider_runtime_profiles.py"),
+         "--stage",str(reconstruction_stage),"--apply-stage"],
+        [sys.executable,str(UPSTREAM/"scripts/normalize_terminal_quarantine_stage.py"),
+         "--stage",str(reconstruction_stage)],
+        [sys.executable,str(UPSTREAM/"scripts/validate_override_pipeline.py"),
+         "--stage",str(reconstruction_stage)],
+    )
+    for command in commands:
+        subprocess.run(command,cwd=UPSTREAM,check=True,capture_output=True,text=True,timeout=140)
+    true_learning_stage=work/"true-learning-stage"
+    subprocess.run(
+        [sys.executable,str(UPSTREAM/"scripts/prepare_brain_learning_parent_stage.py"),
+         "--published-stage",str(production_stage),
+         "--reconstruction-stage",str(reconstruction_stage),
+         "--output-stage",str(true_learning_stage),
+         "--provider","67movies","--provider","primewire"],
+        cwd=UPSTREAM,check=True,capture_output=True,text=True,timeout=140,
+    )
+    true_learning_registry=true_learning_stage/"candidates.json"
     learning_registry=learning_stage/"candidates.json"
     learning_data=json.loads(learning_registry.read_text(encoding="utf-8"))
     for entry in learning_data["candidates"]:
@@ -107,10 +134,18 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
               f"checks={','.join(f'{key}={production.get(key,chr(110)+chr(47)+chr(97))}' for key in flags)} "
               "publication=false playback=false",flush=True)
         status.append((name+"-production-stage",production.get("status"),str(production.get("reason") or "")))
+        actual=restore_exact_fast_player_parent(true_learning_stage,true_learning_registry,name,row)
+        print("FIELD_BRAIN_TRUE_LEARNING_STAGE_CHILD "
+              f"provider={name} exact={str(actual.get('status')=='restored_sandbox_only').lower()} "
+              f"reason={str(actual.get('reason') or '')[:96]} "
+              f"observed_sha={str(actual.get('observedChildSha256') or '')[:16] or 'none'} "
+              f"checks={','.join(f'{key}={actual.get(key,chr(110)+chr(47)+chr(97))}' for key in flags)} "
+              "publication=false playback=false",flush=True)
+        status.append((name+"-true-learning-stage",actual.get("status"),str(actual.get("reason") or "")))
 # Deliberately do not claim success if exact bytes drift. This oracle
 # is allowed to RED and must be fixed in the general Brain pipeline.
 if any(state!="restored_sandbox_only" for _,state,_ in status):
     raise SystemExit("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=RED exact_recovered="
                      +str(sum(state=="restored_sandbox_only" for _,state,_ in status))
                      +" total="+str(len(status))+" repairs=0")
-print("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=GREEN exact_recovered=6 total=6 repairs=0 native_playback=false")
+print("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=GREEN exact_recovered=8 total=8 repairs=0 native_playback=false")
