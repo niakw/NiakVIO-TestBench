@@ -1,0 +1,51 @@
+name: Real 67movies Deep causal exercise old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/deep_causal_exercise_67movies_old_red_new_green.py
+      - .github/workflows/deep-causal-exercise-67movies.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-pinned-deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old Deep source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 0b1e85d32f422a959b499b7824ec6dd029f454a4
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2/config/brain-policy.json
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected Deep source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: fa037d0984ee6dfd368eaaa1f1eda7ce1367f22a
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2/config/brain-policy.json
+          sparse-checkout-cone-mode: false
+      - name: Replay 67movies sandbox frontier old red new green
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = 0b1e85d32f422a959b499b7824ec6dd029f454a4
+          test "$(git -C after rev-parse HEAD)" = fa037d0984ee6dfd368eaaa1f1eda7ce1367f22a
+          python3 tests/deep_causal_exercise_67movies_old_red_new_green.py before after
