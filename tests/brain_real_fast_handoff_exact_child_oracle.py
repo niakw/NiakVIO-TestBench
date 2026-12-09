@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
             "learning_parent_proof_authority":False,
             "learning_parent_publication_authority":False,
         })
-    learning_registry.write_text(json.dumps(learning_data,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    learning_registry.write_text(json.dumps(learning_data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     for name in targets:
         row=providers.get(name,{})
         assert row.get("lastRepairRunId")=="48363153894",name
