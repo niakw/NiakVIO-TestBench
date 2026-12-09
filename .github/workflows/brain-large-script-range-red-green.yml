@@ -1,0 +1,47 @@
+name: Brain bounded large player-script HTTP 206 old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_large_js_range_red_green.py
+      - .github/workflows/brain-large-script-range-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-bounded-script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original Brain before large-script fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 0e2a419f4875274bc0cc9c0c77064e8f47380a9e
+          path: old-brain
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout exact Brain and bounded script regression
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: f8fdd48fb31713e93d7d87139bffd8aa130bc9cc
+          path: new-brain
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Verify source-pinned old and new and execute synthetic HTTP range replay
+        run: |
+          set -euo pipefail
+          test "$(git -C old-brain rev-parse HEAD)" = 0e2a419f4875274bc0cc9c0c77064e8f47380a9e
+          test "$(git -C new-brain rev-parse HEAD)" = f8fdd48fb31713e93d7d87139bffd8aa130bc9cc
+          python3 tests/brain_large_js_range_red_green.py \
+            old-brain/scripts/adaptive_runtime/runtime_recovery_generator.py \
+            new-brain/scripts/adaptive_runtime/runtime_recovery_generator.py
