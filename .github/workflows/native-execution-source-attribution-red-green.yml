@@ -1,0 +1,51 @@
+name: Official TV execution-source attribution old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_execution_source_attribution_red_green.py
+      - .github/workflows/native-execution-source-attribution-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original event-head-only importer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 9c61ab6879c3920e5be2cb3409792a499a273623
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/brain-android-tv-emulator-feedback.yml
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected source-attesting importer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: afc74de402f0be84189d967edeb05d442980d975
+          path: corrected-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/resolve_native_reader_execution_source.py
+            scripts/verify_source_pinned_native_child.py
+            .github/workflows/brain-android-tv-emulator-feedback.yml
+          sparse-checkout-cone-mode: false
+      - name: Prove six source-pinned child selections against old attribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = 9c61ab6879c3920e5be2cb3409792a499a273623
+          test "$(git -C corrected-niakvio rev-parse HEAD)" = afc74de402f0be84189d967edeb05d442980d975
+          python3 tests/native_execution_source_attribution_red_green.py old-niakvio corrected-niakvio
