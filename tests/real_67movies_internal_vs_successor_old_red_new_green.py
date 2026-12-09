@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(sys.argv[1])/"scripts"))
 import deep_repair_loop as deep
 import runtime_repair as runtime
+from brain_repair_runtime import strategy_successor_handoff_authorized
 
 def result(observations,events=None):
  return {"key":"aio:67movies","status":"no_streams","score":100,
@@ -49,7 +50,7 @@ assert summary["playerContinuationRequestCount"]==0
 assert deep.strategy_causal_exercise_observed(
  "player_response_continuation_v1",summary,delta,failure_class="media_extraction_gap"
 ) is True
-exercised=deep.strategy_successor_handoff_authorized(
+exercised=strategy_successor_handoff_authorized(
  "player_response_continuation_v1",summary,delta,failure_class="media_extraction_gap"
 )
 tier=deep.choose_repair_variant(parent,[(candidate,internal)],exploration_chain_enabled=True)[2]
