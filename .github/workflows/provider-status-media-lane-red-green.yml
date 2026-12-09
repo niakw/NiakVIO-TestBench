@@ -1,0 +1,45 @@
+name: Provider Census media-positive lanes old red new green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/provider_status_media_lanes_red_green.py
+      - .github/workflows/provider-status-media-lane-red-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout previous exact Census classifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e7b044a8d37ccbdaa108787411b08d38d005bab4
+          path: old-census
+          persist-credentials: false
+          sparse-checkout: scripts/render_provider_census_status.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected exact Census classifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 9f46e8b53b1a682089759d0f5290cd7dcc1f268b
+          path: new-census
+          persist-credentials: false
+          sparse-checkout: scripts/render_provider_census_status.py
+          sparse-checkout-cone-mode: false
+      - name: Execute old/red new/green classifier with mixed media lanes
+        run: |
+          set -euo pipefail
+          test "$(git -C old-census rev-parse HEAD)" = e7b044a8d37ccbdaa108787411b08d38d005bab4
+          test "$(git -C new-census rev-parse HEAD)" = 9f46e8b53b1a682089759d0f5290cd7dcc1f268b
+          python3 tests/provider_status_media_lanes_red_green.py \
+            old-census/scripts/render_provider_census_status.py \
+            new-census/scripts/render_provider_census_status.py
