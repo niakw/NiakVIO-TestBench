@@ -1,0 +1,81 @@
+name: BRAIN exact Fast child to Learning source oracle v2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-exact-fast-child-learning-source-v2.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-verified-source-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - name: Checkout independent NiakVIO TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old broken Brain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e24ed842619f30fb510cce5437da5dde4bdc6bb3
+          path: sources/old-causal
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected exact Brain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 0832443b72d3cd92840b70c5e3a77190ba985daa
+          path: sources/causal-successor
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Assert exact source bytes; reproduce both old negatives; prove corrected pipeline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old-causal rev-parse HEAD)" = "e24ed842619f30fb510cce5437da5dde4bdc6bb3"
+          test "$(git -C sources/causal-successor rev-parse HEAD)" = "0832443b72d3cd92840b70c5e3a77190ba985daa"
+          test "$(git -C sources/causal-successor hash-object scripts/run_provider_brain_repair.py)" = "c461773a31811f1ba1dfe763be91f17586104290"
+          test "$(git -C sources/causal-successor hash-object scripts/provider_learning_dispatch_gate.py)" = "af13ffc6b67d72c6ad9b291c6c8a97ace363fb43"
+          test "$(git -C sources/causal-successor hash-object tests/brain_cross_wave_causal_successor_test.py)" = "83bd37afdc8aa5ef2ea354967eff5d7e6032597e"
+          test "$(git -C sources/causal-successor hash-object tests/provider_learning_dispatch_gate_test.py)" = "7c873579593e35b6b5983a05a0dd71674117b8f4"
+          cp sources/causal-successor/tests/brain_cross_wave_causal_successor_test.py sources/old-causal/tests/brain_cross_wave_causal_successor_test.py
+          if (cd sources/old-causal && python3 tests/brain_cross_wave_causal_successor_test.py) > "$RUNNER_TEMP/old-parent.out" 2>&1; then
+            echo "Old Brain unexpectedly bound a source-executed parent" >&2
+            exit 1
+          fi
+          grep -q 'source_parent_sha_drift' "$RUNNER_TEMP/old-parent.out"
+          cp sources/causal-successor/tests/provider_learning_dispatch_gate_test.py sources/old-causal/tests/provider_learning_dispatch_gate_test.py
+          if (cd sources/old-causal && python3 tests/provider_learning_dispatch_gate_test.py) > "$RUNNER_TEMP/old-dispatch.out" 2>&1; then
+            echo "Old Brain unexpectedly admitted installed route family v2" >&2
+            exit 1
+          fi
+          grep -q 'AssertionError' "$RUNNER_TEMP/old-dispatch.out"
+          cd sources/causal-successor
+          python3 -m py_compile scripts/run_provider_brain_repair.py scripts/provider_learning_dispatch_gate.py tests/brain_cross_wave_causal_successor_test.py tests/provider_learning_dispatch_gate_test.py
+          node --check engine_v2/scripts/plan-repairs.mjs
+          python3 tests/brain_cross_wave_causal_successor_test.py
+          python3 tests/provider_learning_dispatch_gate_test.py
+          cd ../..
+          python3 tests/brain_real_67movies_fast_lineage_test.py
+          python3 tests/brain_cross_wave_generated_child_execution_test.py
+          echo "FIELD_TESTBENCH_EXACT_FAST_TO_LEARNING old_parent_red=true old_dispatch_red=true new_parent_green=true new_dispatch_green=true child_compiled_and_executed=true same_origin_controlled_media=true source_pinned=true production_repairs=0 native_playback=false"
