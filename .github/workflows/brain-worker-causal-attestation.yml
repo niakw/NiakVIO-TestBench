@@ -1,0 +1,35 @@
+name: BRAIN worker causal event attribution proof
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_worker_causal_attestation_test.py
+      - .github/workflows/brain-worker-causal-attestation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-worker-reader-event-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout source-pinned NiakVIO worker
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 06cf43a68d1c2ac8e84da34d8da4a552e16c6a72
+          path: sources/actual-fast-health
+          persist-credentials: false
+      - name: Verify genuine reader events and reject forged events in production worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/actual-fast-health rev-parse HEAD)" = "06cf43a68d1c2ac8e84da34d8da4a552e16c6a72"
+          python3 tests/brain_worker_causal_attestation_test.py
