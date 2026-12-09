@@ -1,0 +1,49 @@
+name: Official NuvioTV HTTP response-pair saturation old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_runtime_response_pair_saturation_old_red_new_green.py
+      - .github/workflows/native-runtime-response-pair-saturation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-shape-sampling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout previous native full-log sampler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b9e0056ebf0e73c5f55268fff597ce7f369b8626
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sanitize_native_plugin_console.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout response-pair saturating source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6414a19765f9569760b8e1175f282cb12dfc899d
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sanitize_native_plugin_console.py
+          sparse-checkout-cone-mode: false
+      - name: Replay 64 varied 2xx then typed 403 player HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = b9e0056ebf0e73c5f55268fff597ce7f369b8626
+          test "$(git -C after rev-parse HEAD)" = 6414a19765f9569760b8e1175f282cb12dfc899d
+          python3 tests/native_runtime_response_pair_saturation_old_red_new_green.py before after
