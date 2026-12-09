@@ -1,0 +1,72 @@
+name: BRAIN Fast budget-exhausted Learning handoff old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-fast-time-budget-learning-handoff-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-budget-handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old Fast Brain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 68aeb0cefd52ecc5cca2b03b5adc385f2320c24a
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            no-anime
+            manifest.json
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Checkout exact corrected Brain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b1a3dc499a7b7eb0d798eaae34e4611fe3dfe48a
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            no-anime
+            manifest.json
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Reproduce loss of six executed parents then prove durable Learning handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = "68aeb0cefd52ecc5cca2b03b5adc385f2320c24a"
+          test "$(git -C new-niakvio rev-parse HEAD)" = "b1a3dc499a7b7eb0d798eaae34e4611fe3dfe48a"
+          test "$(git -C old-niakvio hash-object scripts/run_provider_brain_repair.py)" = "ef35cb57c3040b29bc166177dbed1cef8704e9f0"
+          test "$(git -C new-niakvio hash-object scripts/run_provider_brain_repair.py)" = "347a1a614e5b0e9718baf90a1f16eab589f076e7"
+          test "$(git -C new-niakvio hash-object tests/provider_brain_causal_frontier_budget_test.py)" = "abc4036eb7e5bbc9db90e62325b6f8d89deda3ea"
+          cp new-niakvio/tests/provider_brain_causal_frontier_budget_test.py old-niakvio/tests/
+          if (cd old-niakvio && python3 tests/provider_brain_causal_frontier_budget_test.py) > "$RUNNER_TEMP/old-budget.log" 2>&1; then
+            echo "Old Fast unexpectedly transferred executed incomplete parents to Learning" >&2
+            exit 1
+          fi
+          grep -q "AttributeError" "$RUNNER_TEMP/old-budget.log"
+          grep -q "budget_exhausted_learning_disposition" "$RUNNER_TEMP/old-budget.log"
+          (cd new-niakvio && python3 tests/provider_brain_causal_frontier_budget_test.py)
+          (cd new-niakvio && python3 tests/provider_brain_repair_orchestrator_test.py)
+          echo "FIELD_TESTBENCH_FAST_BUDGET_HANDOFF old_red=true new_green=true 10_executed=true 6_untested_child_learning_debt=true unvisited_separate=true harness_not_provider_mutation=true no_native_playback=true newly_certified_repairs=0"
