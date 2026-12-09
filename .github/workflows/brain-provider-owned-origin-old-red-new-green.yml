@@ -1,0 +1,62 @@
+name: Brain observed provider origin ownership old RED new GREEN
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_provider_owned_origin_old_red_new_green.py
+      - .github/workflows/brain-provider-owned-origin-old-red-new-green.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-scoped-observed-recipes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old Brain before owned-host restriction
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 231901865bca6a9f25589855e18bbff3777ef28d
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Checkout corrected Brain owned-host restriction
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 40ac869dc80a42655852b58646b2d20cc5c4eac7
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            engine_v2
+            provider-overrides.json
+            tests/brain_provider_owned_observation_origin_test.py
+          sparse-checkout-cone-mode: true
+      - name: Reproduce external origin contamination and prove fail-closed remedy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "231901865bca6a9f25589855e18bbff3777ef28d"
+          test "$(git -C sources/new rev-parse HEAD)" = "40ac869dc80a42655852b58646b2d20cc5c4eac7"
+          test "$(git -C sources/old hash-object scripts/adaptive_runtime/runtime_repair.py)" = "b52a0b79d77f634c6ef35e30551e1908f85cd0b3"
+          test "$(git -C sources/new hash-object scripts/adaptive_runtime/runtime_repair.py)" = "73f1fbd4711f08a9c3a2e677b307b20900d18e82"
+          test "$(git -C sources/new hash-object tests/brain_provider_owned_observation_origin_test.py)" = "9eda41d201d934ac4baec293693cc5ba154a89b9"
+          if python3 tests/brain_provider_owned_origin_old_red_new_green.py sources/old > "$RUNNER_TEMP/old.out" 2>&1; then
+            echo "Old Brain unexpectedly refused third-party HTTP 200 origin learning" >&2
+            exit 1
+          fi
+          tail -n 6 "$RUNNER_TEMP/old.out"
+          grep -q 'unowned_origin_accepted' "$RUNNER_TEMP/old.out"
+          python3 tests/brain_provider_owned_origin_old_red_new_green.py sources/new
+          python3 sources/new/tests/brain_provider_owned_observation_origin_test.py
+          echo "FIELD_TESTBENCH_OWNED_ORIGIN_FIX old_foreign_200_red=true new_declared_provider_only_green=true source_pinned=true native_playback=false production_repairs=0"
