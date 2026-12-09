@@ -66,4 +66,21 @@ ctx = new._fixture_context({"fixture":{
 }})
 assert new._abstract_observed_value("episode","2",ctx,allow_constant=True) is None
 assert new._abstract_observed_value("season","5",ctx,allow_constant=True) is None
-print("FIELD_TESTBENCH_EPISODE_RECIPE old_wrong_E02=true new_correct_E05=true pagination_constant=true S01E01=true S02E05=true ambiguous_path_refused=true real_media=false native_decode=false repairs=0")
+for season,episode in ((0,1),(0,0)):
+    context=new._fixture_context({"fixture":{
+        "title":"Synthetic Specials","mediaType":"tv",
+        "season":season,"episode":episode,
+    }})
+    assert context["season"]=="0",context
+    assert context["episode"]==str(episode),context
+    route,_=new._observed_route({
+        "proof_url":f"https://owned.example/?season={season}&episode={episode}",
+        "host":"owned.example",
+    },context)
+    assert route=="/?season={season}&episode={episode}",route
+    path,_=new._observed_route({
+        "proof_url":f"https://owned.example/season/{season}/episode/{episode}",
+        "host":"owned.example",
+    },context)
+    assert path=="/season/{season}/episode/{episode}",path
+print("FIELD_TESTBENCH_EPISODE_RECIPE old_wrong_E02=true new_correct_E05=true pagination_constant=true S01E01=true S02E05=true S00E01=true S00E00=true ambiguous_path_refused=true real_media=false native_decode=false repairs=0")
