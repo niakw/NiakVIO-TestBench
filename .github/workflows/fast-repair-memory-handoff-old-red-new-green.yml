@@ -1,0 +1,52 @@
+name: Fast Repair ten-provider memory handoff old red new green
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tests/fast_repair_memory_handoff_old_red_new_green.py
+      - .github/workflows/fast-repair-memory-handoff-old-red-new-green.yml
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old Fast handoff source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 05967c7fd32a388ed768c8b97ea89eb49c2833d1
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: .github/workflows/provider-repair-learn-handoff.yml
+          sparse-checkout-cone-mode: false
+      - name: Checkout repaired Fast handoff source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 1bc1ee8ef755a67ee71b6b34ff87a13b6ebadc98
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/provider-repair-learn-handoff.yml
+            scripts/merge_completed_fast_repair_experiments.py
+            scripts/merge_stale_fast_repair_memory.py
+            scripts/brain_negative_memory_retention.py
+            engine_v2/config/brain-policy.json
+            tests/merge_completed_fast_repair_experiments_test.py
+          sparse-checkout-cone-mode: false
+      - name: Prove exact source and independently replay all ten members
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = 05967c7fd32a388ed768c8b97ea89eb49c2833d1
+          test "$(git -C new-niakvio rev-parse HEAD)" = 1bc1ee8ef755a67ee71b6b34ff87a13b6ebadc98
+          python3 tests/fast_repair_memory_handoff_old_red_new_green.py old-niakvio new-niakvio
