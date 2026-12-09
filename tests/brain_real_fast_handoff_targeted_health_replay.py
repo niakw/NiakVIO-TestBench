@@ -27,7 +27,12 @@ def reader_response_stage_facts(tests):
     """Only bounded response kinds, stage counts and status classes; no URLs."""
     names=("search","content_lookup","episode","player")
     counts={stage:{"seen":0,"html":0,"json":0,"scripts":0,
-                   "http_2xx":0,"http_4xx":0,"errors":0} for stage in names}
+                   "http_2xx":0,"http_4xx":0,"errors":0,
+                   "script_src":0,"inline_import":0,
+                   "script_same_origin":0,"script_cross_origin":0,
+                   "script_unknown_origin":0,"script_chunk":0,
+                   "script_app_entry":0,"script_start_entry":0,
+                   "html_2xx_scripts":0} for stage in names}
     for t in tests:
         if not isinstance(t,dict):
             continue
@@ -47,6 +52,21 @@ def reader_response_stage_facts(tests):
                 resources=shape.get("script_resources")
                 if isinstance(resources,list):
                     row["scripts"]+=min(96,len(resources))
+                    if kind=="html" and 200<=int(obs.get("status") or 0)<300 and resources:
+                        row["html_2xx_scripts"]+=1
+                    for resource in resources[:8]:
+                        if not isinstance(resource,dict):continue
+                        location=str(resource.get("location") or "")
+                        origin=str(resource.get("origin") or "")
+                        role=str(resource.get("role") or "")
+                        if location=="src_attribute":row["script_src"]+=1
+                        elif location=="inline_import":row["inline_import"]+=1
+                        if origin=="same_origin":row["script_same_origin"]+=1
+                        elif origin=="cross_origin":row["script_cross_origin"]+=1
+                        else:row["script_unknown_origin"]+=1
+                        if role=="chunk":row["script_chunk"]+=1
+                        elif role=="app_entry":row["script_app_entry"]+=1
+                        elif role=="start_entry":row["script_start_entry"]+=1
             status=obs.get("status")
             try:
                 status=int(status) if status is not None else -1
@@ -225,6 +245,15 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
                   f"provider={name} stage={stage} "
                   f"observed={summary['seen']} html={summary['html']} "
                   f"json={summary['json']} scripts={summary['scripts']} "
+                  f"html_2xx_with_scripts={summary['html_2xx_scripts']} "
+                  f"script_src={summary['script_src']} "
+                  f"inline_import={summary['inline_import']} "
+                  f"script_same_origin={summary['script_same_origin']} "
+                  f"script_cross_origin={summary['script_cross_origin']} "
+                  f"script_unknown_origin={summary['script_unknown_origin']} "
+                  f"script_chunk={summary['script_chunk']} "
+                  f"script_app_entry={summary['script_app_entry']} "
+                  f"script_start_entry={summary['script_start_entry']} "
                   f"status_2xx={summary['http_2xx']} "
                   f"status_4xx={summary['http_4xx']} "
                   f"network_errors={summary['errors']} "
