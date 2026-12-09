@@ -29,6 +29,7 @@ jobs:
             engine_v2/src/repair-brain.mjs
             engine_v2/src/recipe-memory.mjs
             engine_v2/src/strategy-fingerprint.mjs
+            automation/nuvio-client-compatibility-matrix.json
           sparse-checkout-cone-mode: false
       - name: Checkout exact Brain causal scheduling fix
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -42,6 +43,7 @@ jobs:
             engine_v2/src/repair-brain.mjs
             engine_v2/src/recipe-memory.mjs
             engine_v2/src/strategy-fingerprint.mjs
+            automation/nuvio-client-compatibility-matrix.json
           sparse-checkout-cone-mode: false
       - name: Execute old/red new/green on source-pinned planner
         run: |
