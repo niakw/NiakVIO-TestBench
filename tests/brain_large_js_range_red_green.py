@@ -62,8 +62,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
       return response(url,'text/html','<html><script src="/assets/big.js"></script></html>');
     if(url==='https://player.example/assets/big.js'){
       if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
-      const code='const e={get:function(){}};e.get("/api/range-unique");e.get("/login");e.get("https://evil.example/api/unsafe");';
-      const size=Buffer.byteLength(code),end=size-1;
+      const code='const e={get:function(){}};e.get("/api/range-unique");e.get("/login");e.get("https://evil.example/api/unsafe");'+(mode==='utf8-mismatch'?'/*é*/':'');
+      const size=Buffer.byteLength(code),end=(mode==='utf8-mismatch'?code.length:size)-1;
+      if(mode==='short-body')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+(end+5)+'/262144','content-length':String(end+6)});
+      if(mode==='declared-length-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end)});
+      if(mode==='utf8-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
       if(mode==='ignored')return response(url,'application/javascript',code,200,{'content-length':String(size)});
       if(mode==='invalid')return response(url,'application/javascript',code,206,{'content-range':'bytes 1-'+size+'/262144','content-length':String(size)});
       if(mode==='redirect')return response('https://evil.example/assets/big.js','application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(size)});
@@ -90,7 +93,7 @@ with tempfile.TemporaryDirectory() as work:
         assert "/api/range-unique" not in compiled, "Synthetic endpoint leaked into source"
         module_path = root / (family + ".cjs")
         module_path.write_text(compiled, encoding="utf-8")
-        for mode in ("valid", "ignored", "invalid", "redirect"):
+        for mode in ("valid", "ignored", "invalid", "redirect", "short-body", "declared-length-mismatch", "utf8-mismatch"):
             done = subprocess.run(
                 ["node", str(runner_path), str(module_path)], cwd=root,
                 capture_output=True, text=True, timeout=35,
@@ -109,13 +112,13 @@ assert any(c["url"] == "https://player.example/assets/big.js"
            and c["range"] == "bytes=0-131071" and c["redirect"] == "manual"
            for c in valid["calls"]), valid
 assert valid["causal"].get("continuation_external_code_accepted", 0) >= 1, valid
-for mode in ("ignored", "invalid", "redirect"):
+for mode in ("ignored", "invalid", "redirect", "short-body", "declared-length-mismatch", "utf8-mismatch"):
     evidence = outputs[("new", mode)]
     assert not any(c["url"] == endpoint or c["url"].endswith("/login")
                    or "evil.example" in c["url"] for c in evidence["calls"]), (mode, evidence)
     assert evidence["causal"].get("continuation_external_length_rejected", 0) >= 1, (mode, evidence)
 
 print("FIELD_TESTBENCH_BOUNDED_LARGE_SCRIPT old_static_requests=0 "
-      "new_static_requests=1 invalid_responses_blocked=3 "
+      "new_static_requests=1 invalid_responses_blocked=6 "
       "source_pinned=true remote_javascript_executed=false "
       "provider_mutations=0 native_playback_verified=0")
