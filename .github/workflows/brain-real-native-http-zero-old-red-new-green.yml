@@ -1,0 +1,60 @@
+name: Real NuvioTV HTTP-zero Brain causal-family old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_real_native_http_zero_old_red_new_green.py
+      - .github/workflows/brain-real-native-http-zero-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-source-http-zero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout prior Brain without HTTP status discriminator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 7fd34e93b28e4f337cc412413b46a4f90d9e26a5
+          path: old-brain
+          persist-credentials: false
+          sparse-checkout: |
+            src/niakvio_brain_llm
+          sparse-checkout-cone-mode: false
+      - name: Checkout new exact Brain source for both real families
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 2264cb0b0c809281eaf4a838a596a9ba9c9161bc
+          path: new-brain
+          persist-credentials: false
+          sparse-checkout: |
+            src/niakvio_brain_llm
+          sparse-checkout-cone-mode: false
+      - name: Checkout immutable main NuvioTV evidence ledger
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 018c9a5ecbbbed1431bc59a20883b825484c1722
+          path: niakvio-source
+          persist-credentials: false
+          sparse-checkout: |
+            automation/brain-android-tv-emulator-history.json
+          sparse-checkout-cone-mode: false
+      - name: Replay six actual NuvioTV fixture observations old vs new
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-brain rev-parse HEAD)" = 7fd34e93b28e4f337cc412413b46a4f90d9e26a5
+          test "$(git -C new-brain rev-parse HEAD)" = 2264cb0b0c809281eaf4a838a596a9ba9c9161bc
+          test "$(git -C niakvio-source rev-parse HEAD)" = 018c9a5ecbbbed1431bc59a20883b825484c1722
+          python3 tests/brain_real_native_http_zero_old_red_new_green.py old-brain new-brain niakvio-source
