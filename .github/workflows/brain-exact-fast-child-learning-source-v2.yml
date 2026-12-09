@@ -31,6 +31,7 @@ jobs:
             tests
             automation
             engine_v2
+            .github/workflows
             provider-overrides.json
           sparse-checkout-cone-mode: true
       - name: Checkout corrected exact Brain source
@@ -45,6 +46,7 @@ jobs:
             tests
             automation
             engine_v2
+            .github/workflows
             provider-overrides.json
           sparse-checkout-cone-mode: true
       - name: Assert exact source bytes; reproduce both old negatives; prove corrected pipeline
