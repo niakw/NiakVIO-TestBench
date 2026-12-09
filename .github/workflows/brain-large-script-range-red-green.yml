@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: f8fdd48fb31713e93d7d87139bffd8aa130bc9cc
+          ref: bb4edcda8f59a0162e6070f41eb3314a92ac30fd
           path: new-brain
           persist-credentials: false
           sparse-checkout: |
@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C old-brain rev-parse HEAD)" = 0e2a419f4875274bc0cc9c0c77064e8f47380a9e
-          test "$(git -C new-brain rev-parse HEAD)" = f8fdd48fb31713e93d7d87139bffd8aa130bc9cc
+          test "$(git -C new-brain rev-parse HEAD)" = bb4edcda8f59a0162e6070f41eb3314a92ac30fd
           python3 tests/brain_large_js_range_red_green.py \
             old-brain/scripts/adaptive_runtime/runtime_recovery_generator.py \
             new-brain/scripts/adaptive_runtime/runtime_recovery_generator.py
