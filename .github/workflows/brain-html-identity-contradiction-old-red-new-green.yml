@@ -1,0 +1,61 @@
+name: BRAIN HTML conflicting search-card fail-closed old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-html-identity-contradiction-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old published Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 40ac869dc80a42655852b58646b2d20cc5c4eac7
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected published Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 314aea7ddd481084161435dcd94bc8b478d66482
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+            tests/brain_search_card_identity_relevance_test.py
+          sparse-checkout-cone-mode: false
+      - name: Reproduce wrong title and year; prove correct rejection without losing generic fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = "40ac869dc80a42655852b58646b2d20cc5c4eac7"
+          test "$(git -C new-niakvio rev-parse HEAD)" = "314aea7ddd481084161435dcd94bc8b478d66482"
+          test "$(git -C old-niakvio hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "ffba3a76a757341cb6d394071d9852e6ce8d0270"
+          test "$(git -C new-niakvio hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "a3b1fa6dbbe75c94574d5353af8c2d71bc566635"
+          test "$(git -C new-niakvio hash-object tests/brain_search_card_identity_relevance_test.py)" = "90d2cfced6c096a51207a4984dcad4ae0c084099"
+          mkdir -p old-niakvio/tests
+          cp new-niakvio/tests/brain_search_card_identity_relevance_test.py old-niakvio/tests/
+          if python3 old-niakvio/tests/brain_search_card_identity_relevance_test.py > "$RUNNER_TEMP/old-red.log" 2>&1; then
+            echo "Old Brain unexpectedly rejected a contradictory media card" >&2
+            exit 1
+          fi
+          grep -q 'AssertionError' "$RUNNER_TEMP/old-red.log"
+          grep -q 'wrongtitle' "$RUNNER_TEMP/old-red.log"
+          grep -q 'other.mp4' "$RUNNER_TEMP/old-red.log"
+          python3 new-niakvio/tests/brain_search_card_identity_relevance_test.py
+          echo "FIELD_TESTBENCH_HTML_CARD_CONTRADICTION old_red=true new_green=true versions=2 wrong_title_rejected=true wrong_year_rejected=true generic_navigation_preserved=true provider_real_media=false native_playback=false production_repairs=0"
