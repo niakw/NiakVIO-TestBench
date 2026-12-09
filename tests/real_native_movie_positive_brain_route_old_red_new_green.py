@@ -44,9 +44,12 @@ digest=next(iter({r["providerArtifactSha256"] for r in rows}))
 observed=_provider_android_tv_emulator_observations(ledger,"papadustream",
     current_bundle_sha256=digest,active_manifest_scopes=["manifest.json"])
 def request_builder(_checkout,provider):
-    assert provider=="papadustream"
+    # The immutable official run also contains Zone-Streaming; this replay
+    # intentionally evaluates only the Papadustream movie-positive cohort.
+    # Never attribute unrelated Zone-Streaming observations to this provider.
     return RepairRequest(provider_id=provider,status="PARTIAL OK",failure_class="healthy",
-      observations=[{"source":"official-android-tv-emulator","value":x} for x in observed])
+      observations=[{"source":"official-android-tv-emulator","value":x}
+                    for x in observed] if provider=="papadustream" else [])
 with (
  patch.object(mod,"native_blocking_origin_priority_experiment",return_value={}),
  patch.object(mod,"native_hls_root_receipt_experiment",return_value={}),
