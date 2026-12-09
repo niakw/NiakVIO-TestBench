@@ -36,6 +36,9 @@ def reader_response_stage_facts(tests, known_hosts=None):
                    "html_2xx_scripts":0,"script_html_no_callsite":0,
                    "script_html_native_callsite":0,"script_html_adaptive_callsite":0,
                    "script_html_other_callsite":0,
+                   "script_html_from_req":0,"script_html_from_resolve":0,
+                   "script_html_from_recover":0,"script_html_from_recipe":0,
+                   "script_html_from_native":0,"script_html_from_replay":0,
                    "script_html_known_host":0,"script_html_foreign_host":0,
                    "script_html_missing_host":0} for stage in names}
     for t in tests:
@@ -66,6 +69,16 @@ def reader_response_stage_facts(tests, known_hosts=None):
                             else:row["script_html_foreign_host"]+=1
                         functions=[str(v) for v in obs.get("provider_function_names") or []
                                    if isinstance(v,str) and len(v)<=64]
+                        functions=set(functions)
+                        for name,key in (
+                            ("req","script_html_from_req"),
+                            ("resolve","script_html_from_resolve"),
+                            ("recover","script_html_from_recover"),
+                            ("requestRecipe","script_html_from_recipe"),
+                            ("observedReaderScriptReplay","script_html_from_replay"),
+                            ("getStreams","script_html_from_native"),
+                        ):
+                            if name in functions:row[key]+=1
                         if not functions:row["script_html_no_callsite"]+=1
                         elif any(v in {"recover","resolve","req","requestRecipe",
                                         "observedReaderScriptReplay",
@@ -286,6 +299,12 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
                   f"provider={name} stage={stage} "
                   f"html_script_callsite_none={summary['script_html_no_callsite']} "
                   f"html_script_callsite_adaptive={summary['script_html_adaptive_callsite']} "
+                  f"html_script_from_req={summary['script_html_from_req']} "
+                  f"html_script_from_resolve={summary['script_html_from_resolve']} "
+                  f"html_script_from_recover={summary['script_html_from_recover']} "
+                  f"html_script_from_recipe={summary['script_html_from_recipe']} "
+                  f"html_script_from_native={summary['script_html_from_native']} "
+                  f"html_script_from_replay={summary['script_html_from_replay']} "
                   f"html_script_callsite_native={summary['script_html_native_callsite']} "
                   f"html_script_callsite_other={summary['script_html_other_callsite']} "
                   f"html_script_host_known={summary['script_html_known_host']} "
