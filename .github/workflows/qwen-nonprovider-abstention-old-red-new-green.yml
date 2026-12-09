@@ -1,0 +1,48 @@
+name: Qwen nonprovider diagnosis old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/qwen_nonprovider_diagnosis_abstention_old_red_new_green.py
+      - .github/workflows/qwen-nonprovider-abstention-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-pinned-planner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout Brain old buggy planner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 1b6cb9fb9b8b7d3af73f56e8cf100e91650e0c18
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            src
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected Brain advisor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: f4147a98d5841dc9544fffe9a4a0ef851d70f161
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            src
+          sparse-checkout-cone-mode: false
+      - name: Reproduce actual Learning error without authorizing mutations
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = 1b6cb9fb9b8b7d3af73f56e8cf100e91650e0c18
+          test "$(git -C after rev-parse HEAD)" = f4147a98d5841dc9544fffe9a4a0ef851d70f161
+          python3 tests/qwen_nonprovider_diagnosis_abstention_old_red_new_green.py before after
