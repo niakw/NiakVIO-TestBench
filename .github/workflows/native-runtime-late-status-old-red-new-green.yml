@@ -1,0 +1,49 @@
+name: Official NuvioTV late HTTP status sampler old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_runtime_late_status_old_red_new_green.py
+      - .github/workflows/native-runtime-late-status-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-status-sampling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout previous first-50 native sanitizer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2dcff23705dbcb69dcd3fb5538def97de3645f03
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sanitize_native_plugin_console.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected exact native sanitizer source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b9e0056ebf0e73c5f55268fff597ce7f369b8626
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sanitize_native_plugin_console.py
+          sparse-checkout-cone-mode: false
+      - name: Replay late HTTP 403 and DNS after repeated 2xx and QuickJS
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = 2dcff23705dbcb69dcd3fb5538def97de3645f03
+          test "$(git -C after rev-parse HEAD)" = b9e0056ebf0e73c5f55268fff597ce7f369b8626
+          python3 tests/native_runtime_late_status_old_red_new_green.py before after
