@@ -16,14 +16,15 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT=Path(__file__).resolve().parents[1]
 UPSTREAM=ROOT/"sources"/"actual-fast-health"
 sys.path.insert(0,str(UPSTREAM/"scripts"))
 from restore_fast_player_frontier import restore_exact_fast_player_parent
-from adaptive_runtime.runtime_repair import create_repair_candidate
+from adaptive_runtime.runtime_repair import create_repair_candidate, ADAPTIVE_CALL
 
-def reader_response_stage_facts(tests):
+def reader_response_stage_facts(tests, known_hosts=None):
     """Only bounded response kinds, stage counts and status classes; no URLs."""
     names=("search","content_lookup","episode","player")
     counts={stage:{"seen":0,"html":0,"json":0,"scripts":0,
@@ -34,7 +35,9 @@ def reader_response_stage_facts(tests):
                    "script_app_entry":0,"script_start_entry":0,
                    "html_2xx_scripts":0,"script_html_no_callsite":0,
                    "script_html_native_callsite":0,"script_html_adaptive_callsite":0,
-                   "script_html_other_callsite":0} for stage in names}
+                   "script_html_other_callsite":0,
+                   "script_html_known_host":0,"script_html_foreign_host":0,
+                   "script_html_missing_host":0} for stage in names}
     for t in tests:
         if not isinstance(t,dict):
             continue
@@ -56,6 +59,11 @@ def reader_response_stage_facts(tests):
                     row["scripts"]+=min(96,len(resources))
                     if kind=="html" and 200<=int(obs.get("status") or 0)<300 and resources:
                         row["html_2xx_scripts"]+=1
+                        if known_hosts is not None:
+                            host=str(obs.get("host") or "").lower()
+                            if not host:row["script_html_missing_host"]+=1
+                            elif host in known_hosts:row["script_html_known_host"]+=1
+                            else:row["script_html_foreign_host"]+=1
                         functions=[str(v) for v in obs.get("provider_function_names") or []
                                    if isinstance(v,str) and len(v)<=64]
                         if not functions:row["script_html_no_callsite"]+=1
@@ -93,7 +101,7 @@ def reader_response_stage_facts(tests):
                 row["errors"]+=1
     return counts
 
-def run_health(stage:Path,output:Path, names:tuple[str,...]):
+def run_health(stage:Path,output:Path, names:tuple[str,...], known_hosts_by_provider=None):
     env=os.environ.copy()
     env.update({
         "NUVIO_STAGE":str(stage),
@@ -128,7 +136,7 @@ def run_health(stage:Path,output:Path, names:tuple[str,...]):
             "network_stages":sorted({str(o.get("stage") or "") for t in tests if isinstance(t,dict)
                  for o in t.get("network_observations") or [] if isinstance(o,dict)
                  and str(o.get("stage") or "") in {"search","content_lookup","detail","episode","player","media"}}),
-            "reader_response_stage_facts":reader_response_stage_facts(tests),
+            "reader_response_stage_facts":reader_response_stage_facts(tests,(known_hosts_by_provider or {}).get(provider)),
             "reader_script_events": {
                 event: min(256,sum(max(0,int((t.get("brain_causal_events") or {}).get(event) or 0))
                           for t in tests if isinstance(t,dict)))
@@ -216,6 +224,7 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
     successor_registry_path=successor_stage/"candidates.json"
     successor_registry=json.loads(successor_registry_path.read_text(encoding="utf-8"))
     profile="external_player_script_request_bootstrap_v1"
+    known_hosts_by_provider={}
     for name in names:
         matching=[(i,row) for i,row in enumerate(successor_registry["candidates"])
                   if row.get("canonical_id")==name]
@@ -248,6 +257,15 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
         assert digest==str(generated.get("sha256")) and digest!=parent_sha
         assert b'"newStrategyId":"external_player_script_request_bootstrap_v1"' in target.read_bytes(),("missing_strategy",name)
         assert b'"scriptedRequestMining":true' in target.read_bytes(),("disabled_request_miner",name)
+        js_source=target.read_text(encoding="utf-8")
+        config_start=js_source.rfind(ADAPTIVE_CALL)
+        assert config_start>=0,("missing_config",name)
+        opts,_=json.JSONDecoder().raw_decode(js_source[config_start+len(ADAPTIVE_CALL):])
+        hosts=set()
+        for value in [opts.get("baseUrl"),*(opts.get("endpointOrigins") or [])]:
+            host=(urlparse(value).hostname or "").lower() if isinstance(value,str) else ""
+            if host:hosts.add(host)
+        known_hosts_by_provider[name]=hosts
         subprocess.run(["node","--check",str(target)],cwd=UPSTREAM,
                        capture_output=True,text=True,timeout=35,check=True)
         successor_registry["candidates"][i]=generated
@@ -256,7 +274,7 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
               f"generated_sha={digest[:16]} compiled=true "
               "strategy=external_player_script_request_bootstrap_v1 publication=false",flush=True)
     successor_registry_path.write_text(json.dumps(successor_registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    successor=run_health(successor_stage,work/"script-successor-health",names)
+    successor=run_health(successor_stage,work/"script-successor-health",names,known_hosts_by_provider)
     lost_player_frontier=[]
     for name in names:
         child=after[name]
@@ -270,6 +288,9 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
                   f"html_script_callsite_adaptive={summary['script_html_adaptive_callsite']} "
                   f"html_script_callsite_native={summary['script_html_native_callsite']} "
                   f"html_script_callsite_other={summary['script_html_other_callsite']} "
+                  f"html_script_host_known={summary['script_html_known_host']} "
+                  f"html_script_host_foreign={summary['script_html_foreign_host']} "
+                  f"html_script_host_missing={summary['script_html_missing_host']} "
                   f"observed={summary['seen']} html={summary['html']} "
                   f"json={summary['json']} scripts={summary['scripts']} "
                   f"html_2xx_with_scripts={summary['html_2xx_scripts']} "
