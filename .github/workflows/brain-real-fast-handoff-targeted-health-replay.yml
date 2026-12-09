@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 7aa5a4384a6b29f00f241cab4a2414afdc254660
+          ref: ea07ce6776bdc753f9d340ad8262fd1902628bf9
           path: sources/actual-fast-health
           fetch-depth: 0
           persist-credentials: false
@@ -33,6 +33,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C sources/actual-fast-health rev-parse HEAD)" = "7aa5a4384a6b29f00f241cab4a2414afdc254660"
+          test "$(git -C sources/actual-fast-health rev-parse HEAD)" = "ea07ce6776bdc753f9d340ad8262fd1902628bf9"
           git -C sources/actual-fast-health merge-base --is-ancestor b64287f4dee15cc35a424d60eebfc4694b4a7187 HEAD
           python3 tests/brain_real_fast_handoff_targeted_health_replay.py
