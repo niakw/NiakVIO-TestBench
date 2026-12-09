@@ -61,13 +61,14 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     if(url==='https://player.example/watch/fixture')
       return response(url,'text/html','<html><script src="/assets/big.js"></script></html>');
     if(url==='https://player.example/assets/big.js'){
+      if(!range&&(mode==='unknown-length'||mode==='ignored-unknown-length'))return response(url,'application/javascript',code.padEnd(131200,';'),200);
       if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
       const code='const e={get:function(){}};e.get("/api/range-unique");e.get("/login");e.get("https://evil.example/api/unsafe");'+(mode==='utf8-mismatch'?'/*é*/':'');
       const size=Buffer.byteLength(code),end=(mode==='utf8-mismatch'?code.length:size)-1;
       if(mode==='short-body')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+(end+5)+'/262144','content-length':String(end+6)});
       if(mode==='declared-length-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end)});
       if(mode==='utf8-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
-      if(mode==='ignored')return response(url,'application/javascript',code,200,{'content-length':String(size)});
+      if(mode==='ignored'||mode==='ignored-unknown-length')return response(url,'application/javascript',code,200,{'content-length':String(size)});
       if(mode==='invalid')return response(url,'application/javascript',code,206,{'content-range':'bytes 1-'+size+'/262144','content-length':String(size)});
       if(mode==='redirect')return response('https://evil.example/assets/big.js','application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(size)});
       return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(size)});
@@ -93,7 +94,7 @@ with tempfile.TemporaryDirectory() as work:
         assert "/api/range-unique" not in compiled, "Synthetic endpoint leaked into source"
         module_path = root / (family + ".cjs")
         module_path.write_text(compiled, encoding="utf-8")
-        for mode in ("valid", "ignored", "invalid", "redirect", "short-body", "declared-length-mismatch", "utf8-mismatch"):
+        for mode in ("valid", "unknown-length", "ignored", "ignored-unknown-length", "invalid", "redirect", "short-body", "declared-length-mismatch", "utf8-mismatch"):
             done = subprocess.run(
                 ["node", str(runner_path), str(module_path)], cwd=root,
                 capture_output=True, text=True, timeout=35,
@@ -106,19 +107,23 @@ endpoint = "https://player.example/api/range-unique"
 assert not any(c["url"] == endpoint for c in outputs[("old", "valid")]["calls"])
 assert not any(c["range"] for c in outputs[("old", "valid")]["calls"])
 valid = outputs[("new", "valid")]
+unknown = outputs[("new", "unknown-length")]
+assert any(c["url"] == "https://player.example/api/range-unique" and c["method"] == "GET" for c in unknown["calls"]), unknown
+assert any(c["url"] == "https://player.example/assets/big.js" and c["range"] == "bytes=0-131071" for c in unknown["calls"]), unknown
+assert not any(c["url"] == "https://player.example/api/range-unique" for c in outputs[("old", "unknown-length")]["calls"])
 assert len([c for c in valid["calls"] if c["url"] == endpoint
             and c["method"] == "GET" and c["redirect"] == "manual"]) == 1, valid
 assert any(c["url"] == "https://player.example/assets/big.js"
            and c["range"] == "bytes=0-131071" and c["redirect"] == "manual"
            for c in valid["calls"]), valid
 assert valid["causal"].get("continuation_external_code_accepted", 0) >= 1, valid
-for mode in ("ignored", "invalid", "redirect", "short-body", "declared-length-mismatch", "utf8-mismatch"):
+for mode in ("ignored", "ignored-unknown-length", "invalid", "redirect", "short-body", "declared-length-mismatch", "utf8-mismatch"):
     evidence = outputs[("new", mode)]
     assert not any(c["url"] == endpoint or c["url"].endswith("/login")
                    or "evil.example" in c["url"] for c in evidence["calls"]), (mode, evidence)
     assert evidence["causal"].get("continuation_external_length_rejected", 0) >= 1, (mode, evidence)
 
 print("FIELD_TESTBENCH_BOUNDED_LARGE_SCRIPT old_static_requests=0 "
-      "new_static_requests=1 invalid_responses_blocked=6 "
+      "new_static_requests=2 invalid_responses_blocked=7 "
       "source_pinned=true remote_javascript_executed=false "
       "provider_mutations=0 native_playback_verified=0")
