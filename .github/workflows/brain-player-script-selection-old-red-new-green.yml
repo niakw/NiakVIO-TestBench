@@ -1,0 +1,57 @@
+name: BRAIN reader script selection independent old red new green
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-player-script-selection-old-red-new-green.yml
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-late-reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old Brain runtime
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 1bb177e274f564fa559f7c2b156d465bc29fa16b
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected Brain runtime and real differential test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 320afc6504ac95c02f92df590cf6edee70d8133b
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+            tests/brain_player_script_role_rank_test.py
+          sparse-checkout-cone-mode: false
+      - name: Reproduce old four-script trap and prove new bounded repair
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = 1bb177e274f564fa559f7c2b156d465bc29fa16b
+          test "$(git -C new-niakvio rev-parse HEAD)" = 320afc6504ac95c02f92df590cf6edee70d8133b
+          mkdir -p old-niakvio/tests
+          cp new-niakvio/tests/brain_player_script_role_rank_test.py old-niakvio/tests/
+          if python3 old-niakvio/tests/brain_player_script_role_rank_test.py >old-out.txt 2>&1; then
+            echo "Old unranked script selector unexpectedly passed" >&2
+            exit 1
+          fi
+          grep -q 'AssertionError' old-out.txt
+          grep -q 'external_player_script_request_bootstrap_v1' old-out.txt
+          grep -q 'ranked' old-out.txt
+          python3 new-niakvio/tests/brain_player_script_role_rank_test.py
+          echo "FIELD_TESTBENCH_BRAIN_SCRIPT_ROLE_RANK old_red=true new_green=true profiles=2 script_budget=4 source_only=true native_media=false"
