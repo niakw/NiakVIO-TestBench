@@ -164,9 +164,12 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
               "strategy=external_player_script_request_bootstrap_v1 publication=false",flush=True)
     successor_registry_path.write_text(json.dumps(successor_registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     successor=run_health(successor_stage,work/"script-successor-health",names)
+    lost_player_frontier=[]
     for name in names:
         child=after[name]
         next_result=successor[name]
+        if "player" in child["network_stages"] and "player" not in next_result["network_stages"]:
+            lost_player_frontier.append(name)
         events=next_result["reader_script_events"]
         assert next_result["fixtures"]==child["fixtures"],("fixture_drift",name)
         print("FIELD_BRAIN_REAL_SCRIPT_CAUSAL "
@@ -189,4 +192,10 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
               f"media_before={child['returned']} media_after={next_result['returned']} "
               f"identity_regressed={str(next_result['identity_contradictions']>child['identity_contradictions']).lower()} "
               "native_playback=false publication=false",flush=True)
+if lost_player_frontier:
+    raise SystemExit("FIELD_BRAIN_REAL_SCRIPT_FRONTIER verdict=RED "
+                     "lost_player=" + ",".join(lost_player_frontier)
+                     + " repairs=0 publication=false native_playback=false")
+print("FIELD_BRAIN_REAL_SCRIPT_FRONTIER verdict=GREEN player_frontier_preserved=2/2 "
+      "certified_repairs=0 publication=false native_playback=false")
 print("FIELD_BRAIN_LIVE_CHILD_REPLAY verdict=executed two_providers=2 exact_child_sha=true real_client=false certified_repairs=0 successor_media_not_authoritative=true")
