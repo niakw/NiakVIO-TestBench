@@ -7,6 +7,8 @@ bounded failure class only; do not print JS/URLs, headers or input templates.
 from __future__ import annotations
 import json
 import re
+import shutil
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -32,6 +34,34 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
         cwd=UPSTREAM,check=True,capture_output=True,text=True,timeout=120,
     )
     registry=stage/"candidates.json"
+    # Test the actual Learning overlay shape separately from the published
+    # minimal stage. Neither variant touches production files.
+    learning_stage=work/"learning-stage"
+    shutil.copytree(stage,learning_stage)
+    learning_registry=learning_stage/"candidates.json"
+    learning_data=json.loads(learning_registry.read_text(encoding="utf-8"))
+    for entry in learning_data["candidates"]:
+        provider_id=entry["canonical_id"]
+        parent_sha=entry["sha256"]
+        entry.update({
+            "patched_sha256":parent_sha,
+            "upstream_sha256":parent_sha,
+            "bytes":len((learning_stage/entry["local_path"]).read_bytes()),
+            "provider_base_reconstruction_required":False,
+            "local_patches":[],
+            "repair_history":[],
+            "learning_parent_authority":"published-exact-current-candidate",
+            "learning_parent_overlay_applied":True,
+            "learning_parent_published_exact_bytes":True,
+            "learning_parent_published_exact_metadata":True,
+            "learning_parent_published_key":entry["key"],
+            "learning_parent_published_sha256":parent_sha,
+            "learning_reconstruction_key":"reconstructed:"+provider_id,
+            "learning_reconstruction_sha256":"0"*64,
+            "learning_parent_proof_authority":False,
+            "learning_parent_publication_authority":False,
+        })
+    learning_registry.write_text(json.dumps(learning_data,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
     for name in targets:
         row=providers.get(name,{})
         assert row.get("lastRepairRunId")=="48363153894",name
@@ -49,10 +79,21 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
               f"historical_source={row['sourceFastSha'][:12]} publication=false playback=false",
               flush=True)
         status.append((name,result.get("status"),category))
+        learning=restore_exact_fast_player_parent(learning_stage,learning_registry,name,row)
+        flags=("generatedShaMatchesExpected","parentProvenanceMatches",
+               "profileProvenanceMatches","roundProvenanceMatches",
+               "providerProvenanceMatches")
+        diagnostics=",".join(f"{key}={learning.get(key,'n/a')}" for key in flags)
+        print("FIELD_BRAIN_LEARNING_STAGE_CHILD "
+              f"provider={name} exact={str(learning.get('status')=='restored_sandbox_only').lower()} "
+              f"reason={str(learning.get('reason') or '')[:96]} "
+              f"observed_sha={str(learning.get('observedChildSha256') or '')[:16] or 'none'} "
+              f"checks={diagnostics} publication=false playback=false",flush=True)
+        status.append((name+"-learning-stage",learning.get("status"),str(learning.get("reason") or "")))
 # Deliberately do not claim success if exact bytes drift. This oracle
 # is allowed to RED and must be fixed in the general Brain pipeline.
 if any(state!="restored_sandbox_only" for _,state,_ in status):
     raise SystemExit("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=RED exact_recovered="
                      +str(sum(state=="restored_sandbox_only" for _,state,_ in status))
                      +" total="+str(len(status))+" repairs=0")
-print("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=GREEN exact_recovered=2 total=2 repairs=0 native_playback=false")
+print("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=GREEN exact_recovered=4 total=4 repairs=0 native_playback=false")
