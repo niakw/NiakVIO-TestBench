@@ -118,7 +118,16 @@ def run_health(stage:Path,output:Path, names:tuple[str,...]):
         }
     return selected
 
-handoffs=json.loads((UPSTREAM/"automation/provider-repair-learn-handoff-v1.json").read_text(encoding="utf-8")).get("providers",{})
+# The current Repair lane can rewrite the handoff after a new successful
+# compilation without altering the immutable historical children under test.
+# Never read mutable HEAD handoff for a source-pinned Fast child differential.
+HANDOFF_INPUT_SHA="06cf43a68d1c2ac8e84da34d8da4a552e16c6a72"
+original_handoff=subprocess.run(
+    ["git","show",f"{HANDOFF_INPUT_SHA}:automation/provider-repair-learn-handoff-v1.json"],
+    cwd=UPSTREAM,check=True,capture_output=True,timeout=30,
+).stdout
+handoffs=json.loads(original_handoff.decode("utf-8")).get("providers",{})
+
 names=("67movies","primewire")
 with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
     work=Path(directory)
@@ -129,6 +138,7 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
                     "--stage",str(stage),"--include-file",str(includes)],
                    cwd=UPSTREAM,check=True,capture_output=True,text=True,timeout=100)
     before=run_health(stage,work/"baseline-health",names)
+    print(f"FIELD_BRAIN_LIVE_HANDOFF_INPUT source_commit={HANDOFF_INPUT_SHA[:12]} mutable_current_head_ignored=true publication=false",flush=True)
     for name in names:
         hint=handoffs.get(name) or {}
         assert hint.get("sourceFastSha")=="b64287f4dee15cc35a424d60eebfc4694b4a7187"
