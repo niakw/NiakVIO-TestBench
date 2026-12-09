@@ -38,6 +38,15 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
     # minimal stage. Neither variant touches production files.
     learning_stage=work/"learning-stage"
     shutil.copytree(stage,learning_stage)
+    # Production Learning does NOT use stage_published.py. Recreate its
+    # published-v3 parent registry exactly, not a renamed test fixture.
+    production_stage=work/"production-published"
+    subprocess.run(
+        [sys.executable,str(UPSTREAM/"scripts/build_published_provider_stage.py"),
+         "--stage",str(production_stage),"--provider","67movies","--provider","primewire"],
+        cwd=UPSTREAM,check=True,capture_output=True,text=True,timeout=120,
+    )
+    production_registry=production_stage/"candidates.json"
     learning_registry=learning_stage/"candidates.json"
     learning_data=json.loads(learning_registry.read_text(encoding="utf-8"))
     for entry in learning_data["candidates"]:
@@ -90,10 +99,18 @@ with tempfile.TemporaryDirectory(prefix="real-fast-exact-") as directory:
               f"observed_sha={str(learning.get('observedChildSha256') or '')[:16] or 'none'} "
               f"checks={diagnostics} publication=false playback=false",flush=True)
         status.append((name+"-learning-stage",learning.get("status"),str(learning.get("reason") or "")))
+        production=restore_exact_fast_player_parent(production_stage,production_registry,name,row)
+        print("FIELD_BRAIN_PRODUCTION_STAGE_CHILD "
+              f"provider={name} exact={str(production.get('status')=='restored_sandbox_only').lower()} "
+              f"reason={str(production.get('reason') or '')[:96]} "
+              f"observed_sha={str(production.get('observedChildSha256') or '')[:16] or 'none'} "
+              f"checks={','.join(f'{key}={production.get(key,chr(110)+chr(47)+chr(97))}' for key in flags)} "
+              "publication=false playback=false",flush=True)
+        status.append((name+"-production-stage",production.get("status"),str(production.get("reason") or "")))
 # Deliberately do not claim success if exact bytes drift. This oracle
 # is allowed to RED and must be fixed in the general Brain pipeline.
 if any(state!="restored_sandbox_only" for _,state,_ in status):
     raise SystemExit("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=RED exact_recovered="
                      +str(sum(state=="restored_sandbox_only" for _,state,_ in status))
                      +" total="+str(len(status))+" repairs=0")
-print("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=GREEN exact_recovered=4 total=4 repairs=0 native_playback=false")
+print("FIELD_BRAIN_REAL_FAST_CHILD_ORACLE verdict=GREEN exact_recovered=6 total=6 repairs=0 native_playback=false")
