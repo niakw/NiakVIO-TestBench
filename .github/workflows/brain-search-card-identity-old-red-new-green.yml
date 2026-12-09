@@ -1,0 +1,64 @@
+name: BRAIN search result identity relevance old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-search-card-identity-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-search-context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old search-context Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e78b05b2cd64108cc066e3d68e064db2ae729875
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected search-context Brain and test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 231901865bca6a9f25589855e18bbff3777ef28d
+          path: sources/new
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/adaptive_runtime/runtime_recovery_generator.py
+            tests/brain_search_card_identity_relevance_test.py
+          sparse-checkout-cone-mode: false
+      - name: Prove source pins, old wrong-title selection, and new identity-card routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = "e78b05b2cd64108cc066e3d68e064db2ae729875"
+          test "$(git -C sources/new rev-parse HEAD)" = "231901865bca6a9f25589855e18bbff3777ef28d"
+          test "$(git -C sources/old hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "a1e012f419c786d82c0a1ad7e7c04d69cfcfea3a"
+          test "$(git -C sources/new hash-object scripts/adaptive_runtime/runtime_recovery_generator.py)" = "ffba3a76a757341cb6d394071d9852e6ce8d0270"
+          test "$(git -C sources/new hash-object tests/brain_search_card_identity_relevance_test.py)" = "699f937afbad97f10722d668cd60042a295d95ba"
+          mkdir -p sources/old/tests
+          cp sources/new/tests/brain_search_card_identity_relevance_test.py sources/old/tests/
+          # Remove only the new-helper marker check on the old source, so
+          # old/red MUST be an actual wrong-media result from generated JS.
+          sed -i '/assert "function contextualSearchUrls(" in source/d' sources/old/tests/brain_search_card_identity_relevance_test.py
+          if (cd sources/old && python3 tests/brain_search_card_identity_relevance_test.py) > "$RUNNER_TEMP/old.out" 2>&1; then
+            echo "Old uncorrelated HTML search unexpectedly produced identity-safe results" >&2
+            exit 1
+          fi
+          grep -q 'AssertionError' "$RUNNER_TEMP/old.out"
+          grep -q 'media.fixture.invalid' "$RUNNER_TEMP/old.out"
+          (cd sources/new && python3 tests/brain_search_card_identity_relevance_test.py)
+          echo "FIELD_TESTBENCH_SEARCH_CARD_IDENTITY old_wrong_content_red=true new_matched_card_green=true year_conflict_green=true unlabelled_fallback_green=true two_executors=true source_pinned=true native_playback=false production_repairs=0"
