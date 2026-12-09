@@ -1,0 +1,58 @@
+name: Real source Census to official TV fixture old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_source_census_to_official_fixture_red_green.py
+      - .github/workflows/native-source-census-to-official-fixture-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-census-to-native-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old broad native fixture selection
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6f28318342a3892dec508806fc058ddd73e7565b
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/run_native_corpus_tv_suite.sh
+          sparse-checkout-cone-mode: false
+      - name: Checkout current exact source Census and worklist compiler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2e3cc0ab27e81e14709d67730ff8df45da37aa0f
+          path: source-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/compile_source_pinned_native_identity_replay.py
+            scripts/build_provider_repair_batch_plan.py
+            scripts/rotating_corpus.py
+            automation/provider-census-status.json
+            automation/current-bytes-full-provider-census-48230449302.json
+            .github/triggers/native-source-identity-replay.json
+            .github/triggers/rotating-popular-corpus.json
+            .github/triggers/nuvio-client-lab.json
+            health-config.json
+            provider-overrides.json
+          sparse-checkout-cone-mode: false
+      - name: Independent old broad vs new source-pinned tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = 6f28318342a3892dec508806fc058ddd73e7565b
+          test "$(git -C source-niakvio rev-parse HEAD)" = 2e3cc0ab27e81e14709d67730ff8df45da37aa0f
+          python3 tests/native_source_census_to_official_fixture_red_green.py old-niakvio source-niakvio

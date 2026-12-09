@@ -1,3 +1,9 @@
+## 2026-12-09 — Independent TestBench source-positive fixture old/red new/green
+
+- Root incident: source Census 48230449302 observed media on exact provider+title+season+episode rows; old Android TV fixture selection rotated independently and could test unrelated works, so native zero cannot disprove the source-positive work.
+- Independent test `tests/native_source_census_to_official_fixture_red_green.py` against two **pinned NiakVIO revisions**: prior broad `6f283183` and corrected `2e3cc0ab`. Verify five real (provider, movie/TV/anime lane, exact canonical fixture) pairings from persisted source Census, Brain identity family and source sample. Test forged category, wrong content, missing/wrong title, wrong TMDB ID, stale source, disabled provider and duplicate requests. Check no native or publication authority. Workflow runs in TestBench repo, not as production provider code.
+- At publication time, five official Android TV source-replay cases are orchestrated from NiakVIO #48237245699, with first Nakios/Mon ninja 3 and Movix-FR/Tenet children #48237327230 and #48237327233 running; no native correct-media certification yet.
+
 ## 2026-12-08 — Independent Node/TV runtime wall-time contract
 
 - Historical official TV runs 46790218034 and 46797109580 executed French-Manga and Neko-Sama on the real PluginManager and returned zero streams; minimal Node returned two and one respectively on matched selected fixtures. Duration/timeout parity could not be decided because the same-source Node sidecar did not record execution time. Native unclassified PluginRuntime fetch errors were unattributed diagnostics, not provider mutation proof.
