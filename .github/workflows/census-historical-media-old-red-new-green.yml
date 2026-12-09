@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 5ca3f955ac2b25f4de9248bffc5a12d70fee5e2d
+          ref: 7cbb168761b34275991888f3ea3945f37731de6e
           path: new
           persist-credentials: false
           sparse-checkout: |
@@ -40,6 +40,7 @@ jobs:
             scripts/project_provider_census_media_status.py
             scripts/render_provider_census_status_from_state.py
             tests/provider_census_historical_media_attribution_test.py
+            tests/provider_census_media_evidence_projection_test.py
             automation/provider-census-status.json
             automation/provider-census-media-history.json
             manifest.json
@@ -51,5 +52,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C old rev-parse HEAD)" = d23c05333d003010fcd752f881560a81df4f9ad8
-          test "$(git -C new rev-parse HEAD)" = 5ca3f955ac2b25f4de9248bffc5a12d70fee5e2d
+          test "$(git -C new rev-parse HEAD)" = 7cbb168761b34275991888f3ea3945f37731de6e
           python3 tests/census_historical_media_old_red_new_green.py old new
+          ( cd new && python3 tests/provider_census_media_evidence_projection_test.py )
