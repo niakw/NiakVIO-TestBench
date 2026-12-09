@@ -1,0 +1,62 @@
+name: Real official NuvioTV movie-positive Brain route old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/real_native_movie_positive_brain_route_old_red_new_green.py
+      - .github/workflows/real-native-movie-positive-brain-route.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay-real-native-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout immutable real NuvioTV ledger
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: ffa9d0806eb7fbf4bc5e1af1afd707d75d5cbd60
+          path: ledger
+          persist-credentials: false
+          sparse-checkout: |
+            automation/brain-android-tv-emulator-history.json
+          sparse-checkout-cone-mode: false
+      - name: Checkout historical routed Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: cf162b24f03bcaf813d250739e3872f25511fa47
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/route_android_tv_emulator_feedback.py
+            src
+          sparse-checkout-cone-mode: false
+      - name: Checkout work-scoped corrected Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 1b6cb9fb9b8b7d3af73f56e8cf100e91650e0c18
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/route_android_tv_emulator_feedback.py
+            src
+          sparse-checkout-cone-mode: false
+      - name: Source-pin old/new and replay actual sanitized TV evidence
+        run: |
+          set -euo pipefail
+          test "$(git -C ledger rev-parse HEAD)" = ffa9d0806eb7fbf4bc5e1af1afd707d75d5cbd60
+          test "$(git -C before rev-parse HEAD)" = cf162b24f03bcaf813d250739e3872f25511fa47
+          test "$(git -C after rev-parse HEAD)" = 1b6cb9fb9b8b7d3af73f56e8cf100e91650e0c18
+          python3 tests/real_native_movie_positive_brain_route_old_red_new_green.py \
+            ledger/automation/brain-android-tv-emulator-history.json before after
