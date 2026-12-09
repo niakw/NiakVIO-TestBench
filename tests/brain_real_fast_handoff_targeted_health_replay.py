@@ -23,6 +23,43 @@ sys.path.insert(0,str(UPSTREAM/"scripts"))
 from restore_fast_player_frontier import restore_exact_fast_player_parent
 from adaptive_runtime.runtime_repair import create_repair_candidate
 
+def reader_response_stage_facts(tests):
+    """Only bounded response kinds, stage counts and status classes; no URLs."""
+    names=("search","content_lookup","episode","player")
+    counts={stage:{"seen":0,"html":0,"json":0,"scripts":0,
+                   "http_2xx":0,"http_4xx":0,"errors":0} for stage in names}
+    for t in tests:
+        if not isinstance(t,dict):
+            continue
+        for obs in t.get("network_observations") or []:
+            if not isinstance(obs,dict) or obs.get("infrastructure") is True:
+                continue
+            stage=str(obs.get("stage") or "")
+            if stage not in counts:
+                continue
+            row=counts[stage]
+            row["seen"]+=1
+            shape=obs.get("response_structure")
+            if isinstance(shape,dict):
+                kind=str(shape.get("kind") or "")
+                if kind in {"html","json"}:
+                    row[kind]+=1
+                resources=shape.get("script_resources")
+                if isinstance(resources,list):
+                    row["scripts"]+=min(96,len(resources))
+            status=obs.get("status")
+            try:
+                status=int(status) if status is not None else -1
+            except (TypeError,ValueError):
+                status=-1
+            if 200<=status<300:
+                row["http_2xx"]+=1
+            elif 400<=status<500:
+                row["http_4xx"]+=1
+            elif status<0:
+                row["errors"]+=1
+    return counts
+
 def run_health(stage:Path,output:Path, names:tuple[str,...]):
     env=os.environ.copy()
     env.update({
@@ -58,6 +95,7 @@ def run_health(stage:Path,output:Path, names:tuple[str,...]):
             "network_stages":sorted({str(o.get("stage") or "") for t in tests if isinstance(t,dict)
                  for o in t.get("network_observations") or [] if isinstance(o,dict)
                  and str(o.get("stage") or "") in {"search","content_lookup","detail","episode","player","media"}}),
+            "reader_response_stage_facts":reader_response_stage_facts(tests),
             "reader_script_events": {
                 event: min(256,sum(max(0,int((t.get("brain_causal_events") or {}).get(event) or 0))
                           for t in tests if isinstance(t,dict)))
@@ -155,6 +193,8 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
         target.relative_to((successor_stage/"providers").resolve())
         digest=hashlib.sha256(target.read_bytes()).hexdigest()
         assert digest==str(generated.get("sha256")) and digest!=parent_sha
+        assert b'"newStrategyId":"external_player_script_request_bootstrap_v1"' in target.read_bytes(),("missing_strategy",name)
+        assert b'"scriptedRequestMining":true' in target.read_bytes(),("disabled_request_miner",name)
         subprocess.run(["node","--check",str(target)],cwd=UPSTREAM,
                        capture_output=True,text=True,timeout=35,check=True)
         successor_registry["candidates"][i]=generated
@@ -170,6 +210,16 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
         next_result=successor[name]
         if "player" in child["network_stages"] and "player" not in next_result["network_stages"]:
             lost_player_frontier.append(name)
+        for stage,summary in next_result["reader_response_stage_facts"].items():
+            print("FIELD_BRAIN_REAL_READER_RESPONSE "
+                  f"provider={name} stage={stage} "
+                  f"observed={summary['seen']} html={summary['html']} "
+                  f"json={summary['json']} scripts={summary['scripts']} "
+                  f"status_2xx={summary['http_2xx']} "
+                  f"status_4xx={summary['http_4xx']} "
+                  f"network_errors={summary['errors']} "
+                  "no_raw_urls=true native_playback=false publication=false",
+                  flush=True)
         events=next_result["reader_script_events"]
         assert next_result["fixtures"]==child["fixtures"],("fixture_drift",name)
         print("FIELD_BRAIN_REAL_SCRIPT_CAUSAL "
