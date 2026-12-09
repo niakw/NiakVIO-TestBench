@@ -1,0 +1,49 @@
+name: Native positive media fixture old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_positive_fixture_schedule_old_red_new_green.py
+      - .github/workflows/native-positive-fixture-scheduling-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-fixture-scheduling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old native selection source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 17d7b771806e50c9667c62a870a091c3b48a8e7f
+          path: old
+          persist-credentials: false
+          sparse-checkout: scripts/select_native_target_fixtures.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected native selection source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: faaf8a1de563449a8b7961736d629a102d36e3db
+          path: current
+          persist-credentials: false
+          sparse-checkout: scripts/select_native_target_fixtures.py
+          sparse-checkout-cone-mode: false
+      - name: Execute old red new green native fixture schedule
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old rev-parse HEAD)" = 17d7b771806e50c9667c62a870a091c3b48a8e7f
+          test "$(git -C current rev-parse HEAD)" = faaf8a1de563449a8b7961736d629a102d36e3db
+          python3 tests/native_positive_fixture_schedule_old_red_new_green.py \
+            old/scripts/select_native_target_fixtures.py \
+            current/scripts/select_native_target_fixtures.py
