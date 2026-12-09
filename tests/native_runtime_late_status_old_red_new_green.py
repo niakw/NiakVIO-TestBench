@@ -49,7 +49,7 @@ new_wire, new_events, new_quickjs = run(new)
 assert len(old_events) == 50 and {x["http_class"] for x in old_events} == {"2xx"}, old_wire
 assert len(old_quickjs) == len(new_quickjs) == 100
 assert len(new_events) <= 50, new_events
-assert {x["http_class"] for x in new_events} == {"2xx", "4xx"}, new_events
+assert {x["http_class"] for x in new_events if x["phase"] == "fetch_status"} == {"2xx", "4xx"}, new_events
 assert any(x["phase"] == "fetch_error" and x["category"] == "dns_error"
            for x in new_events), new_events
 assert any(x.get("resource_kind") == "player_path_hint"
