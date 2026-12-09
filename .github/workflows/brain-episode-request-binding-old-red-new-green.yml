@@ -1,0 +1,59 @@
+name: BRAIN observed episode request binding old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_episode_request_binding_old_red_new_green.py
+      - .github/workflows/brain-episode-request-binding-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-source-episode-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old observed request Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: ab5f0d25bc95d94e51efee9f329b09f3df4e0cac
+          path: sources/old-episode
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            automation
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Checkout repaired observed request Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 1ba6e23df347a21803878ce52efa6f8b5f09c05b
+          path: sources/new-episode
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            automation
+            engine_v2
+            provider-overrides.json
+          sparse-checkout-cone-mode: true
+      - name: Prove immutable source and old wrong episode vs corrected S/E binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C sources/old-episode rev-parse HEAD)" = "ab5f0d25bc95d94e51efee9f329b09f3df4e0cac"
+          test "$(git -C sources/new-episode rev-parse HEAD)" = "1ba6e23df347a21803878ce52efa6f8b5f09c05b"
+          test "$(git -C sources/old-episode hash-object scripts/adaptive_runtime/runtime_repair.py)" = "73f1fbd4711f08a9c3a2e677b307b20900d18e82"
+          test "$(git -C sources/new-episode hash-object scripts/adaptive_runtime/runtime_repair.py)" = "f1fd0918981a039266f534b103894fc8d93fcdca"
+          python3 -m py_compile sources/new-episode/scripts/adaptive_runtime/runtime_repair.py
+          python3 tests/brain_episode_request_binding_old_red_new_green.py
