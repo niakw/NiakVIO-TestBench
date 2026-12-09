@@ -1,0 +1,50 @@
+name: Official NuvioTV movie-positive Brain routing old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_movie_positive_brain_routing_old_red_new_green.py
+      - .github/workflows/native-movie-positive-brain-routing.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-positive-families:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout previous Brain exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 2af2f69a4a8ef56f2f71167ede22ef7fc9f7f158
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/route_android_tv_emulator_feedback.py
+            src
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected Brain exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: cf162b24f03bcaf813d250739e3872f25511fa47
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/route_android_tv_emulator_feedback.py
+            src
+          sparse-checkout-cone-mode: false
+      - name: Replay two movie-positive diagnostic families and generic zero
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = 2af2f69a4a8ef56f2f71167ede22ef7fc9f7f158
+          test "$(git -C after rev-parse HEAD)" = cf162b24f03bcaf813d250739e3872f25511fa47
+          python3 tests/native_movie_positive_brain_routing_old_red_new_green.py before after
