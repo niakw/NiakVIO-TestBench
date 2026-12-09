@@ -32,7 +32,9 @@ def reader_response_stage_facts(tests):
                    "script_same_origin":0,"script_cross_origin":0,
                    "script_unknown_origin":0,"script_chunk":0,
                    "script_app_entry":0,"script_start_entry":0,
-                   "html_2xx_scripts":0} for stage in names}
+                   "html_2xx_scripts":0,"script_html_no_callsite":0,
+                   "script_html_native_callsite":0,"script_html_adaptive_callsite":0,
+                   "script_html_other_callsite":0} for stage in names}
     for t in tests:
         if not isinstance(t,dict):
             continue
@@ -54,6 +56,17 @@ def reader_response_stage_facts(tests):
                     row["scripts"]+=min(96,len(resources))
                     if kind=="html" and 200<=int(obs.get("status") or 0)<300 and resources:
                         row["html_2xx_scripts"]+=1
+                        functions=[str(v) for v in obs.get("provider_function_names") or []
+                                   if isinstance(v,str) and len(v)<=64]
+                        if not functions:row["script_html_no_callsite"]+=1
+                        elif any(v in {"recover","resolve","req","requestRecipe",
+                                        "observedReaderScriptReplay",
+                                        "externalPlayerScriptBootstrap"} for v in functions):
+                            row["script_html_adaptive_callsite"]+=1
+                        elif any(v in {"getStreams","getStream","fetch","request",
+                                        "direct","search","detail","getEpisodes"} for v in functions):
+                            row["script_html_native_callsite"]+=1
+                        else:row["script_html_other_callsite"]+=1
                     for resource in resources[:8]:
                         if not isinstance(resource,dict):continue
                         location=str(resource.get("location") or "")
@@ -253,6 +266,10 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
         for stage,summary in next_result["reader_response_stage_facts"].items():
             print("FIELD_BRAIN_REAL_READER_RESPONSE "
                   f"provider={name} stage={stage} "
+                  f"html_script_callsite_none={summary['script_html_no_callsite']} "
+                  f"html_script_callsite_adaptive={summary['script_html_adaptive_callsite']} "
+                  f"html_script_callsite_native={summary['script_html_native_callsite']} "
+                  f"html_script_callsite_other={summary['script_html_other_callsite']} "
                   f"observed={summary['seen']} html={summary['html']} "
                   f"json={summary['json']} scripts={summary['scripts']} "
                   f"html_2xx_with_scripts={summary['html_2xx_scripts']} "
