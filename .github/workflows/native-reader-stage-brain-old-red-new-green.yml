@@ -1,0 +1,49 @@
+name: Real native reader stage memory old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_reader_stage_brain_old_red_new_green.py
+      - .github/workflows/native-reader-stage-brain-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-native-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout original source reader memory ingester
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: c957c7d2eff5c70ee9084af63a0a2b625eb9ec52
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ingest_brain_android_tv_emulator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout corrected native HLS reader stage ingester
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b78ba50e98a13f059b3ed0081d67650e26d56e54
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ingest_brain_android_tv_emulator.py
+          sparse-checkout-cone-mode: false
+      - name: Independent source-pinned old red new green native stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = c957c7d2eff5c70ee9084af63a0a2b625eb9ec52
+          test "$(git -C new-niakvio rev-parse HEAD)" = b78ba50e98a13f059b3ed0081d67650e26d56e54
+          python3 tests/native_reader_stage_brain_old_red_new_green.py old-niakvio new-niakvio
