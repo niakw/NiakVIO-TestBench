@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import copy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,6 +21,7 @@ ROOT=Path(__file__).resolve().parents[1]
 UPSTREAM=ROOT/"sources"/"actual-fast-health"
 sys.path.insert(0,str(UPSTREAM/"scripts"))
 from restore_fast_player_frontier import restore_exact_fast_player_parent
+from adaptive_runtime.runtime_repair import create_repair_candidate
 
 def run_health(stage:Path,output:Path, names:tuple[str,...]):
     env=os.environ.copy()
@@ -55,6 +58,25 @@ def run_health(stage:Path,output:Path, names:tuple[str,...]):
             "network_stages":sorted({str(o.get("stage") or "") for t in tests if isinstance(t,dict)
                  for o in t.get("network_observations") or [] if isinstance(o,dict)
                  and str(o.get("stage") or "") in {"search","content_lookup","detail","episode","player","media"}}),
+            "reader_script_events": {
+                event: min(256,sum(max(0,int((t.get("brain_causal_events") or {}).get(event) or 0))
+                          for t in tests if isinstance(t,dict)))
+                for event in (
+                    "external_script_candidates_found",
+                    "external_script_candidates_empty",
+                    "external_script_fetch_attempted",
+                    "external_script_response_2xx",
+                    "external_script_response_4xx",
+                    "external_script_response_5xx",
+                    "external_script_fetch_or_parse_error",
+                    "external_script_length_rejected",
+                    "external_script_type_rejected",
+                    "external_script_code_accepted",
+                    "external_script_static_requests_empty",
+                    "external_script_request_executed",
+                    "external_script_request_response_accepted",
+                )
+            },
         }
     return selected
 
@@ -95,4 +117,76 @@ with tempfile.TemporaryDirectory(prefix="real-fast-health-") as directory:
               f"stage_before={','.join(baseline['network_stages']) or 'none'} "
               f"stage_after={','.join(child['network_stages']) or 'none'} "
               "published=false native_decoded=false",flush=True)
-print("FIELD_BRAIN_LIVE_CHILD_REPLAY verdict=executed two_providers=2 exact_child_sha=true real_client=false certified_repairs=0")
+    # Source-pinned second-order diagnostic: compile a *generic Brain profile*
+    # onto each exact restored child, then execute the SAME Deep fixtures.
+    # This is a sandbox oracle, never a provider-specific patch or promotion.
+    successor_stage=work/"script-successors"
+    shutil.copytree(stage,successor_stage)
+    successor_registry_path=successor_stage/"candidates.json"
+    successor_registry=json.loads(successor_registry_path.read_text(encoding="utf-8"))
+    profile="external_player_script_request_bootstrap_v1"
+    for name in names:
+        matching=[(i,row) for i,row in enumerate(successor_registry["candidates"])
+                  if row.get("canonical_id")==name]
+        assert len(matching)==1,("successor_scope",name)
+        i,original=matching[0]
+        child=copy.deepcopy(original)
+        parent_sha=str(child.get("sha256") or "")
+        assert child.get("learning_exact_fast_parent",{}).get("sourceChildSha256")==parent_sha
+        previous=child.get("brain_repair_plan")
+        plan=copy.deepcopy(previous if isinstance(previous,dict) else {})
+        plan.update({
+            "providerId":name,
+            "parentArtifactSha256":parent_sha,
+            "action":"probe-targeted-repair",
+            "allowedProfiles":[profile],
+            "failureClass":"media_extraction_gap",
+            "experimentVariant":1,
+            "experimentGeneration":1,
+            "postExhaustionStrategyProfile":profile,
+            "postExhaustionSourceFailureClass":"media_extraction_gap",
+            "learningPreferredSelected":True,
+            "learningPreferredFailureClass":"media_extraction_gap",
+        })
+        child["brain_repair_plan"]=plan
+        generated,reason=create_repair_candidate(successor_stage,child,profile,2)
+        assert isinstance(generated,dict),("source_successor_generation",name,str(reason or "")[:64])
+        target=(successor_stage/str(generated["local_path"])).resolve()
+        target.relative_to((successor_stage/"providers").resolve())
+        digest=hashlib.sha256(target.read_bytes()).hexdigest()
+        assert digest==str(generated.get("sha256")) and digest!=parent_sha
+        subprocess.run(["node","--check",str(target)],cwd=UPSTREAM,
+                       capture_output=True,text=True,timeout=35,check=True)
+        successor_registry["candidates"][i]=generated
+        print("FIELD_BRAIN_REAL_FAST_SCRIPT_SUCCESSOR "
+              f"provider={name} source_child={parent_sha[:16]} "
+              f"generated_sha={digest[:16]} compiled=true "
+              "strategy=external_player_script_request_bootstrap_v1 publication=false",flush=True)
+    successor_registry_path.write_text(json.dumps(successor_registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    successor=run_health(successor_stage,work/"script-successor-health",names)
+    for name in names:
+        child=after[name]
+        next_result=successor[name]
+        events=next_result["reader_script_events"]
+        assert next_result["fixtures"]==child["fixtures"],("fixture_drift",name)
+        print("FIELD_BRAIN_REAL_SCRIPT_CAUSAL "
+              f"provider={name} fixtures={next_result['fixtures']} "
+              f"child_stages={','.join(child['network_stages']) or 'none'} "
+              f"successor_stages={','.join(next_result['network_stages']) or 'none'} "
+              f"scripts_found={events['external_script_candidates_found']} "
+              f"scripts_empty={events['external_script_candidates_empty']} "
+              f"script_fetch_attempts={events['external_script_fetch_attempted']} "
+              f"script_2xx={events['external_script_response_2xx']} "
+              f"script_4xx={events['external_script_response_4xx']} "
+              f"script_5xx={events['external_script_response_5xx']} "
+              f"script_network_or_parse={events['external_script_fetch_or_parse_error']} "
+              f"script_length_rejected={events['external_script_length_rejected']} "
+              f"script_type_rejected={events['external_script_type_rejected']} "
+              f"code_accepted={events['external_script_code_accepted']} "
+              f"static_requests_empty={events['external_script_static_requests_empty']} "
+              f"request_executed={events['external_script_request_executed']} "
+              f"request_response_accepted={events['external_script_request_response_accepted']} "
+              f"media_before={child['returned']} media_after={next_result['returned']} "
+              f"identity_regressed={str(next_result['identity_contradictions']>child['identity_contradictions']).lower()} "
+              "native_playback=false publication=false",flush=True)
+print("FIELD_BRAIN_LIVE_CHILD_REPLAY verdict=executed two_providers=2 exact_child_sha=true real_client=false certified_repairs=0 successor_media_not_authoritative=true")

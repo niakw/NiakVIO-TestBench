@@ -1,4 +1,4 @@
-name: BRAIN real Fast exact-child targeted Deep health replay
+name: BRAIN real Fast exact-child + second-order script Deep replay
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   source-executed-children-live-retest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout independent TestBench
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 89042c77861e6da20b2744aa4994bbdb5809cc8d
+          ref: 17a296a640c829d3fc701b3ae9cfdc16e58f0b97
           path: sources/actual-fast-health
           fetch-depth: 0
           persist-credentials: false
@@ -33,6 +33,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C sources/actual-fast-health rev-parse HEAD)" = "89042c77861e6da20b2744aa4994bbdb5809cc8d"
+          test "$(git -C sources/actual-fast-health rev-parse HEAD)" = "17a296a640c829d3fc701b3ae9cfdc16e58f0b97"
           git -C sources/actual-fast-health merge-base --is-ancestor b64287f4dee15cc35a424d60eebfc4694b4a7187 HEAD
           python3 tests/brain_real_fast_handoff_targeted_health_replay.py
