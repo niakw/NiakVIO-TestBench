@@ -1,0 +1,71 @@
+name: Official NuvioTV response enum sanitizer old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_runtime_response_hint_old_red_new_green.py
+      - .github/workflows/native-runtime-response-hint-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-safe-hints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout previous native sanitizer before hint support
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 48fa480d07ab78fe729cae228311ae24881a1d88
+          path: old-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sanitize_native_plugin_console.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout new exact native sanitizer source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 2dcff23705dbcb69dcd3fb5538def97de3645f03
+          path: new-niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sanitize_native_plugin_console.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout previous Brain before same-event hint support
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 2264cb0b0c809281eaf4a838a596a9ba9c9161bc
+          path: old-brain
+          persist-credentials: false
+          sparse-checkout: |
+            src/niakvio_brain_llm
+          sparse-checkout-cone-mode: false
+      - name: Checkout fully validated Brain response hint routing
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 2af2f69a4a8ef56f2f71167ede22ef7fc9f7f158
+          path: new-brain
+          persist-credentials: false
+          sparse-checkout: |
+            src/niakvio_brain_llm
+          sparse-checkout-cone-mode: false
+      - name: Check four exact source SHA and test safe old/new difference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old-niakvio rev-parse HEAD)" = 48fa480d07ab78fe729cae228311ae24881a1d88
+          test "$(git -C new-niakvio rev-parse HEAD)" = 2dcff23705dbcb69dcd3fb5538def97de3645f03
+          test "$(git -C old-brain rev-parse HEAD)" = 2264cb0b0c809281eaf4a838a596a9ba9c9161bc
+          test "$(git -C new-brain rev-parse HEAD)" = 2af2f69a4a8ef56f2f71167ede22ef7fc9f7f158
+          python3 tests/native_runtime_response_hint_old_red_new_green.py old-niakvio new-niakvio old-brain new-brain
