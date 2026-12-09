@@ -1,0 +1,49 @@
+name: Official NuvioTV real positive memory old red new green
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/native_positive_memory_retention_old_red_new_green.py
+      - .github/workflows/native-positive-memory-retention-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-positive-memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent TestBench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout old native Brain importer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 899217f8a9b8773e2c961df1909c9ae9e473c25d
+          path: before
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ingest_brain_android_tv_emulator.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout fixed native Brain importer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 888807e2d9225f3ac7eecd0e686b359053c4f080
+          path: after
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ingest_brain_android_tv_emulator.py
+          sparse-checkout-cone-mode: false
+      - name: Reproduce 17-zero pressure and both official movie positives
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C before rev-parse HEAD)" = 899217f8a9b8773e2c961df1909c9ae9e473c25d
+          test "$(git -C after rev-parse HEAD)" = 888807e2d9225f3ac7eecd0e686b359053c4f080
+          python3 tests/native_positive_memory_retention_old_red_new_green.py before after
