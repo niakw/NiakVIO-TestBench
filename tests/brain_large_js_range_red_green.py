@@ -61,10 +61,10 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     if(url==='https://player.example/watch/fixture')
       return response(url,'text/html','<html><script src="/assets/big.js"></script></html>');
     if(url==='https://player.example/assets/big.js'){
-      if(!range&&(mode==='unknown-length'||mode==='ignored-unknown-length'))return response(url,'application/javascript',code.padEnd(131200,';'),200);
-      if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
       const code='const e={get:function(){}};e.get("/api/range-unique");e.get("/login");e.get("https://evil.example/api/unsafe");'+(mode==='utf8-mismatch'?'/*é*/':'');
       const size=Buffer.byteLength(code),end=(mode==='utf8-mismatch'?code.length:size)-1;
+      if(!range&&(mode==='unknown-length'||mode==='ignored-unknown-length'))return response(url,'application/javascript',code.padEnd(131200,';'),200);
+      if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
       if(mode==='short-body')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+(end+5)+'/262144','content-length':String(end+6)});
       if(mode==='declared-length-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end)});
       if(mode==='utf8-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
