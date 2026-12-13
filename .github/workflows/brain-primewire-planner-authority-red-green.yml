@@ -1,0 +1,41 @@
+name: BRAIN Primewire planner authority old-red/new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_primewire_planner_authority_old_red_new_green.py
+      - .github/workflows/brain-primewire-planner-authority-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-test-planner-vs-generator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 74b6dc218144c3836603b8632a7c83f74aa9b29f
+          path: sources/brain-before-profile-authority
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 9d52028bfdecb8a8308f51b681bd91d0d154e8a6
+          path: sources/brain-after-profile-authority
+          persist-credentials: false
+      - name: Assert immutable old/new runtime sources
+        run: |
+          test "$(git -C sources/brain-before-profile-authority rev-parse HEAD)" = 74b6dc218144c3836603b8632a7c83f74aa9b29f
+          test "$(git -C sources/brain-after-profile-authority rev-parse HEAD)" = 9d52028bfdecb8a8308f51b681bd91d0d154e8a6
+      - name: Verify genuine Primewire planner drift and new exact profile authority
+        run: python3 tests/brain_primewire_planner_authority_old_red_new_green.py
