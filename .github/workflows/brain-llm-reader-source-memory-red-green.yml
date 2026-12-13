@@ -1,0 +1,41 @@
+name: BRAIN LLM real Corsflix reader memory old-red/new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_llm_reader_source_memory_old_red_new_green.py
+      - .github/workflows/brain-llm-reader-source-memory-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pin-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: f4147a98d5841dc9544fffe9a4a0ef851d70f161
+          path: sources/brain-llm-old-reader-context
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: f9b54b8a3e61240e54cdaa86db3237ff5b2c3180
+          path: sources/brain-llm-new-reader-context
+          persist-credentials: false
+      - name: Confirm exact source snapshots
+        run: |
+          test "$(git -C sources/brain-llm-old-reader-context rev-parse HEAD)" = f4147a98d5841dc9544fffe9a4a0ef851d70f161
+          test "$(git -C sources/brain-llm-new-reader-context rev-parse HEAD)" = f9b54b8a3e61240e54cdaa86db3237ff5b2c3180
+      - name: Compare old lost and new preserved Qwen reader witnesses
+        run: python3 tests/brain_llm_reader_source_memory_old_red_new_green.py
