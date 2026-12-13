@@ -1,0 +1,38 @@
+name: BRAIN Corsflix real Fast exact-child dispatch old-red/new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_exact_corsflix_dispatch_old_red_new_green.py
+      - .github/workflows/brain-exact-corsflix-dispatch-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-pin-old-and-new:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 8c8e943a6e2e1c3512a3ff68e8d77da5e4961dae
+          path: sources/brain-dispatch-old
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 7012c1c3e5202148b6f7bc420571bc2f668d8952
+          path: sources/brain-dispatch-new
+          persist-credentials: false
+      - name: Validate distinct immutable source implementations
+        run: |
+          test "$(git -C sources/brain-dispatch-old rev-parse HEAD)" = 8c8e943a6e2e1c3512a3ff68e8d77da5e4961dae
+          test "$(git -C sources/brain-dispatch-new rev-parse HEAD)" = 7012c1c3e5202148b6f7bc420571bc2f668d8952
+      - name: Execute actual Corsflix historical-ledger differential and negative controls
+        run: python3 tests/brain_exact_corsflix_dispatch_old_red_new_green.py
