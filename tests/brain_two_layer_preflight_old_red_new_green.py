@@ -78,7 +78,7 @@ assert "media_response_shape_inference_v1" in old["allowed"],old
 assert "adaptive_runtime_recovery" in old["allowed"],old
 assert "media_response_shape_inference_v1" not in new["allowed"],new
 assert "adaptive_runtime_recovery" not in new["allowed"],new
-assert "safe_structured_parse_v1" in new["allowed"],new
+assert "safe_structured_parse" in new["allowed"],new
 assert new["layer_debt"]=="adaptive_successor_layer_budget_exhausted",new
 assert new["sourceVerified"] is True,new
 assert new["publicationAuthority"] is False,new
