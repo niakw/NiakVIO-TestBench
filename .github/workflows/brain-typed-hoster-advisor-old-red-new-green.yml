@@ -1,0 +1,41 @@
+name: BRAIN LLM typed video hoster advisor old-red/new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_typed_hoster_advisor_old_red_new_green.py
+      - .github/workflows/brain-typed-hoster-advisor-old-red-new-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualified-advisor-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: f9b54b8a3e61240e54cdaa86db3237ff5b2c3180
+          path: sources/brain-llm-pre-typed-hoster
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: 48b29a433ca180fafc843f6f3863348d746a3b1d
+          path: sources/brain-llm-typed-hoster-advisor
+          persist-credentials: false
+      - name: Confirm exact pinned source snapshots
+        run: |
+          test "$(git -C sources/brain-llm-pre-typed-hoster rev-parse HEAD)" = f9b54b8a3e61240e54cdaa86db3237ff5b2c3180
+          test "$(git -C sources/brain-llm-typed-hoster-advisor rev-parse HEAD)" = 48b29a433ca180fafc843f6f3863348d746a3b1d
+      - name: Independently replay sanitized hoster evidence through the advisor
+        run: python3 tests/brain_typed_hoster_advisor_old_red_new_green.py

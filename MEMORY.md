@@ -1,3 +1,8 @@
+## 2026-12-14 — Independent typed hoster advisor transport old-red/new-green (CI pending)
+
+- Source-pinned A/B compares Brain LLM prior f9b54b8a and qualified new 48b29a43 in separate interpreters. Same synthetic executed typed Video.js hoster counters and deltas are intentionally lost in old Brain advisor context but preserved in new `compact_request` and source-bound negative memory. Raw signed URL and private marker cannot enter either prompt. No source-specific video or provider network requests; no native media proof.
+- New workflow `.github/workflows/brain-typed-hoster-advisor-old-red-new-green.yml` with exact commit checkouts and `tests/brain_typed_hoster_advisor_old_red_new_green.py`. CI must pass before this can be cited as independent qualification. No production provider/manifest/Brain mutation authority. **0 certified repairs**.
+
 ## 2026-12-09 — Census latest-timeout incorrectly erases recorded PARTIAL OK media history (observed, unresolved)
 
 - Source-pinned comparison: earlier NiakVIO Census run 48230449302 (snapshot source via main 37aa7c6c) had 13 manifest-enabled transport-media positives = 5 FULL OK + 8 PARTIAL OK. Latest Census 48272906863 had 11 = 5 FULL + 6 PARTIAL. The disappeared providers are **movix-fr** and **nakios**, both France-catalogue enabled. Both had movie `playable_unverified/provider_returned_streams` earlier and movie `timeout` now. Their entire provider-named JS files and all four production manifests are byte-identical across those source revisions; this is not evidence that the earlier response never happened, nor proof that streams play currently.
