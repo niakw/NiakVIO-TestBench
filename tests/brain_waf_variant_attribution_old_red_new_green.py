@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OLD=ROOT/"sources/niakvio-before-waf-hints"
 NEW=ROOT/"sources/niakvio-after-waf-hints"
 JS=r"""
+const fs=require('node:fs');
 const old=require(process.argv[1]);
 const now=require(process.argv[2]);
 const {challengeKind}=require(process.argv[3]);
@@ -31,14 +32,43 @@ const normal='<html><a href="/player/real">Lecteur 1080p</a></html>';
 const normalRaw=now.extractResponseVariantHints(normal,{baseUrl:'https://demo.example/film'});
 const normalKind=challengeKind({body:normal,contentType:'text/html'});
 const normalKept=now.quarantineChallengeVariantHints(normalRaw,normalKind);
-console.log(JSON.stringify({kind,rawOld,rawNew,quarantined,normalRaw,normalKind,normalKept}));
+const census=JSON.parse(fs.readFileSync(process.argv[4],'utf8'));
+const wafRows=(census.rows||[]).filter(row=>row.debug_stage==='provider_waf_challenge');
+let challenges=0, polluted=0, quarantinedCount=0, untouched=0;
+const affected=new Set();
+for (const row of wafRows) {
+  for (const fetch of row.debug_fetches||[]) {
+    const hints={
+      declared_player_candidate_count:fetch.declared_player_candidate_count||0,
+      declared_url_player_candidate_count:fetch.declared_url_player_candidate_count||0,
+      declared_indexed_player_candidate_count:fetch.declared_indexed_player_candidate_count||0,
+      declared_player_hosts:fetch.declared_player_hosts||[],
+      declared_quality_heights:fetch.declared_quality_heights||[],
+    };
+    const filtered=now.quarantineChallengeVariantHints(hints,fetch.challenge);
+    if(fetch.challenge) {
+      challenges++;
+      if(hints.declared_player_candidate_count>0){
+        polluted++; affected.add(row.provider_id);
+        if(filtered.declared_player_candidate_count===0 && filtered.declared_player_hosts.length===0)
+          quarantinedCount++;
+      }
+    } else if (filtered===hints) {
+      untouched++;
+    }
+  }
+}
+console.log(JSON.stringify({kind,rawOld,rawNew,quarantined,normalRaw,normalKind,normalKept,
+ archived:{providerCount:census.provider_count,wafRows:wafRows.length,challenges,
+ polluted,quarantinedCount,affectedProviders:affected.size,untouched}}));
 """
 call=subprocess.run([
     "node","-e",JS,
     str(OLD/"scripts"/"response_variant_hints.cjs"),
     str(NEW/"scripts"/"response_variant_hints.cjs"),
     str(NEW/"scripts"/"provider_response_challenge.cjs"),
-],cwd=ROOT,text=True,capture_output=True,check=True,timeout=25)
+    str(OLD/"automation"/"current-bytes-full-provider-census-49186060355.json"),
+],cwd=ROOT,text=True,capture_output=True,check=True,timeout=35)
 data=json.loads(call.stdout)
 assert data["kind"]=="cloudflare",data
 assert data["rawOld"]["declared_player_candidate_count"]>0,data
@@ -63,6 +93,14 @@ assert "const responseChallenge = challengeKind({" not in old_worker
 assert "const responseChallenge = challengeKind({" in new_worker
 assert "observation.http_observation?.page_signal === 'challenge_markup'" in new_worker
 assert "quarantineChallengeVariantHints(" in new_worker
+archived=data["archived"]
+assert archived["providerCount"]==91,archived
+assert archived["wafRows"]==50,archived
+assert archived["challenges"]==134,archived
+assert archived["polluted"]==38,archived
+assert archived["quarantinedCount"]==38,archived
+assert archived["affectedProviders"]==13,archived
+assert archived["untouched"]>0,archived
 
 print(
  "FIELD_TESTBENCH_WAF_VARIANT_ATTRIBUTION "
