@@ -1,0 +1,44 @@
+name: BRAIN old-red/new-green WAF candidate attribution
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_waf_variant_attribution_old_red_new_green.py
+      - .github/workflows/brain-waf-variant-attribution-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-replay-challenge-hints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 79c0d517ec619f912bab18523b929feaaaa498ab
+          path: sources/niakvio-before-waf-hints
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 84e490d9c82ed14cbbef7a9b7a83ca6e34fc29e6
+          path: sources/niakvio-after-waf-hints
+          persist-credentials: false
+      - name: Require immutable old and new SHA
+        run: |
+          test "$(git -C sources/niakvio-before-waf-hints rev-parse HEAD)" = 79c0d517ec619f912bab18523b929feaaaa498ab
+          test "$(git -C sources/niakvio-after-waf-hints rev-parse HEAD)" = 84e490d9c82ed14cbbef7a9b7a83ca6e34fc29e6
+      - name: Verify raw old WAF hints vs both guarded new callsites
+        run: python3 tests/brain_waf_variant_attribution_old_red_new_green.py
