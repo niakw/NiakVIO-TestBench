@@ -1,0 +1,41 @@
+name: BRAIN Corsflix real two-layer old-red/new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_two_layer_preflight_old_red_new_green.py
+      - .github/workflows/brain-two-layer-preflight-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-replay-two-layer-selector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: a4456eabe1b5610b826d9ce158f4f151d0e5539d
+          path: sources/niakvio-before-layer-preflight
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: afef868383e4a7b238bd68a3568d87183f13c1e7
+          path: sources/niakvio-after-layer-preflight
+          persist-credentials: false
+      - name: Assert immutable provenance
+        run: |
+          test "$(git -C sources/niakvio-before-layer-preflight rev-parse HEAD)" = a4456eabe1b5610b826d9ce158f4f151d0e5539d
+          test "$(git -C sources/niakvio-after-layer-preflight rev-parse HEAD)" = afef868383e4a7b238bd68a3568d87183f13c1e7
+      - name: Prove old bogus third-layer attempts vs new Brain preflight
+        run: python3 tests/brain_two_layer_preflight_old_red_new_green.py
