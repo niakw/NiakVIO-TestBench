@@ -1,0 +1,41 @@
+name: BRAIN Kurage no-executable old-red/new-green replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_kurage_no_code_old_red_new_green.py
+      - .github/workflows/brain-kurage-no-code-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-test-no-code-method:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: fa0ab11c9495d41b71d1f1eca37d07bd1b144aff
+          path: sources/niakvio-before-kurage-no-code
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: a339cc2a63689b5159e661445eb4e32ac40826a1
+          path: sources/niakvio-after-kurage-no-code
+          persist-credentials: false
+      - name: Check immutable old/new head provenance
+        run: |
+          test "$(git -C sources/niakvio-before-kurage-no-code rev-parse HEAD)" = fa0ab11c9495d41b71d1f1eca37d07bd1b144aff
+          test "$(git -C sources/niakvio-after-kurage-no-code rev-parse HEAD)" = a339cc2a63689b5159e661445eb4e32ac40826a1
+      - name: Prove real Kurage repeated no-code variant anti-replay
+        run: python3 tests/brain_kurage_no_code_old_red_new_green.py
