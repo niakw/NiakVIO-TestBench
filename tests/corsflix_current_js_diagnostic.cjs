@@ -72,6 +72,8 @@ function runWorker(providerFile=published){
  const observations=(result.network_observations||[]).filter(x=>x&&x.infrastructure!==true);
  const summary=observations.map(x=>({
   stage:String(x.stage||'').slice(0,40),host:String(x.host||'').slice(0,100),
+  pathPattern:String(x.path_pattern||'').slice(0,150),durationMs:Number(x.duration_ms||0),
+  functions:(x.provider_function_names||[]).slice(0,4).map(String),
   pageSignal:String(x.http_observation?.page_signal||'').slice(0,60),status:Number.isInteger(x.status)?x.status:null,
   ok:x.ok===true,synthetic:x.synthetic_fixture_fallback===true,
   kind:String(x.response_structure?.kind||'').slice(0,30),
@@ -137,7 +139,7 @@ function routeSandbox(slugless){
   sourceRevision:source.status===0?source.stdout.trim():null,
   publishedProviderVersion:entry.version,
   routeChecks:sites,worker:runWorker(),
-  manualSandboxOracles:{watchSlug:routeSandbox(false),watchIdFirst:routeSandbox(true)},
+  manualSandboxOracles:{watchSlug:routeSandbox(false)},
   brainGenerated:false,nativePlayback:false,publicationAuthority:false};
  console.log(JSON.stringify(report));
 })().catch(err=>{console.error('corsflix-diagnostic-failed',err.name);process.exitCode=1;});
