@@ -1,0 +1,56 @@
+name: Brain owned fixture closed loop actual worker
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_worker_replay_generate.py
+      - tests/brain_worker_replay_closed_loop.cjs
+      - .github/workflows/brain-worker-replay-closed-loop.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 9cb08cb71022cab762580595a33902997096c56d
+          path: sources/niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            automation
+            engine_v2
+            provider-overrides.json
+            health-config.json
+            package.json
+          sparse-checkout-cone-mode: true
+      - name: Check controlled inputs and replay actual worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/niakvio rev-parse HEAD)" = 9cb08cb71022cab762580595a33902997096c56d
+          python3 -m py_compile tests/brain_worker_replay_generate.py
+          node --check tests/brain_worker_replay_closed_loop.cjs
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          node tests/brain_worker_replay_closed_loop.cjs sources/niakvio | tee "$RUNNER_TEMP/owned-brain-replay.json"
+      - name: Strict decoded/identity gate witness
+        run: python3 sources/niakvio/tests/brain_decoded_repair_gate_test.py
+      - name: Retain sanitized result only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: owned-brain-replay
+          path: ${{ runner.temp }}/owned-brain-replay.json
+          retention-days: 10
+          if-no-files-found: warn
