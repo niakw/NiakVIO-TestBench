@@ -23,28 +23,33 @@ const targets=[
  ['published-gd-no-slug','https://corsflix.gd/movies/969681'],
  ['published-gd-slug','https://corsflix.gd/movies/969681-spider-man-brand-new-day'],
  ['published-watch-slug','https://watch.corsflix.net/movies/969681-spider-man-brand-new-day'],
+ ['observed-watch-no-slug','https://watch.corsflix.net/movies/969681'],
 ];
 
 async function probe(label,url){
+ const maxBodyBytes=6*1024*1024;
  try{
   const result=await fetch(url,{redirect:'manual',credentials:'omit',
    headers:{'Accept':'text/html','User-Agent':'NiakVIO-Provider-Route-Test/1.0'},
    signal:AbortSignal.timeout(10000)});
   const size=Number(result.headers.get('content-length')||0);
   const redirect=result.headers.get('location');
-  if(size>1536*1024){await result.body?.cancel();return {label,status:result.status,oversize:true};}
+  if(size>maxBodyBytes){await result.body?.cancel();return {label,status:result.status,contentLength:size,oversize:true};}
   const reader=result.body?.getReader(),blocks=[];let total=0;
   if(reader){
    try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
-    if(total>1536*1024)break;blocks.push(Buffer.from(value));}}
+    if(total>maxBodyBytes)break;blocks.push(Buffer.from(value));}}
    finally{await reader.cancel().catch(()=>{});}
   }
-  const doc=total<=1536*1024?Buffer.concat(blocks).toString('utf8'):'';
+  const complete=total<=maxBodyBytes;
+  const doc=complete?Buffer.concat(blocks).toString('utf8'):'';
   const labels=[...doc.matchAll(/\bServer\s+(\d{1,2})\b/gi)].map(m=>Number(m[1]));
   return {label,status:result.status,contentType:(result.headers.get('content-type')||'').slice(0,80),
    redirectedToHost:redirect?new URL(redirect,url).hostname:null,
-   bodyBytes:total,bodyTruncated:total>1536*1024,
+   bodyBytes:total,bodyTruncated:!complete,
    movieIdVisible:doc.includes('969681'),
+   server16Visible:/\bServer\s*16\b/i.test(doc),
+   filmTitleVisible:/Spider[ -]?Man.{0,30}Brand New Day/i.test(doc),
    html:/<html|<!doctype html/i.test(doc.slice(0,10000)),
    hasHydration:/__NEXT_DATA__|self\.__next_f|_next\/static/.test(doc),
    challenge:/captcha|checking your browser|just a moment|verify you are human|attention required/i.test(doc.slice(0,30000)),
