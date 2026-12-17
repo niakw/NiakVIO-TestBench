@@ -1,0 +1,52 @@
+name: Corsflix current JS single film diagnostic
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/corsflix_current_js_diagnostic.cjs
+      - .github/workflows/corsflix-current-js-diagnostic.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corsflix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: main
+          path: sources/niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            providers
+            manifest.json
+            package.json
+            package-lock.json
+          sparse-checkout-cone-mode: true
+      - name: Install current Core dependencies
+        working-directory: sources/niakvio
+        timeout-minutes: 3
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test exactly Corsflix TMDB 969681
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          node --check tests/corsflix_current_js_diagnostic.cjs
+          node tests/corsflix_current_js_diagnostic.cjs sources/niakvio | tee "$RUNNER_TEMP/corsflix-diagnostic.json"
+      - name: Keep sanitized evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: corsflix-current-js-one-film
+          path: ${{ runner.temp }}/corsflix-diagnostic.json
+          retention-days: 10
+          if-no-files-found: warn

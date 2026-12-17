@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+'use strict';
+// Single real Corsflix witness. Never log response bodies, player URLs,
+// signed media URLs, cookies, headers or returned stream objects.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+
+const root=path.resolve(process.argv[2]||'sources/niakvio');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
+const entry=manifest.scrapers.find(x=>String(x.id).toLowerCase()==='corsflix');
+assert(entry&&entry.enabled===true,'current Corsflix is not enabled');
+const published=path.resolve(root,entry.filename);
+assert(published.startsWith(path.join(root,'providers')+path.sep),'published provider must be inside providers');
+assert(fs.existsSync(published),'published current JS is absent');
+
+const movie={tmdbId:'969681',id:'969681',mediaType:'movie',type:'movie',category:'movie',title:'Spider-Man: Brand New Day',year:2026};
+const context={locale:'en-US',platform:'android',maxSettingsProfiles:1,providerDeadlineAtMs:Date.now()+90000,
+ networkLimits:{maxFetches:30,maxResponseBytes:1048576,maxTotalResponseBytes:4194304,maxDistinctHosts:20,maxRedirects:5}};
+const targets=[
+ ['user-no-slug','https://corsflix.net/movies/969681'],
+ ['published-gd-no-slug','https://corsflix.gd/movies/969681'],
+ ['published-gd-slug','https://corsflix.gd/movies/969681-spider-man-brand-new-day'],
+ ['published-watch-slug','https://watch.corsflix.net/movies/969681-spider-man-brand-new-day'],
+];
+
+async function probe(label,url){
+ try{
+  const result=await fetch(url,{redirect:'manual',credentials:'omit',
+   headers:{'Accept':'text/html','User-Agent':'NiakVIO-Provider-Route-Test/1.0'},
+   signal:AbortSignal.timeout(10000)});
+  const size=Number(result.headers.get('content-length')||0);
+  const redirect=result.headers.get('location');
+  if(size>768*1024){await result.body?.cancel();return {label,status:result.status,oversize:true};}
+  const reader=result.body?.getReader(),blocks=[];let total=0;
+  if(reader){
+   try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
+    if(total>768*1024)break;blocks.push(Buffer.from(value));}}
+   finally{await reader.cancel().catch(()=>{});}
+  }
+  const doc=total<=768*1024?Buffer.concat(blocks).toString('utf8'):'';
+  const labels=[...doc.matchAll(/\bServer\s+(\d{1,2})\b/gi)].map(m=>Number(m[1]));
+  return {label,status:result.status,contentType:(result.headers.get('content-type')||'').slice(0,80),
+   redirectedToHost:redirect?new URL(redirect,url).hostname:null,
+   bodyBytes:total,bodyTruncated:total>768*1024,
+   movieIdVisible:doc.includes('969681'),
+   html:/<html|<!doctype html/i.test(doc.slice(0,10000)),
+   hasHydration:/__NEXT_DATA__|self\.__next_f|_next\/static/.test(doc),
+   challenge:/captcha|checking your browser|just a moment|verify you are human|attention required/i.test(doc.slice(0,30000)),
+   serverLabelsVisible:[...new Set(labels)].sort((a,b)=>a-b).slice(0,40)};
+ }catch(e){return {label,networkError:String(e.cause?.code||e.code||e.name||'unclassified').slice(0,60)}}
+}
+
+function runWorker(){
+ const execution=spawnSync(process.execPath,[path.join(root,'scripts/provider_worker.cjs'),published,
+  JSON.stringify(movie),JSON.stringify(context)],{cwd:root,encoding:'utf8',timeout:110000,maxBuffer:6*1024*1024});
+ const marker=(execution.stdout||'').split(/\r?\n/).find(x=>x.startsWith('NUVIO_HEALTH_RESULT='));
+ if(!marker)return {protocolResult:false,exit:execution.status,
+   signal:execution.signal,timeout:execution.error?.code==='ETIMEDOUT',stderrPresent:!!execution.stderr};
+ let result;
+ try{result=JSON.parse(marker.slice('NUVIO_HEALTH_RESULT='.length))}catch{return {protocolResult:false,jsonInvalid:true};}
+ const observations=(result.network_observations||[]).filter(x=>x&&x.infrastructure!==true);
+ const summary=observations.map(x=>({
+  stage:String(x.stage||'').slice(0,40),status:Number.isInteger(x.status)?x.status:null,
+  ok:x.ok===true,synthetic:x.synthetic_fixture_fallback===true,
+  kind:String(x.response_structure?.kind||'').slice(0,30),
+  playerSource:x.response_structure?.player_markup?.rows?.length>0,
+  declaredPlayers:Number(x.declared_player_candidate_count||0),
+  errorCode:String(x.error_code||'').slice(0,60)
+ })).slice(0,40);
+ return {protocolResult:true,ok:result.ok===true,
+  errorCode:String(result.error_details?.code||'').slice(0,80),
+  rawStreamCount:Number(result.raw_stream_count||0),
+  streamCount:Number(result.stream_count||0),
+  observationsCount:observations.length,
+  networkDiagnostics:result.network_diagnostics??null,
+  steps:summary};
+}
+(async()=>{
+ const sites=[];
+ for(const [label,url] of targets)sites.push(await probe(label,url));
+ const source=spawnSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8',timeout:3000});
+ const report={provider:'corsflix',movieTmdbId:'969681',selectedUiServer:16,
+  server16IsNotSelectableInCurrentProviderContract:true,
+  sourceRevision:source.status===0?source.stdout.trim():null,
+  publishedProviderVersion:entry.version,
+  routeChecks:sites,worker:runWorker(),nativePlayback:false,publicationAuthority:false};
+ console.log(JSON.stringify(report));
+})().catch(err=>{console.error('corsflix-diagnostic-failed',err.name);process.exitCode=1;});
