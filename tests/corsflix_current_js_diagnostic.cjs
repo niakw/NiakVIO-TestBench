@@ -87,6 +87,7 @@ function runWorker(providerFile=published){
  })).slice(0,40);
  return {protocolResult:true,ok:result.ok===true,
   errorCode:String(result.error_details?.code||'').slice(0,80),
+  tmdbFixtureCacheSeeded:result.environment_context?.tmdb_fixture_cache_seeded===true,
   rawStreamCount:Number(result.raw_stream_count||0),
   streamCount:Number(result.stream_count||0),
   observationsCount:observations.length,
@@ -139,7 +140,8 @@ function routeSandbox(slugless){
   sourceRevision:source.status===0?source.stdout.trim():null,
   publishedProviderVersion:entry.version,
   routeChecks:sites,worker:runWorker(),
-  manualSandboxOracles:{watchSlug:routeSandbox(false)},
+  manualSandboxOracles:{watchSlug:routeSandbox(false),watchId:routeSandbox(true)},
   brainGenerated:false,nativePlayback:false,publicationAuthority:false};
+ assert.equal(report.worker.tmdbFixtureCacheSeeded,true,'Core must receive exact source-pinned TMDB fixture metadata');
  console.log(JSON.stringify(report));
 })().catch(err=>{console.error('corsflix-diagnostic-failed',err.name);process.exitCode=1;});
