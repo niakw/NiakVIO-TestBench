@@ -23,6 +23,7 @@ async function run(program,url,{contradiction=false,tape=null,allowPrefix=false,
  const bounded=async(input,init={})=>{
   const u=new URL(String(input));assert.ok(Object.values(fixtures).includes(u.href),'fixed public test asset only');
   const headers=new Headers(init.headers);
+  assert.ok(!headers.has('cookie')&&!headers.has('authorization')&&!headers.has('proxy-authorization'),'credential-free public test only');
   const key={url:u.href,method:String(init.method||'GET').toUpperCase(),headers:[...headers.entries()].sort()};
   let row;
   if(tape){
@@ -30,9 +31,22 @@ async function run(program,url,{contradiction=false,tape=null,allowPrefix=false,
    try{assert.ok(row,'unrecorded public test request');assert.deepEqual(key,row.key,'request differs from captured exchange')}
    catch(error){mismatches++;throw error}
   }else{
-   const r=await fetch(u.href,{...init,redirect:'manual',signal:AbortSignal.timeout(15000)});
-   const length=Number(r.headers.get('content-length')||0);
-   if(r.status!==206||!Number.isSafeInteger(length)||length<1||length>524288||r.headers.has('set-cookie')){
+   const r=await fetch(u.href,{...init,redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(15000)});
+   // Content-Range, not the optional Content-Length, defines the exact
+   // partial representation. Never retain cookies or send credentials.
+   const asked=/^bytes=(\d+)-(\d+)$/.exec(headers.get('range')||'');
+   const received=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers.get('content-range')||'');
+   const bounds=received?received.slice(1).map(Number):[];
+   const length=bounds.length===3?bounds[1]-bounds[0]+1:0;
+   const declared=r.headers.get('content-length');
+   const encoding=r.headers.get('content-encoding');
+   const exact=!!asked&&bounds.length===3&&bounds.every(Number.isSafeInteger)&&
+    bounds[0]===Number(asked[1])&&bounds[1]===Number(asked[2])&&bounds[2]>bounds[1];
+   if(r.status!==206||!exact||length<1||length>524288||
+      (declared!==null&&Number(declared)!==length)||(encoding&&encoding.toLowerCase()!=='identity')){
+    console.error(JSON.stringify({checkpoint:'capture_rejected',status:r.status,exactRange:exact,
+      length,declaredPresent:declared!==null,declaredMatches:declared===null||Number(declared)===length,
+      identityEncoding:!encoding||encoding.toLowerCase()==='identity'}));
     await r.body?.cancel();throw Error('public range response not safely capturable');
    }
    const reader=r.body.getReader(),parts=[];let total=0;
@@ -54,7 +68,7 @@ async function run(program,url,{contradiction=false,tape=null,allowPrefix=false,
   compareCatalogueIdentity:()=>({status:contradiction?'contradiction':'unknown',reason:'public_sample_not_catalogue_proof'}),
   ACCEPTED_AUDIO:new Set(['en','fr']),ACCEPTED_SUBTITLES:new Set(['en','fr'])});
  vm.runInContext(program.code,context);
- const r=await context.probe({url},{stream_probe_timeout_ms:15000,sample_bytes:524288,
+ const r=await context.probe({url,headers:{'Accept-Encoding':'identity'}},{stream_probe_timeout_ms:15000,sample_bytes:524288,
   verify_media_decode:true,inspect_direct_dimensions:inspectDimensions,probe_subtitles:false,verify_fixture_duration_identity:false},{});
  assert.equal(r.error,undefined);
  assert.equal(mismatches,0,'probe swallowed a replay mismatch');
