@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - tests/corsflix_current_js_diagnostic.cjs
+      - tests/reader_dom_observation.cjs
       - .github/workflows/corsflix-current-js-diagnostic.yml
   workflow_dispatch:
 permissions:
@@ -42,11 +43,27 @@ jobs:
           set -euo pipefail
           node --check tests/corsflix_current_js_diagnostic.cjs
           node tests/corsflix_current_js_diagnostic.cjs sources/niakvio | tee "$RUNNER_TEMP/corsflix-diagnostic.json"
+      - name: Observe rendered reader DOM without loading external iframe
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          node --check tests/reader_dom_observation.cjs
+          node tests/reader_dom_observation.cjs --self-test
+          npm install --prefix "$RUNNER_TEMP/reader-dom-probe" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/reader-dom-probe/node_modules"
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROME_BIN" ]; then
+            echo "Chrome unavailable for rendered DOM observation" >&2
+            exit 2
+          fi
+          node tests/reader_dom_observation.cjs https://watch.corsflix.net/movies/969681 969681 "Server 16" movie | tee "$RUNNER_TEMP/corsflix-dom-observation.json"
       - name: Keep sanitized evidence only
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: corsflix-current-js-one-film
-          path: ${{ runner.temp }}/corsflix-diagnostic.json
+          path: |
+            ${{ runner.temp }}/corsflix-diagnostic.json
+            ${{ runner.temp }}/corsflix-dom-observation.json
           retention-days: 10
           if-no-files-found: warn
