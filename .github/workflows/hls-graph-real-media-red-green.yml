@@ -1,0 +1,71 @@
+name: HLS graph actual media old-red new-green
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/hls_graph_real_media_control.cjs
+      - .github/workflows/hls-graph-real-media-red-green.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independently-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 6882903e1c17c34bb8c7fd6c3e375df9b7967c5b
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: scripts/direct_media_probe.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: b25e8a767712add87022a52eef8441c8187957a4
+          path: sources/fixed
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/direct_media_probe.cjs
+            tests/direct_media_probe.test.cjs
+          sparse-checkout-cone-mode: false
+      - name: Confirm exact module and regression witness
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 6882903e1c17c34bb8c7fd6c3e375df9b7967c5b
+          test "$(git -C sources/fixed rev-parse HEAD)" = b25e8a767712add87022a52eef8441c8187957a4
+          test "$(git hash-object sources/old/scripts/direct_media_probe.cjs)" = 0d8b8a969c970f41d7365ce3afe059a24d19c053
+          test "$(git hash-object sources/fixed/scripts/direct_media_probe.cjs)" = daa839590841eea60135814dd8b93c32be4a3735
+          test "$(git hash-object tests/hls_graph_real_media_control.cjs)" = b035a3aa35d99c10688edb9a36535b3d82ada385
+      - name: Check media tooling
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+      - name: Replay both real modules against decoded owned media
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/hls-graph-proof"
+          node tests/hls_graph_real_media_control.cjs sources/old/scripts/direct_media_probe.cjs old | tee "$RUNNER_TEMP/hls-graph-proof/old.json"
+          node tests/hls_graph_real_media_control.cjs sources/fixed/scripts/direct_media_probe.cjs fixed | tee "$RUNNER_TEMP/hls-graph-proof/fixed.json"
+          node sources/fixed/tests/direct_media_probe.test.cjs
+      - name: Retain sanitized result only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hls-graph-real-media-red-green
+          path: ${{ runner.temp }}/hls-graph-proof/*.json
+          retention-days: 10
+          if-no-files-found: warn

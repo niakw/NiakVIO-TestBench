@@ -1,3 +1,8 @@
+## 2026-12-17 — Actual media graph differential, local old-red/new-green
+
+- Independent `tests/hls_graph_real_media_control.cjs` uses real NiakVIO module bytes, temporary FFmpeg-owned video/audio, loopback HTTP with origin-pinned test seam and no external network. Old module vs corrected module: 11 cases each. Actual independent decode 20 frames and 194560 PCM bytes in both runs. Four false-negative graph cases (alternative variant, unrelated audio group, alternative audio, in-band group) and two false positives (missing group, initialization-only MAP) reproduce on old code and are corrected in new. Good TS/fMP4 and HTTP-200 HTML negative controls remain correct. Unexplored fourth variant is inconclusive, not conclusive failure. Maximum 16 requests per top-level probe.
+- Main NiakVIO code and old/current exact source snapshots are pinned in `.github/workflows/hls-graph-real-media-red-green.yml`. Local actual source blob identity verified; existing NiakVIO direct-media contract passed on candidate. CI must still confirm independent result; this is transport proof, not native playback or real provider repair. No production manifests or media stored.
+
 ## 2026-12-14 — Independent typed hoster advisor transport old-red/new-green (CI pending)
 
 - Source-pinned A/B compares Brain LLM prior f9b54b8a and qualified new 48b29a43 in separate interpreters. Same synthetic executed typed Video.js hoster counters and deltas are intentionally lost in old Brain advisor context but preserved in new `compact_request` and source-bound negative memory. Raw signed URL and private marker cannot enter either prompt. No source-specific video or provider network requests; no native media proof.
