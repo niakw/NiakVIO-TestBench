@@ -77,6 +77,10 @@ function runWorker(providerFile=published){
   kind:String(x.response_structure?.kind||'').slice(0,30),
   playerSource:x.response_structure?.player_markup?.rows?.length>0,
   declaredPlayers:Number(x.declared_player_candidate_count||0),
+  playerMarkupShapes:(x.response_structure?.player_markup?.rows||[]).slice(0,8).map(row=>({
+    tag:String(row.tag||'').slice(0,20),count:Number(row.count||0),
+    kinds:row.value_kinds||{},distinct:Number(row.distinct_values||0)
+  })),
   errorCode:String(x.error_code||'').slice(0,60)
  })).slice(0,40);
  return {protocolResult:true,ok:result.ok===true,
@@ -85,6 +89,11 @@ function runWorker(providerFile=published){
   streamCount:Number(result.stream_count||0),
   observationsCount:observations.length,
   networkDiagnostics:result.network_diagnostics??null,
+  invocationDiagnostics:(result.invocation_diagnostics||[]).slice(0,8).map(x=>({
+    name:String(x.name||''),mode:String(x.inferred_mode||''),
+    result:String(x.result||''),observations:Number(x.provider_observations||0),
+    streams:Number(x.stream_count||0),errorCode:String(x.error?.code||'')
+  })),
   steps:summary};
 }
 
