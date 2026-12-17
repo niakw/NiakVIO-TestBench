@@ -2,6 +2,10 @@ name: Infrastructure DNS observations
 on:
   push:
     branches: [main]
+    paths:
+      - .github/workflows/dns-control.yml
+      - tests/dns_control.py
+      - tests/test_dns_control.py
   workflow_dispatch:
 permissions:
   contents: read

@@ -2,6 +2,16 @@ name: Controlled media qualification
 on:
   push:
     branches: [main]
+    paths:
+      - .github/workflows/media-control.yml
+      - tests/media_control.py
+      - tests/transport_control.py
+      - tests/range_control.py
+      - tests/duration_control.py
+      - tests/identity_control.py
+      - tests/observation_control.py
+      - tests/evidence_control.py
+      - tests/http_control.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,8 +44,10 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Install media tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
+          fi
       - name: Record versions and qualify local media
         shell: bash
         run: |
