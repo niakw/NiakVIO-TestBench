@@ -17,6 +17,9 @@ assert(fs.existsSync(published),'published current JS is absent');
 
 const movie={tmdbId:'969681',id:'969681',mediaType:'movie',type:'movie',category:'movie',title:'Spider-Man: Brand New Day',year:2026};
 const context={locale:'en-US',platform:'android',maxSettingsProfiles:1,providerDeadlineAtMs:Date.now()+90000,
+ // The native Core supplies TMDB metadata. Without this worker bridge the
+ // published JS silently loses the movie title and only probes an empty slug.
+ fixtureMetadata:{title:movie.title,original_title:movie.title,year:movie.year,id:Number(movie.tmdbId)},
  networkLimits:{maxFetches:30,maxResponseBytes:1048576,maxTotalResponseBytes:4194304,maxDistinctHosts:20,maxRedirects:5}};
 const targets=[
  ['user-no-slug','https://corsflix.net/movies/969681'],
