@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "observedRun": 50093894930,
+  "job": 154447132350,
+  "artifact": 17135302054,
+  "sourceScope": "authorized_public_test_samples",
+  "coreRevision": "760b9e9b1d7a761a5185437b113d94a8bfb46a84",
+  "priorRevision": "5ccfd1eb938c69207afbc10d8f58fec5eb8230cb",
+  "media": {
+    "scope": "official_public_test_media_only",
+    "source": "W3C HTML test media / Blender",
+    "results": [
+      {
+        "name": "bunny",
+        "transport": {
+          "playable": true,
+          "kind": "mp4",
+          "status": 206,
+          "inconclusive": false
+        },
+        "sampleStatus": 206,
+        "sampleBytes": 1048576,
+        "decode": {
+          "attempted": true,
+          "outcome": "failed",
+          "framesDecoded": 0
+        },
+        "audioBytes": 0,
+        "boundedIndex": {
+          "planned": true,
+          "rebuilt": true,
+          "headBytes": 524288,
+          "tailBytes": 26712,
+          "decoderBytes": 551000,
+          "decoded": {
+            "attempted": true,
+            "outcome": "decoded",
+            "framesDecoded": 1
+          },
+          "audioBytes": 144000,
+          "sharedPrefixEqual": true
+        },
+        "oracle": {
+          "fullBytes": 11053871,
+          "prefixBoxes": [
+            {
+              "type": "ftyp",
+              "offset": 0,
+              "size": 32,
+              "complete": true
+            },
+            {
+              "type": "free",
+              "offset": 32,
+              "size": 8,
+              "complete": true
+            },
+            {
+              "type": "mdat",
+              "offset": 40,
+              "size": 11027119,
+              "complete": false
+            }
+          ],
+          "fullBoxes": [
+            {
+              "type": "ftyp",
+              "offset": 0,
+              "size": 32,
+              "complete": true
+            },
+            {
+              "type": "free",
+              "offset": 32,
+              "size": 8,
+              "complete": true
+            },
+            {
+              "type": "mdat",
+              "offset": 40,
+              "size": 11027119,
+              "complete": true
+            },
+            {
+              "type": "moov",
+              "offset": 11027159,
+              "size": 26712,
+              "complete": true
+            }
+          ],
+          "moovOutsidePrefix": true,
+          "fullDecode": {
+            "frames": 1,
+            "audioBytes": 144000
+          },
+          "metadata": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 853,
+                "height": 480
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "33.002667"
+            }
+          },
+          "remuxDecode": {
+            "attempted": true,
+            "outcome": "decoded",
+            "framesDecoded": 1
+          },
+          "sharedPrefixEqual": true
+        },
+        "verdict": "bounded_index_decoded"
+      },
+      {
+        "name": "sintel",
+        "transport": {
+          "playable": true,
+          "kind": "mp4",
+          "status": 206,
+          "inconclusive": false
+        },
+        "sampleStatus": 206,
+        "sampleBytes": 1048576,
+        "decode": {
+          "attempted": true,
+          "outcome": "failed",
+          "framesDecoded": 0
+        },
+        "audioBytes": 0,
+        "boundedIndex": {
+          "planned": true,
+          "rebuilt": true,
+          "headBytes": 524288,
+          "tailBytes": 39456,
+          "decoderBytes": 563744,
+          "decoded": {
+            "attempted": true,
+            "outcome": "decoded",
+            "framesDecoded": 1
+          },
+          "audioBytes": 45056,
+          "sharedPrefixEqual": true
+        },
+        "oracle": {
+          "fullBytes": 4372373,
+          "prefixBoxes": [
+            {
+              "type": "ftyp",
+              "offset": 0,
+              "size": 32,
+              "complete": true
+            },
+            {
+              "type": "free",
+              "offset": 32,
+              "size": 8,
+              "complete": true
+            },
+            {
+              "type": "mdat",
+              "offset": 40,
+              "size": 4332877,
+              "complete": false
+            }
+          ],
+          "fullBoxes": [
+            {
+              "type": "ftyp",
+              "offset": 0,
+              "size": 32,
+              "complete": true
+            },
+            {
+              "type": "free",
+              "offset": 32,
+              "size": 8,
+              "complete": true
+            },
+            {
+              "type": "mdat",
+              "offset": 40,
+              "size": 4332877,
+              "complete": true
+            },
+            {
+              "type": "moov",
+              "offset": 4332917,
+              "size": 39456,
+              "complete": true
+            }
+          ],
+          "moovOutsidePrefix": true,
+          "fullDecode": {
+            "frames": 1,
+            "audioBytes": 45056
+          },
+          "metadata": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 854,
+                "height": 480
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "52.208333"
+            }
+          },
+          "remuxDecode": {
+            "attempted": true,
+            "outcome": "decoded",
+            "framesDecoded": 1
+          },
+          "sharedPrefixEqual": true
+        },
+        "verdict": "bounded_index_decoded"
+      }
+    ],
+    "decodedSamples": 0,
+    "fullMediaOracle": 2,
+    "boundedIndexDecoded": 2,
+    "providerRepairs": 0,
+    "nativePlayback": false,
+    "publicationAuthority": false
+  },
+  "deep": {
+    "scope": "official_public_test_samples_only",
+    "actualExtractedDeepProbe": true,
+    "realHttp": true,
+    "results": [
+      {
+        "name": "bunny",
+        "before": {
+          "mediaDecode": {
+            "attempted": true,
+            "outcome": "failed",
+            "framesDecoded": 0
+          },
+          "identity": "unknown",
+          "transport": true,
+          "playback": true,
+          "duration": 33.003,
+          "height": 480,
+          "requests": [
+            {
+              "status": 206,
+              "range": "bytes=0-524287",
+              "ifRange": false,
+              "length": 524288
+            },
+            {
+              "status": 206,
+              "range": "bytes=10529583-11053870",
+              "ifRange": false,
+              "length": 524288
+            }
+          ]
+        },
+        "after": {
+          "mediaDecode": {
+            "attempted": true,
+            "outcome": "decoded",
+            "framesDecoded": 1
+          },
+          "identity": "unknown",
+          "transport": true,
+          "playback": true,
+          "duration": 33.003,
+          "height": 480,
+          "requests": [
+            {
+              "status": 206,
+              "range": "bytes=0-524287",
+              "ifRange": false,
+              "length": 524288
+            },
+            {
+              "status": 206,
+              "range": "bytes=11027159-11053870",
+              "ifRange": true,
+              "length": 26712
+            }
+          ]
+        }
+      },
+      {
+        "name": "sintel",
+        "before": {
+          "mediaDecode": {
+            "attempted": true,
+            "outcome": "failed",
+            "framesDecoded": 0
+          },
+          "identity": "unknown",
+          "transport": true,
+          "playback": true,
+          "duration": 52.209,
+          "height": 480,
+          "requests": [
+            {
+              "status": 206,
+              "range": "bytes=0-524287",
+              "ifRange": false,
+              "length": 524288
+            },
+            {
+              "status": 206,
+              "range": "bytes=3848085-4372372",
+              "ifRange": false,
+              "length": 524288
+            }
+          ]
+        },
+        "after": {
+          "mediaDecode": {
+            "attempted": true,
+            "outcome": "decoded",
+            "framesDecoded": 1
+          },
+          "identity": "unknown",
+          "transport": true,
+          "playback": true,
+          "duration": 52.209,
+          "height": 480,
+          "requests": [
+            {
+              "status": 206,
+              "range": "bytes=0-524287",
+              "ifRange": false,
+              "length": 524288
+            },
+            {
+              "status": 206,
+              "range": "bytes=4332917-4372372",
+              "ifRange": true,
+              "length": 39456
+            }
+          ]
+        }
+      }
+    ],
+    "contradictionRejected": true,
+    "providerRepairs": 0,
+    "nativePlayback": false,
+    "publicationAuthority": false
+  },
+  "productionRepairAuthority": false
+}
