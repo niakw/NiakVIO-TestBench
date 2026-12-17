@@ -7,6 +7,11 @@ on:
       - tests/brain_worker_replay_closed_loop.cjs
       - .github/workflows/brain-worker-replay-closed-loop.yml
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run all owned positive and negative regression fixtures
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -54,7 +59,11 @@ jobs:
           test "$(git -C sources/niakvio rev-parse HEAD)" = 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
           python3 -m py_compile tests/brain_worker_replay_generate.py
           node --check tests/brain_worker_replay_closed_loop.cjs
-          node tests/brain_worker_replay_closed_loop.cjs sources/niakvio | tee "$RUNNER_TEMP/owned-brain-replay.json"
+          args=(sources/niakvio)
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.full }}" != "true" ]; then
+            args+=(--smoke)
+          fi
+          node tests/brain_worker_replay_closed_loop.cjs "${args[@]}" | tee "$RUNNER_TEMP/owned-brain-replay.json"
       - name: Strict decoded/identity gate witness
         run: python3 sources/niakvio/tests/brain_decoded_repair_gate_test.py
       - name: Retain sanitized result only

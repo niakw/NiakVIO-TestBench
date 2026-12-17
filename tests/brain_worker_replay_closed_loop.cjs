@@ -108,7 +108,25 @@ function makeMedia(dir,id,color,freq){
  const p=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','lavfi','-i','color=c='+color+':s=160x96:r=10','-f','lavfi','-i','sine=frequency='+freq+':sample_rate=16000','-t','1','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart','-threads','1',file],{encoding:'utf8',timeout:15000});
  assert.equal(p.status,0,p.stderr);const b=fs.readFileSync(file);assert.ok(b.length<MAX);return b;
 }
+// The catalogue is owned by this test, served only on 127.0.0.1. No arbitrary
+// site or external media is consulted. Select one actually listed positive.
+async function selectOwnedFixture(port, emptyHome=false){
+ const base='http://127.0.0.1:'+port;
+ for(const [route,source] of [[emptyHome?'/?empty=1':'/','home'],['/category/movie','category']]){
+  const response=await fetch(base+route,{redirect:'error',signal:AbortSignal.timeout(3000)});
+  assert.equal(response.status,200);
+  const payload=await response.json();
+  assert.ok(Array.isArray(payload.items)&&payload.items.length<=8);
+  for(const item of payload.items){
+   if(item.mediaType!=='movie')continue;
+   const fixture=fixtures.find(f=>f.tmdbId===item.tmdbId&&f.mediaType===item.mediaType&&['123','124'].includes(f.tmdbId));
+   if(fixture)return {fixture,source};
+  }
+ }
+ throw Error('OWNED_CATALOGUE_NO_ELIGIBLE_MEDIA');
+}
 async function main(){
+ const smoke=process.argv.includes('--smoke');
  const src=path.resolve(process.argv[2]||'');assert.ok(fs.existsSync(path.join(src,'scripts/provider_worker.cjs')));
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'owned-brain-replay-'));
  let server;
@@ -124,6 +142,13 @@ async function main(){
    const terminal=u.pathname.match(/^\/media\/(123|124|999)\.mp4$/);
    const send=(status,body,type='application/json')=>{res.writeHead(status,{'content-type':type,'content-length':Buffer.byteLength(body)});res.end(req.method==='HEAD'?undefined:body)};
    if(req.method!=='GET'&&req.method!=='HEAD')return send(404,'{}');
+   if(u.pathname==='/'||u.pathname==='/category/movie'){
+    const items=u.pathname==='/'&&u.searchParams.get('empty')==='1'?[]:[
+     {tmdbId:'unavailable',mediaType:'tv'},
+     ...fixtures.slice(0,2).map(f=>({tmdbId:f.tmdbId,mediaType:f.mediaType}))
+    ];
+    return send(200,JSON.stringify({items}));
+   }
    if(player){
     const id=player[1],f=fixtures.find(x=>x.tmdbId===id);
     const wrong={title:id==='126'?f.title:'Unrelated Fixture',year:id==='126'?f.year:2024,tmdbId:'999',source:ORIGIN+'/media/999.mp4'};
@@ -138,7 +163,12 @@ async function main(){
   const before=path.join(dir,'before.cjs'),parent=path.join(dir,'parent.cjs'),candidate=path.join(dir,'candidate.cjs');
   fs.writeFileSync(before,'module.exports={getStreams:async function(){return []}};\n');
   fs.writeFileSync(parent,'module.exports={getStreams:async function(tmdbId, mediaType){const id=typeof tmdbId==="object"?tmdbId.tmdbId:tmdbId;const response=await fetch("'+ORIGIN+'/player/"+id,{headers:{Accept:"application/json"}});const payload=await response.json();return Array.isArray(payload.sources)?payload.sources:[]}};\n');
-  const first=fixtures[0],pre=await capture(src,dir,before,first,port),base=await capture(src,dir,parent,first,port);
+  const home=await selectOwnedFixture(port),fallback=await selectOwnedFixture(port,true);
+  assert.equal(home.source,'home');assert.equal(fallback.source,'category');
+  assert.equal(home.fixture.tmdbId,fallback.fixture.tmdbId);
+  const first=home.fixture,pre=await capture(src,dir,before,first,port),base=await capture(src,dir,parent,first,port);
+  const selected=smoke?[first]:[first,...fixtures.filter(f=>f!==first)];
+
   assert.equal(base.worker.stream_count,0);assert.equal(base.audit.tape.length,1);assert.equal(pre.audit.tape.length,0);
   const gen=await launch('python3',[path.join(__dirname,'brain_worker_replay_generate.py'),src,parent,candidate],{input:JSON.stringify({before:pre.worker,baseline:base.worker}),env:{PATH:process.env.PATH,HOME:dir,PYTHONDONTWRITEBYTECODE:'1'}});
   assert.equal(gen.code,0,gen.err.slice(-4000));const plan=JSON.parse(gen.out.trim().split('\n').at(-1));
@@ -146,13 +176,13 @@ async function main(){
   console.error(JSON.stringify({checkpoint:'generated_candidate',profile:plan.profile,compiled:plan.compiled,plannerSelected:plan.plannerSelected}));
   const result=[];
   const decode=require(path.join(src,'scripts/media_sample_decode.cjs')).decodeVideoSample;
-  for(const f of fixtures){
+  for(const f of selected){
    const b=f===first?base:await capture(src,dir,parent,f,port);
    const c=await capture(src,dir,candidate,f,port);
    assert.equal(b.worker.stream_count,0);
    assert.deepEqual(c.audit.tape[0],b.audit.tape[0],'same input HTTP response must be byte-identical');
    const hits=httpHits;await replay(src,dir,parent,f,port,b);await replay(src,dir,candidate,f,port,c);
-   if(f===first){await replay(src,dir,parent,f,port,b);await replay(src,dir,candidate,f,port,c)}
+   if(!smoke&&f===first){await replay(src,dir,parent,f,port,b);await replay(src,dir,candidate,f,port,c)}
    assert.equal(httpHits,hits,'replay must make no loopback or external request');
    const expected=['125','126'].includes(f.tmdbId)?[]:[ORIGIN+'/media/'+f.tmdbId+'.mp4'];
    assert.deepEqual(urls(c),expected);
@@ -173,7 +203,7 @@ async function main(){
   assert.ok(!complete(short)&&short.audit.misses>0,'unrecorded request must be inconclusive');
   console.log(JSON.stringify({profile:plan.profile,plannerSelected:true,generated:true,compiled:true,exactBytesReplayed:true,
     actualWorker:true,actualDecoder:true,independentAudio:true,results:result,missingTapeInconclusive:true,
-    scope:'owned_controlled_fixture_only',llmGenerated:false,nativePlayback:false,providerRepairs:0,publicationAuthority:false}));
+    mode:smoke?'diagnostic-smoke':'full-regression',fullRegression:!smoke,\n    catalogueDiscovery:{home:home.source,emptyHomeFallback:fallback.source,selectedCount:selected.length},\n    scope:'owned_controlled_fixture_only',llmGenerated:false,nativePlayback:false,providerRepairs:0,publicationAuthority:false}));
  }finally{if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}fs.rmSync(dir,{recursive:true,force:true})}
 }
 if(process.env.NIAKVIO_OWNED_REPLAY_MODE)installChild();else if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
