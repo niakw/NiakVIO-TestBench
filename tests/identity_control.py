@@ -7,10 +7,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-DECODER_BLOB = '9c143e2abe189aaa93dc2bffe38fbb8eef58eb36'
-DECODER_REF = '3ae4a2d59578e90af40015a310cfe8dc8de225dc'
-
-
 def run(*args):
     return subprocess.run(args, capture_output=True, check=True, timeout=40).stdout
 
@@ -28,7 +24,9 @@ def main():
     parser.add_argument('--decoder', type=Path, required=True)
     args = parser.parse_args()
     decoder = args.decoder.resolve()
-    assert git_blob(decoder.read_bytes()) == DECODER_BLOB, 'unexpected decoder bytes'
+    source_ref = run('git', '-C', str(decoder.parent), 'rev-parse', 'HEAD').decode().strip()
+    source_blob = git_blob(decoder.read_bytes())
+    assert source_blob == run('git', '-C', str(decoder.parent), 'rev-parse', 'HEAD:./media_sample_decode.cjs').decode().strip(), 'modified decoder bytes'
     with tempfile.TemporaryDirectory(prefix='niakvio-identity-') as tmp:
         root = Path(tmp)
         a, b, swapped = [root / name for name in ('a.mp4', 'b.mp4', 'swapped.mp4')]
@@ -75,8 +73,8 @@ const {decodeVideoSample}=require(process.argv[1]);
             'wrong_audio_despite_same_language_tags_detected': one['audioSha256'] == three['audioSha256'][::-1],
             'different_video_same_audio_verified': one['audioSha256'] == two['audioSha256'],
         }
-        print(json.dumps({'scope': 'synthetic_local_only', 'niakvioRef': DECODER_REF,
-                          'decoderBlob': DECODER_BLOB, 'checks': checks,
+        print(json.dumps({'scope': 'synthetic_local_only', 'niakvioRef': source_ref,
+                          'decoderBlob': source_blob, 'checks': checks,
                           'passed': sum(checks.values()), 'total': len(checks),
                           'observations': [one, two, three], 'sampleDecoder': samples,
                           'productionRepairs': 0, 'nativeClientTested': False}, indent=2))

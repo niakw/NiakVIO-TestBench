@@ -7,26 +7,23 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
-import sys
-
-SOURCE_REF = '6972975761ffbf4493288920efa32f1fbe7c262b'
-SOURCE_BLOB = '9970fa64bd821a3e6c4471475a6f20aae03e909d'
-
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--observation-module', type=Path, required=True)
+    parser.add_argument('--duration-report', type=Path, required=True)
     args = parser.parse_args()
     path = args.observation_module.resolve()
     data = path.read_bytes()
-    assert hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest() == SOURCE_BLOB
+    source_blob = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+    source_ref = subprocess.check_output(['git', '-C', str(path.parent), 'rev-parse', 'HEAD'], text=True).strip()
+    expected_blob = subprocess.check_output(['git', '-C', str(path.parent), 'rev-parse', 'HEAD:./brain_observation_memory.py'], text=True).strip()
+    assert source_blob == expected_blob, 'modified observation module bytes'
     spec = importlib.util.spec_from_file_location('observation_memory', path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    report = json.loads(subprocess.run(
-        [sys.executable, str(Path(__file__).with_name('duration_control.py'))],
-        capture_output=True, check=True, timeout=120).stdout)
+    report = json.loads(args.duration_report.read_text(encoding='utf-8'))
     assert report['scope'] == 'synthetic_loopback_only' and report['passed'] == report['total'] == 9
     assert report['nativeClientTested'] is False and report['productionRepairs'] == 0
     evidence = report['decode']
@@ -66,8 +63,8 @@ def main():
         'new_observation_removes_old_network_evidence': fresh == newer and 'networkExecutionSummary' not in fresh,
         'incoming_evidence_deep_copied': late['lastExecutionEvidence']['frames'] == evidence['late30']['frames'] != -1,
     }
-    print(json.dumps({'scope': 'synthetic_observation_memory_only', 'niakvioRef': SOURCE_REF,
-                      'sourceBlob': SOURCE_BLOB, 'checks': checks, 'passed': sum(checks.values()),
+    print(json.dumps({'scope': 'synthetic_observation_memory_only', 'niakvioRef': source_ref,
+                      'sourceBlob': source_blob, 'checks': checks, 'passed': sum(checks.values()),
                       'total': len(checks), 'fixtureFrames': {k: v['frames'] for k, v in evidence.items()},
                       'productionRepairs': 0, 'brainGenerationTested': False,
                       'nativeClientTested': False, 'liveMemoryWritten': False}, indent=2))

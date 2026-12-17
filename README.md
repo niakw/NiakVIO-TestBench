@@ -38,7 +38,7 @@ Run `python3 tests/range_control.py`. A generated non-faststart MP4 is served wi
 
 ## Decoded-content identity negative controls
 
-Run `python3 tests/identity_control.py --decoder /path/to/niakvio/scripts/media_sample_decode.cjs`. The real NiakVIO decoder from 3ae4a2d5 is checked against blob 9c143e2abe189aaa93dc2bffe38fbb8eef58eb36 before execution. Three generated two-second MP4s share dimensions, frame count and audio language labels. All pass one-frame decoding; full raw-video and PCM digest comparisons distinguish wrong video and swapped audio. This is a known-fixture oracle, not a general film-identification technique. Local result: 7/7, Python 3.13.5, FFmpeg 7.1.5, Node 22.16.0, tested script blob b8f19b7c2a6a131c9670f3f9961b8e34cf8598ac. No production repair or native playback. CI checks out only the pinned decoder source; no live provider runtime is executed.
+Run `python3 tests/identity_control.py --decoder /path/to/niakvio/scripts/media_sample_decode.cjs` from a checked-out NiakVIO source. The decoder is compared with its actual checkout bytes, not a fixed historical revision. Three generated two-second MP4s share dimensions, frame count and audio language labels. One-frame decoding and full raw-video/PCM comparisons distinguish wrong video and swapped audio. No production repair or native playback.
 
 ## Limited NuvioTV contract audit
 
@@ -62,11 +62,11 @@ After the observed HTTP 403, automatic DNS Robot calls are paused. The adapter r
 
 ## Observation-memory integrity on actual fixture evidence
 
-Run `python3 tests/observation_control.py --observation-module /path/to/niakvio/scripts/brain_observation_memory.py`. The real NiakVIO module is pinned to 6972975761ffbf4493288920efa32f1fbe7c262b, blob 9970fa64bd821a3e6c4471475a6f20aae03e909d. Fresh duration-control output is converted into isolated synthetic observations. Eight checks passed locally: a late decode failure supersedes a short observation, generation-only and stale events cannot replace newer execution evidence, invalid timestamps are rejected for a dated observation, and fresh evidence removes stale fields and is copied independently. No production memory writes, Brain generation, repair, native execution or publication authority. CI checks out only this pinned source file.
+Run `python3 tests/duration_control.py > duration.json`, then `python3 tests/observation_control.py --observation-module /path/to/niakvio/scripts/brain_observation_memory.py --duration-report duration.json`. The current checked-out observation module consumes the existing duration evidence without repeating FFmpeg. Eight memory checks retain their original scope; no production memory writes, Brain generation, repair, native execution or publication authority.
 
 ## Evidence consistency gate
 
-The media CI now saves fresh JSON outputs of all six suites and checks them together using `tests/evidence_control.py`. It validates the exact check names and counters, scope, pinned upstream module references, and selected raw evidence (frame counts, late failure, identity digests). Sixteen negative report mutations must be rejected. CI checks the exact checkout SHA and seven test files against Git, and logs SHA-256 digests of the reports and scripts. This is a consistency check, not a cryptographic attestation of the observations or a production verdict. Local fresh run: 47 media/observation assertions, 8 DNS groups, 16 negative report checks; two additional local temporary Git tests rejected a wrong ref and modified script. The local report has a null benchRef because it was run from exact source copies, not a full remote checkout. No production or native qualification.
+Media CI saves fresh JSON outputs from six suites and validates them together with `tests/evidence_control.py --reports /path/to/reports --core-root /path/to/niakvio`. Both source modules come from one current checkout; report consistency includes exact shared duration frame counts, check names, counters, scope and raw evidence. The existing negative controls are retained. Historical evidence remains in MEMORY.md. This is not a production verdict.
 
 Evidence consistency hardening: 26 negative controls now include strict numeric/boolean evidence, frame budgets, decoded fixture metadata, SHA-256 syntax, finite elapsed time and rejection of non-finite JSON constants. Fresh local rerun: 47 media/observation assertions + 8 DNS groups + 26 negative controls. These remain synthetic consistency checks; the NiakVIO release finalizer's current client ABI block is not cleared by these results.
 

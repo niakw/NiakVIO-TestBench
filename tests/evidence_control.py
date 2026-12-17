@@ -25,10 +25,22 @@ CHECK_NAMES = {
     'identity': ('exact_niakvio_decoder_positive_for_all', 'equal_metadata_and_frame_counts', 'wrong_video_detected', 'same_video_remux_verified', 'audio_tracks_have_distinct_decoded_content', 'wrong_audio_despite_same_language_tags_detected', 'different_video_same_audio_verified'),
     'observation': ('short_success_does_not_override_long_failure', 'generation_only_keeps_executed_evidence', 'generation_updates_seen_not_observed', 'stale_replay_cannot_replace_observation', 'executed_evidence_replaces_generation_only', 'invalid_timestamp_cannot_replace_dated_observation', 'new_observation_removes_old_network_evidence', 'incoming_evidence_deep_copied'),
 }
-PINS = {
-    'identity': ('3ae4a2d59578e90af40015a310cfe8dc8de225dc', 'decoderBlob', '9c143e2abe189aaa93dc2bffe38fbb8eef58eb36'),
-    'observation': ('6972975761ffbf4493288920efa32f1fbe7c262b', 'sourceBlob', '9970fa64bd821a3e6c4471475a6f20aae03e909d'),
+SOURCE_FILES = {
+    'identity': ('decoderBlob', 'scripts/media_sample_decode.cjs'),
+    'observation': ('sourceBlob', 'scripts/brain_observation_memory.py'),
 }
+
+
+def current_source_pins(root):
+    ref = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+    pins = {}
+    for name, (key, path) in SOURCE_FILES.items():
+        raw = (root / path).read_bytes()
+        blob = hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()
+        expected = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD:' + path], text=True).strip()
+        require(blob == expected, f'{path}: modified Core checkout bytes')
+        pins[name] = (ref, key, blob)
+    return pins
 
 
 def require(condition, reason):
@@ -82,7 +94,7 @@ def validate_raw_types(reports):
                     for v in [row['videoSha256'], *audio]), 'identity: invalid digest')
 
 
-def validate(reports):
+def validate(reports, pins):
     require(set(reports) == set(SUITES), 'missing or unexpected suite')
     for name, (scope, count) in SUITES.items():
         r = reports[name]
@@ -93,8 +105,8 @@ def validate(reports):
         for fields, expected in [(('productionRepairs', 'production_repairs'), 0), (('nativeClientTested', 'native_client_tested'), False)]:
             present = [r[k] for k in fields if k in r]
             require(len(present) == 1 and type(present[0]) is type(expected) and present[0] == expected, f'{name}: invalid scope claim')
-        if name in PINS:
-            ref, key, blob = PINS[name]
+        if name in pins:
+            ref, key, blob = pins[name]
             require(r.get('niakvioRef') == ref and r.get(key) == blob, f'{name}: source pin mismatch')
     validate_raw_types(reports)
     require(reports['transport']['decoded_video_frames'] == {'mp4': 50, 'hls': 50, 'second_audio': 50}, 'transport: frame mismatch')
@@ -115,12 +127,12 @@ def validate(reports):
     observation = reports['observation']
     require(observation.get('brainGenerationTested') is False and observation.get('liveMemoryWritten') is False, 'observation: invalid learning claim')
     require(set(observation['fixtureFrames']) == set(duration['decode']) and all(type(v) is int and v >= 0 for v in observation['fixtureFrames'].values()), 'observation: invalid fixture counts')
-    # Separate fresh fixture runs can fail at slightly different frame boundaries.
-    require(all(observation['fixtureFrames'][k] == v for k, v in {'good5':50,'good30':300,'late5':50,'short5':30}.items()) and observation['fixtureFrames']['late30'] < 300, 'observation: inconsistent fixture result')
+    # Observation consumes the same completed duration report, not another decode.
+    require(observation['fixtureFrames'] == {k: v['frames'] for k, v in duration['decode'].items()}, 'observation: inconsistent fixture result')
     return sum(count for _, count in SUITES.values())
 
 
-def negative_controls(reports):
+def negative_controls(reports, pins):
     mutations = [
         ('negative_range_frames', lambda x: x['range']['no_range_decode'].__setitem__(1, -1)),
         ('float_transport_frames', lambda x: x['transport']['decoded_video_frames'].update(mp4=50.0)),
@@ -152,7 +164,7 @@ def negative_controls(reports):
         changed = deepcopy(reports)
         mutate(changed)
         try:
-            validate(changed)
+            validate(changed, pins)
         except ValueError:
             checks[name] = True
         else:
@@ -176,10 +188,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--reports', type=Path, required=True)
     parser.add_argument('--expected-ref')
+    parser.add_argument('--core-root', type=Path, required=True)
     args = parser.parse_args()
     reports = {name: load(args.reports / f'{name}.json') for name in SUITES}
-    count = validate(reports)
-    checks = negative_controls(reports)
+    pins = current_source_pins(args.core_root)
+    count = validate(reports, pins)
+    checks = negative_controls(reports, pins)
     refs = {}
     if args.expected_ref:
         actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
@@ -191,7 +205,7 @@ def main():
             require(raw == expected, f'{path}: modified checkout bytes')
             refs[path] = hashlib.sha256(raw).hexdigest()
     print(json.dumps({'scope': 'synthetic_report_consistency_only', 'benchRef': args.expected_ref,
-                      'sourceSha256': refs, 'validatedAssertions': count,
+                      'sourceSha256': refs, 'coreRef': pins['identity'][0], 'validatedAssertions': count,
                       'negativeChecks': checks, 'passed': sum(checks.values()), 'total': len(checks),
                       'reportSha256': {name: hashlib.sha256((args.reports / f'{name}.json').read_bytes()).hexdigest() for name in SUITES},
                       'productionRepairs': 0, 'publicationAuthority': False, 'nativeClientTested': False}, indent=2))
