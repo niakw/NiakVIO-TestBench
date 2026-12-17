@@ -1,0 +1,51 @@
+name: Real public media decoder witness
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/public_media_decoder_witness.cjs
+      - .github/workflows/public-media-decoder-witness.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          path: sources/niakvio
+          persist-credentials: false
+          sparse-checkout: scripts
+          sparse-checkout-cone-mode: true
+      - name: Decoder prerequisite
+        timeout-minutes: 12
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+      - name: Real public media only
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/niakvio rev-parse HEAD)" = 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          node tests/public_media_decoder_witness.cjs sources/niakvio | tee "$RUNNER_TEMP/public-media.json"
+      - name: Sanitized report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-media-decoder-witness
+          path: ${{ runner.temp }}/public-media.json
+          retention-days: 10
+          if-no-files-found: warn
