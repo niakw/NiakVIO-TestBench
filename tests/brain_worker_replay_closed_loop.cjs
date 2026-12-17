@@ -100,7 +100,7 @@ async function capture(src,dir,program,fixture,port){
 }
 async function replay(src,dir,program,fixture,port,observed){
  const x=await runWorker(src,dir,program,fixture,'replay',port,observed.audit.tape);
- assert.ok(complete(x),'replay coverage mismatch');assert.deepEqual(urls(x),urls(observed));
+ assert.ok(complete(x),'replay coverage mismatch: misses='+x.audit.misses);assert.deepEqual(urls(x),urls(observed));
  assert.equal(x.worker.stream_count,observed.worker.stream_count);return x;
 }
 // Install only inside the disposable owned lab. No repository provider, manifest
@@ -205,7 +205,7 @@ async function main(){
   assert.equal(plan.candidateSha256,sha(fs.readFileSync(candidate)));assert.equal(plan.parentSha256,sha(fs.readFileSync(parent)));
   console.error(JSON.stringify({checkpoint:'generated_candidate',profile:plan.profile,compiled:plan.compiled,plannerSelected:plan.plannerSelected}));
   const result=[];
-  let installation=null;
+  let installation=null,rollbackVerified=false;
   const decode=require(path.join(src,'scripts/media_sample_decode.cjs')).decodeVideoSample;
   for(const f of selected){
    const b=f===first?base:await capture(src,dir,parent,f,port);
@@ -214,6 +214,14 @@ async function main(){
    assert.deepEqual(c.audit.tape[0],b.audit.tape[0],'same input HTTP response must be byte-identical');
    const hits=httpHits;await replay(src,dir,parent,f,port,b);
    if(f===first){
+    // Reuse the incomplete-tape negative as the rollback witness. It is
+    // deliberately the same real candidate, not an artificial JS failure.
+    await assert.rejects(
+     installOwnedCandidate(src,dir,parent,candidate,plan.candidateSha256,f,port,b),
+     /replay coverage mismatch: misses=[1-9]/
+    );
+    assert.equal(sha(fs.readFileSync(path.join(dir,'owned-installed.cjs'))),plan.parentSha256);
+    rollbackVerified=true;
     installation=await installOwnedCandidate(src,dir,parent,candidate,plan.candidateSha256,f,port,c);
    }else{
     await replay(src,dir,candidate,f,port,c);
@@ -233,17 +241,12 @@ async function main(){
    result.push({fixture:f.tmdbId,baseline:b.worker.stream_count,candidate:c.worker.stream_count,sharedResponseEqual:true,baselineRequests:b.audit.tape.length,candidateRequests:c.audit.tape.length,frames,audioBytes});
    console.error(JSON.stringify({checkpoint:'fixture_complete',...result.at(-1)}));
   }
-  // An old-only tape is not a valid oracle for a changed request path. Even
-  // if the runtime has synthetic metadata fallback, never certify the result.
-  assert.ok(installation&&installation.verified);
+  assert.ok(installation&&installation.verified&&rollbackVerified);
   assert.equal(sha(fs.readFileSync(installation.installed)),plan.candidateSha256);
-  // The incomplete tape must be inconclusive even after loading installed bytes.
-  const short=await runWorker(src,dir,installation.installed,first,'replay',port,base.audit.tape);
-  assert.ok(!complete(short)&&short.audit.misses>0,'unrecorded request must be inconclusive');
   console.log(JSON.stringify({profile:plan.profile,plannerSelected:true,generated:true,compiled:true,exactBytesReplayed:true,
     actualWorker:true,actualDecoder:true,independentAudio:true,results:result,missingTapeInconclusive:true,
     sourceRevision,mode:smoke?'diagnostic-smoke':'full-regression',fullRegression:!smoke,
-    ownedInstallation:{applied:true,actualInstalledBytesVerified:installation.verified,freshWorkerReloaded:true,productionAuthority:false},
+    ownedInstallation:{applied:true,actualInstalledBytesVerified:installation.verified,freshWorkerReloaded:true,rollbackVerified,productionAuthority:false},
     catalogueDiscovery:{home:home.source,emptyHomeFallback:fallback.source,selectedCount:selected.length},
     scope:'owned_controlled_fixture_only',llmGenerated:false,nativePlayback:false,providerRepairs:0,publicationAuthority:false}));
  }finally{if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}fs.rmSync(dir,{recursive:true,force:true})}
