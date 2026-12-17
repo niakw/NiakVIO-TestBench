@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - tests/public_media_decoder_witness.cjs
+      - tests/health_public_mp4_tail_ab.cjs
       - .github/workflows/public-media-decoder-witness.yml
   workflow_dispatch:
 permissions:
@@ -29,6 +30,14 @@ jobs:
             scripts
             tests
           sparse-checkout-cone-mode: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          path: sources/old
+          persist-credentials: false
+          sparse-checkout: scripts
+          sparse-checkout-cone-mode: true
       - name: Decoder prerequisite
         timeout-minutes: 12
         run: |
@@ -44,11 +53,19 @@ jobs:
           test "$(git -C sources/niakvio rev-parse HEAD)" = 760b9e9b1d7a761a5185437b113d94a8bfb46a84
           node sources/niakvio/tests/media_sample_decode_test.cjs
           node tests/public_media_decoder_witness.cjs sources/niakvio | tee "$RUNNER_TEMP/public-media.json"
+      - name: Exact Deep probe old and corrected on public samples
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/old rev-parse HEAD)" = 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          node tests/health_public_mp4_tail_ab.cjs sources/old sources/niakvio | tee "$RUNNER_TEMP/public-health-ab.json"
       - name: Sanitized report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: public-media-decoder-witness
-          path: ${{ runner.temp }}/public-media.json
+          path: |
+            ${{ runner.temp }}/public-media.json
+            ${{ runner.temp }}/public-health-ab.json
           retention-days: 10
           if-no-files-found: warn
