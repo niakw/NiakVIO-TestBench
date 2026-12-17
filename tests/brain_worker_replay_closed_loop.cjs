@@ -16,7 +16,8 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const fixtures=[
  {tmdbId:'123',mediaType:'movie',category:'movie',title:'Owned Test Film',year:2026},
  {tmdbId:'124',mediaType:'movie',category:'movie',title:'Owned Test Sibling',year:2026},
- {tmdbId:'125',mediaType:'movie',category:'movie',title:'Missing Test Film',year:2026}
+ {tmdbId:'125',mediaType:'movie',category:'movie',title:'Missing Test Film',year:2026},
+ {tmdbId:'126',mediaType:'movie',category:'movie',title:'Same Title Negative',year:2026}
 ];
 function requestKey(input,init){
  const u=new URL(typeof input==='string'?input:input?.url||String(input));
@@ -112,22 +113,22 @@ async function main(){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'owned-brain-replay-'));
  let server;
  try{
-  const media={'123':makeMedia(dir,'123','red',440),'124':makeMedia(dir,'124','blue',880)};
+  const media={'123':makeMedia(dir,'123','red',440),'124':makeMedia(dir,'124','blue',880),'999':makeMedia(dir,'999','green',660)};
   assert.notEqual(sha(media['123']),sha(media['124']));
   let httpHits=0;
   server=http.createServer((req,res)=>{
    httpHits++;
    const u=new URL(req.url,'http://127.0.0.1');
-   const player=u.pathname.match(/^\/player\/(123|124|125)$/);
-   const meta=u.pathname.match(/^\/__meta\/3\/movie\/(123|124|125)$/);
-   const terminal=u.pathname.match(/^\/media\/(123|124)\.mp4$/);
+   const player=u.pathname.match(/^\/player\/(123|124|125|126)$/);
+   const meta=u.pathname.match(/^\/__meta\/3\/movie\/(123|124|125|126)$/);
+   const terminal=u.pathname.match(/^\/media\/(123|124|999)\.mp4$/);
    const send=(status,body,type='application/json')=>{res.writeHead(status,{'content-type':type,'content-length':Buffer.byteLength(body)});res.end(req.method==='HEAD'?undefined:body)};
    if(req.method!=='GET'&&req.method!=='HEAD')return send(404,'{}');
    if(player){
     const id=player[1],f=fixtures.find(x=>x.tmdbId===id);
-    const wrong={title:'Unrelated Fixture',year:2024,tmdbId:'999',source:ORIGIN+'/media/999.mp4'};
+    const wrong={title:id==='126'?f.title:'Unrelated Fixture',year:id==='126'?f.year:2024,tmdbId:'999',source:ORIGIN+'/media/999.mp4'};
     const correct={title:f.title,year:f.year,tmdbId:id,source:ORIGIN+'/media/'+id+'.mp4'};
-    return send(200,JSON.stringify({results:id==='125'?[wrong]:[wrong,correct]}));
+    return send(200,JSON.stringify({results:(id==='125'||id==='126')?[wrong]:[wrong,correct]}));
    }
    if(meta){const f=fixtures.find(x=>x.tmdbId===meta[1]);return send(200,JSON.stringify({id:Number(f.tmdbId),title:f.title,original_title:f.title,release_date:'2026-01-01',alternative_titles:{titles:[]}}))}
    if(terminal)return send(200,media[terminal[1]],'video/mp4');
@@ -142,6 +143,7 @@ async function main(){
   const gen=await launch('python3',[path.join(__dirname,'brain_worker_replay_generate.py'),src,parent,candidate],{input:JSON.stringify({before:pre.worker,baseline:base.worker}),env:{PATH:process.env.PATH,HOME:dir,PYTHONDONTWRITEBYTECODE:'1'}});
   assert.equal(gen.code,0,gen.err.slice(-4000));const plan=JSON.parse(gen.out.trim().split('\n').at(-1));
   assert.equal(plan.candidateSha256,sha(fs.readFileSync(candidate)));assert.equal(plan.parentSha256,sha(fs.readFileSync(parent)));
+  console.error(JSON.stringify({checkpoint:'generated_candidate',profile:plan.profile,compiled:plan.compiled,plannerSelected:plan.plannerSelected}));
   const result=[];
   const decode=require(path.join(src,'scripts/media_sample_decode.cjs')).decodeVideoSample;
   for(const f of fixtures){
@@ -152,7 +154,7 @@ async function main(){
    const hits=httpHits;await replay(src,dir,parent,f,port,b);await replay(src,dir,candidate,f,port,c);
    if(f===first){await replay(src,dir,parent,f,port,b);await replay(src,dir,candidate,f,port,c)}
    assert.equal(httpHits,hits,'replay must make no loopback or external request');
-   const expected=f.tmdbId==='125'?[]:[ORIGIN+'/media/'+f.tmdbId+'.mp4'];
+   const expected=['125','126'].includes(f.tmdbId)?[]:[ORIGIN+'/media/'+f.tmdbId+'.mp4'];
    assert.deepEqual(urls(c),expected);
    let frames=0,audioBytes=0;
    if(expected.length){
@@ -163,6 +165,7 @@ async function main(){
     assert.equal(pcm.status,0);audioBytes=pcm.stdout.length;assert.ok(audioBytes>0);
    }
    result.push({fixture:f.tmdbId,baseline:b.worker.stream_count,candidate:c.worker.stream_count,sharedResponseEqual:true,baselineRequests:b.audit.tape.length,candidateRequests:c.audit.tape.length,frames,audioBytes});
+   console.error(JSON.stringify({checkpoint:'fixture_complete',...result.at(-1)}));
   }
   // An old-only tape is not a valid oracle for a changed request path. Even
   // if the runtime has synthetic metadata fallback, never certify the result.

@@ -319,3 +319,7 @@ Run 50071113560 SUCCESS: exact production source verified, 10 controlled integra
 ## 2026-12-17 — Closed-loop runner timeout diagnosis
 
 - Run 50081920205 cancelled while apt downloaded FFmpeg dependencies on ubuntu-26.04, before Node or Brain invocation; no replay verdict, no artifact, zero production repairs. Controlled media qualification 50081920198 independently succeeded on another runner. Pin Ubuntu 24.04, separate decoder prerequisite from replay, limit APT retries/timeouts and avoid recommended packages. Use current NiakVIO revision with explicit movie catalogue contradiction veto. Retain all decoder/identity controls, no success for unavailable FFmpeg. CI pending.
+
+## 2026-12-17 — Closed-loop wrong-work red, exact corrected source retest
+
+- Run 50084813908 passed provisioning, generated and compiled the actual candidate, then reached third owned fixture after both positive worker/replay/decode assertions. The absent-work negative returned the unrelated controlled URL. Root cause in common resolve fallback, not the decoder or test expectation. New independent run pins corrected generator and retains original fixtures, adds same-title/year wrong-ID negative with independently playable owned wrong media, prints sanitized phase checkpoints even on failure. No raw tape or real provider data; no change to publication or identity authority. CI pending, zero production repairs.
