@@ -22,10 +22,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          ref: 760b9e9b1d7a761a5185437b113d94a8bfb46a84
           path: sources/niakvio
           persist-credentials: false
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            tests
           sparse-checkout-cone-mode: true
       - name: Decoder prerequisite
         timeout-minutes: 12
@@ -39,7 +41,8 @@ jobs:
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          test "$(git -C sources/niakvio rev-parse HEAD)" = 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          test "$(git -C sources/niakvio rev-parse HEAD)" = 760b9e9b1d7a761a5185437b113d94a8bfb46a84
+          node sources/niakvio/tests/media_sample_decode_test.cjs
           node tests/public_media_decoder_witness.cjs sources/niakvio | tee "$RUNNER_TEMP/public-media.json"
       - name: Sanitized report
         if: always()

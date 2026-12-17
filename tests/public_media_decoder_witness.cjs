@@ -12,7 +12,7 @@ const {spawnSync}=require('node:child_process');
 const root=path.resolve(process.argv[2]);
 const {guardedFetch}=require(path.join(root,'scripts/network_guard.cjs'));
 const {probeDirectMedia}=require(path.join(root,'scripts/direct_media_probe.cjs'));
-const {decodeVideoSample}=require(path.join(root,'scripts/media_sample_decode.cjs'));
+const {decodeVideoSample,planMp4Tail,buildMp4Prefix}=require(path.join(root,'scripts/media_sample_decode.cjs'));
 const urls={
  bunny:'https://media.w3.org/2010/05/bunny/trailer.mp4',
  sintel:'https://media.w3.org/2010/05/sintel/trailer.mp4'
@@ -55,6 +55,27 @@ function decodeLocal(file){
  const a=spawnSync('ffmpeg',[...common,'-t','0.25','-map','0:a:0','-f','s16le','pipe:1'],{timeout:10000,maxBuffer:1024*1024});
  return {frames:v.status===0&&v.stdout.length===1024?1:0,audioBytes:a.status===0?a.stdout.length:0};
 }
+async function exactRange(url,start,end,etag=null){
+ const headers={Range:'bytes='+start+'-'+end,'Accept-Encoding':'identity'};
+ if(etag)headers['If-Range']=etag;
+ const response=await guardedFetch(bounded,url,{headers},{maxRedirects:0});
+ const limit=end-start+1,parts=[];let total=0;
+ const reader=response.body.getReader();
+ try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>limit)throw Error('range_over_budget');parts.push(Buffer.from(value))}}finally{await reader.cancel().catch(()=>{})}
+ return {status:response.status,body:Buffer.concat(parts),contentRange:response.headers.get('content-range'),contentEncoding:response.headers.get('content-encoding'),etag:response.headers.get('etag'),finalUrl:response.url||url};
+}
+async function boundedIndexDecode(url,reference){
+ const head=await exactRange(url,0,524287);
+ const plan=planMp4Tail(head);
+ const sharedPrefixEqual=head.body.equals(reference.subarray(0,head.body.length));
+ if(!plan||!sharedPrefixEqual)return {planned:false,strongValidator:!/^W\//i.test(String(head.etag||''))&&!!head.etag,sharedPrefixEqual};
+ const tail=await exactRange(url,plan.start,plan.end,head.etag);
+ const sample=buildMp4Prefix(head,tail);
+ if(!sample)return {planned:true,rebuilt:false,headBytes:head.body.length,tailBytes:tail.body.length,sharedPrefixEqual};
+ const decoded=await decodeVideoSample(sample);
+ const a=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-protocol_whitelist','pipe','-i','pipe:0','-t','0.25','-map','0:a:0','-f','s16le','pipe:1'],{input:sample,timeout:5000,maxBuffer:1024*1024});
+ return {planned:true,rebuilt:true,headBytes:head.body.length,tailBytes:tail.body.length,decoderBytes:sample.length,decoded,audioBytes:a.status===0?a.stdout.length:0,sharedPrefixEqual};
+}
 async function independentOracle(url,sample){
  const bytes=await fullFile(url),dir=fs.mkdtempSync(path.join(os.tmpdir(),'public-media-oracle-'));
  try{
@@ -84,12 +105,13 @@ async function inspect(name,url){
   const a=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-protocol_whitelist','pipe','-i','pipe:0','-t','0.25','-map','0:a:0','-f','s16le','pipe:1'],{input:sample,timeout:5000,maxBuffer:1024*1024});
   out.audioBytes=a.status===0?a.stdout.length:0;
   if(transport.playable&&out.decode.outcome==='decoded'&&out.audioBytes>0)return {...out,verdict:'decoded_sample'};
+  try{out.boundedIndex=await boundedIndexDecode(url,sample)}catch(e){out.boundedIndex={errorClass:String(e.name||'Error').slice(0,60)}}
   try{out.oracle=await independentOracle(url,sample)}catch(e){return {...out,verdict:'oracle_inconclusive',errorClass:String(e.name||'Error').slice(0,60)}}
-  return {...out,verdict:transport.playable&&out.oracle.fullDecode.frames>0&&out.oracle.fullDecode.audioBytes>0?'full_media_decoded_prefix_insufficient':'not_proven'};
+  return {...out,verdict:transport.playable&&out.oracle.fullDecode.frames>0&&out.oracle.fullDecode.audioBytes>0?(out.boundedIndex?.decoded?.outcome==='decoded'?'bounded_index_decoded':'full_media_decoded_prefix_insufficient'):'not_proven'};
  }catch(e){return {...out,verdict:'transport_or_sample_error',errorClass:String(e.name||'Error').slice(0,60)}}
 }
 (async()=>{
  const results=await Promise.all(Object.entries(urls).map(([name,url])=>inspect(name,url)));
- console.log(JSON.stringify({scope:'official_public_test_media_only',source:'W3C HTML test media / Blender',results,decodedSamples:results.filter(x=>x.verdict==='decoded_sample').length,fullMediaOracle:results.filter(x=>x.verdict==='full_media_decoded_prefix_insufficient').length,providerRepairs:0,nativePlayback:false,publicationAuthority:false}));
- if(results.some(x=>!['decoded_sample','full_media_decoded_prefix_insufficient'].includes(x.verdict)))process.exitCode=1;
+ console.log(JSON.stringify({scope:'official_public_test_media_only',source:'W3C HTML test media / Blender',results,decodedSamples:results.filter(x=>x.verdict==='decoded_sample').length,fullMediaOracle:results.filter(x=>['bounded_index_decoded','full_media_decoded_prefix_insufficient'].includes(x.verdict)).length,boundedIndexDecoded:results.filter(x=>x.verdict==='bounded_index_decoded').length,providerRepairs:0,nativePlayback:false,publicationAuthority:false}));
+ if(results.some(x=>!['decoded_sample','bounded_index_decoded'].includes(x.verdict)))process.exitCode=1;
 })().catch(e=>{console.error(String(e.name));process.exitCode=1});
