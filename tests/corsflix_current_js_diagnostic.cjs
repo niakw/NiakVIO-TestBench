@@ -53,6 +53,7 @@ async function probe(label,url){
 }
 
 function runWorker(){
+ context.providerDeadlineAtMs=Date.now()+90000;
  const execution=spawnSync(process.execPath,[path.join(root,'scripts/provider_worker.cjs'),published,
   JSON.stringify(movie),JSON.stringify(context)],{cwd:root,encoding:'utf8',timeout:110000,maxBuffer:6*1024*1024});
  const marker=(execution.stdout||'').split(/\r?\n/).find(x=>x.startsWith('NUVIO_HEALTH_RESULT='));
@@ -82,7 +83,7 @@ function runWorker(){
  for(const [label,url] of targets)sites.push(await probe(label,url));
  const source=spawnSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8',timeout:3000});
  const report={provider:'corsflix',movieTmdbId:'969681',selectedUiServer:16,
-  server16IsNotSelectableInCurrentProviderContract:true,
+  server16SelectionAttempted:false,
   sourceRevision:source.status===0?source.stdout.trim():null,
   publishedProviderVersion:entry.version,
   routeChecks:sites,worker:runWorker(),nativePlayback:false,publicationAuthority:false};
