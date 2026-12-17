@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO
-          ref: 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
+          ref: main
           path: sources/niakvio
           persist-credentials: false
           sparse-checkout: |
@@ -56,7 +56,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C sources/niakvio rev-parse HEAD)" = 5ccfd1eb938c69207afbc10d8f58fec5eb8230cb
           python3 -m py_compile tests/brain_worker_replay_generate.py
           node --check tests/brain_worker_replay_closed_loop.cjs
           args=(sources/niakvio)

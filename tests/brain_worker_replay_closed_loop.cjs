@@ -128,6 +128,10 @@ async function selectOwnedFixture(port, emptyHome=false){
 async function main(){
  const smoke=process.argv.includes('--smoke');
  const src=path.resolve(process.argv[2]||'');assert.ok(fs.existsSync(path.join(src,'scripts/provider_worker.cjs')));
+ // Record the actual source for evidence; do not make a historical revision
+ // a prerequisite for running the owned diagnostic against the current code.
+ const revision=spawnSync('git',['-C',src,'rev-parse','HEAD'],{encoding:'utf8',timeout:5000});
+ const sourceRevision=revision.status===0?revision.stdout.trim():null;
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'owned-brain-replay-'));
  let server;
  try{
@@ -203,7 +207,7 @@ async function main(){
   assert.ok(!complete(short)&&short.audit.misses>0,'unrecorded request must be inconclusive');
   console.log(JSON.stringify({profile:plan.profile,plannerSelected:true,generated:true,compiled:true,exactBytesReplayed:true,
     actualWorker:true,actualDecoder:true,independentAudio:true,results:result,missingTapeInconclusive:true,
-    mode:smoke?'diagnostic-smoke':'full-regression',fullRegression:!smoke,
+    sourceRevision,mode:smoke?'diagnostic-smoke':'full-regression',fullRegression:!smoke,
     catalogueDiscovery:{home:home.source,emptyHomeFallback:fallback.source,selectedCount:selected.length},
     scope:'owned_controlled_fixture_only',llmGenerated:false,nativePlayback:false,providerRepairs:0,publicationAuthority:false}));
  }finally{if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}fs.rmSync(dir,{recursive:true,force:true})}
