@@ -57,9 +57,9 @@ async function probe(label,url){
  }catch(e){return {label,networkError:String(e.cause?.code||e.code||e.name||'unclassified').slice(0,60)}}
 }
 
-function runWorker(){
+function runWorker(providerFile=published){
  context.providerDeadlineAtMs=Date.now()+90000;
- const execution=spawnSync(process.execPath,[path.join(root,'scripts/provider_worker.cjs'),published,
+ const execution=spawnSync(process.execPath,[path.join(root,'scripts/provider_worker.cjs'),providerFile,
   JSON.stringify(movie),JSON.stringify(context)],{cwd:root,encoding:'utf8',timeout:110000,maxBuffer:6*1024*1024});
  const marker=(execution.stdout||'').split(/\r?\n/).find(x=>x.startsWith('NUVIO_HEALTH_RESULT='));
  if(!marker)return {protocolResult:false,exit:execution.status,
@@ -84,6 +84,38 @@ function runWorker(){
   networkDiagnostics:result.network_diagnostics??null,
   steps:summary};
 }
+
+function routeSandbox(slugless){
+ // An isolated manual oracle, NEVER a production mutation or Brain repair.
+ // Only replace the provider model object. The generated runtime remains exact.
+ const source=fs.readFileSync(published,'utf8');
+ const startMarker='const NIAKVIO_PROVIDER_MODEL = Object.freeze(';
+ const endMarker='); /* CLOSEFIX:PROVIDER.CORSFLIX.CONFIG.V1 */';
+ const start=source.indexOf(startMarker);
+ const end=source.indexOf(endMarker,start+startMarker.length);
+ assert(start>=0&&end>start,'exact model config boundaries unavailable');
+ const model=JSON.parse(source.slice(start+startMarker.length,end));
+ assert.equal(model.providerId,'corsflix');
+ assert.equal(model.domainSubstitutions['watch.corsflix.net'],'corsflix.gd');
+ model.domainSubstitutions={};
+ model.knownSite='https://watch.corsflix.net';
+ model.officialSite='https://watch.corsflix.net';
+ model.origins=['https://watch.corsflix.net'];
+ if(slugless){
+  assert(model.routes.some(x=>x==='/movies/{tmdbId}-{slug}'));
+  model.routes=['/movies/{tmdbId}',...model.routes];
+ }
+ const output=source.slice(0,start)+startMarker+JSON.stringify(model)+source.slice(end);
+ const sandboxPath=path.join(root,'providers',slugless?'corsflix--sandbox-id-route.js':'corsflix--sandbox-watch-origin.js');
+ assert(!fs.existsSync(sandboxPath),'sandbox path must not exist');
+ try{
+  fs.writeFileSync(sandboxPath,output,{flag:'wx'});
+  return runWorker(sandboxPath);
+ }finally{
+  try{fs.unlinkSync(sandboxPath)}catch(_){}
+ }
+}
+
 (async()=>{
  const sites=[];
  for(const [label,url] of targets)sites.push(await probe(label,url));
@@ -92,6 +124,8 @@ function runWorker(){
   server16SelectionAttempted:false,
   sourceRevision:source.status===0?source.stdout.trim():null,
   publishedProviderVersion:entry.version,
-  routeChecks:sites,worker:runWorker(),nativePlayback:false,publicationAuthority:false};
+  routeChecks:sites,worker:runWorker(),
+  manualSandboxOracles:{watchSlug:routeSandbox(false),watchIdFirst:routeSandbox(true)},
+  brainGenerated:false,nativePlayback:false,publicationAuthority:false};
  console.log(JSON.stringify(report));
 })().catch(err=>{console.error('corsflix-diagnostic-failed',err.name);process.exitCode=1;});
