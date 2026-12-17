@@ -1,0 +1,60 @@
+name: Deep health HLS real media integration
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/health_hls_graph_adapter.cjs
+      - .github/workflows/health-hls-graph-integration.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independently-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 3e0cad10ce47b1222be43faab4e98f9f069b281d
+          path: sources/fixed
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/health_check.mjs
+            scripts/hls_health_path.cjs
+            scripts/media_sample_decode.cjs
+            tests/health_hls_graph.test.cjs
+          sparse-checkout-cone-mode: false
+      - name: Confirm exact source and fixture
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/fixed rev-parse HEAD)" = 3e0cad10ce47b1222be43faab4e98f9f069b281d
+          test "$(git hash-object sources/fixed/scripts/health_check.mjs)" = 293be4b30346d7ecb0e92295a91fa525121fb8d6
+          test "$(git hash-object sources/fixed/scripts/hls_health_path.cjs)" = 8b6b5bf874425b30759f48bdb9b0be15da16060c
+          test "$(git hash-object sources/fixed/scripts/media_sample_decode.cjs)" = 9c143e2abe189aaa93dc2bffe38fbb8eef58eb36
+          test "$(git hash-object tests/hls_graph_real_media_control.cjs)" = b035a3aa35d99c10688edb9a36535b3d82ada385
+          node --check sources/fixed/scripts/health_check.mjs
+          node sources/fixed/tests/health_hls_graph.test.cjs
+      - name: Reproduce actual Deep qualification with real FFmpeg decode
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          mkdir -p "$RUNNER_TEMP/deep-hls-proof"
+          NIAKVIO_HEALTH_SOURCE="$PWD/sources/fixed/scripts/health_check.mjs" node tests/hls_graph_real_media_control.cjs tests/health_hls_graph_adapter.cjs fixed | tee "$RUNNER_TEMP/deep-hls-proof/result.json"
+      - name: Retain sanitized result only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: deep-hls-graph-real-media
+          path: ${{ runner.temp }}/deep-hls-proof/*.json
+          retention-days: 10
+          if-no-files-found: warn
