@@ -302,3 +302,8 @@ Independent controlled HLS graph fixture extended to execute exact production pa
 ### Independent verification completed (2026-12-17)
 
 Run 50071113560 SUCCESS: exact production source verified, 10 controlled integration checks and 11 real generated-media scenarios passed with actual FFmpeg decoder through extracted production probeStream; sanitized artifact 17125110838. No third-party provider execution or native TV certification; no production repairs. Run 50066690943 independently established old/new direct-media HLS regression witness.
+
+## 2026-12-17 — Controlled exact HTTP capture/replay witness (worker CI pending)
+
+- Independent local capture/replay self-test recorded two HTTP request/response bodies from a loopback owned fixture. Two deterministic replays and six distinct negative controls for host, route, method, selected headers, body and exhausted tape passed locally. No real network fallback; temporary tape contains only synthetic data. Production worker integration is not locally executed because exact repository checkout is unavailable.
+- New independent workflow runs two baseline and two manually corrected fixture programs plus three request-mismatch controls on actual NiakVIO provider_worker.cjs; the synthetic DNS/fetch seam is confined to the child test process, with actual network guard still in the call path. This tests deterministic transport and runtime only; no Brain-generated candidate, real provider repair, media decode or native proof. No public raw cassette or production state is written. CI pending.

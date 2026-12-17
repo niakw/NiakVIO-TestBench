@@ -1,0 +1,45 @@
+name: Controlled HTTP capture replay through actual worker
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/worker_http_replay_control.cjs
+      - .github/workflows/worker-http-replay-control.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: e2c253323093ec835fb196226fe271960ad8f30d
+          path: sources/niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            package.json
+          sparse-checkout-cone-mode: false
+      - name: Replay owned HTTP fixture through actual worker
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/niakvio rev-parse HEAD)" = e2c253323093ec835fb196226fe271960ad8f30d
+          node tests/worker_http_replay_control.cjs --self-test
+          node tests/worker_http_replay_control.cjs sources/niakvio/scripts/provider_worker.cjs | tee "$RUNNER_TEMP/worker-http-replay-result.json"
+      - name: Preserve sanitized counters only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: controlled-worker-http-replay
+          path: ${{ runner.temp }}/worker-http-replay-result.json
+          retention-days: 10
+          if-no-files-found: warn
