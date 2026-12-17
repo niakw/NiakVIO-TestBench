@@ -203,7 +203,9 @@ async function main(){
   assert.ok(!complete(short)&&short.audit.misses>0,'unrecorded request must be inconclusive');
   console.log(JSON.stringify({profile:plan.profile,plannerSelected:true,generated:true,compiled:true,exactBytesReplayed:true,
     actualWorker:true,actualDecoder:true,independentAudio:true,results:result,missingTapeInconclusive:true,
-    mode:smoke?'diagnostic-smoke':'full-regression',fullRegression:!smoke,\n    catalogueDiscovery:{home:home.source,emptyHomeFallback:fallback.source,selectedCount:selected.length},\n    scope:'owned_controlled_fixture_only',llmGenerated:false,nativePlayback:false,providerRepairs:0,publicationAuthority:false}));
+    mode:smoke?'diagnostic-smoke':'full-regression',fullRegression:!smoke,
+    catalogueDiscovery:{home:home.source,emptyHomeFallback:fallback.source,selectedCount:selected.length},
+    scope:'owned_controlled_fixture_only',llmGenerated:false,nativePlayback:false,providerRepairs:0,publicationAuthority:false}));
  }finally{if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}fs.rmSync(dir,{recursive:true,force:true})}
 }
 if(process.env.NIAKVIO_OWNED_REPLAY_MODE)installChild();else if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
