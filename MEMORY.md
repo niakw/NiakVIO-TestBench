@@ -298,3 +298,7 @@
 ## 2026-12-17 — Deep health HLS integration
 
 Independent controlled HLS graph fixture extended to execute exact production parseHls, classifyHttp and probeStream with real media_sample_decode, against loopback generated TS/fMP4 and external audio. Runs use owned generated media and origin-restricted fixture transport; metadata identity is intentionally unknown. Separate main integration regression checks selected 360p versus advertised 2160p, audio group coherence, identity/duration rejection and inconclusive bounded cap. No live provider repair or native playback claim. Run status pending at commit.
+
+### Independent verification completed (2026-12-17)
+
+Run 50071113560 SUCCESS: exact production source verified, 10 controlled integration checks and 11 real generated-media scenarios passed with actual FFmpeg decoder through extracted production probeStream; sanitized artifact 17125110838. No third-party provider execution or native TV certification; no production repairs. Run 50066690943 independently established old/new direct-media HLS regression witness.
