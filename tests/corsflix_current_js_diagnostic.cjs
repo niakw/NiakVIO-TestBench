@@ -32,18 +32,18 @@ async function probe(label,url){
    signal:AbortSignal.timeout(10000)});
   const size=Number(result.headers.get('content-length')||0);
   const redirect=result.headers.get('location');
-  if(size>768*1024){await result.body?.cancel();return {label,status:result.status,oversize:true};}
+  if(size>1536*1024){await result.body?.cancel();return {label,status:result.status,oversize:true};}
   const reader=result.body?.getReader(),blocks=[];let total=0;
   if(reader){
    try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
-    if(total>768*1024)break;blocks.push(Buffer.from(value));}}
+    if(total>1536*1024)break;blocks.push(Buffer.from(value));}}
    finally{await reader.cancel().catch(()=>{});}
   }
-  const doc=total<=768*1024?Buffer.concat(blocks).toString('utf8'):'';
+  const doc=total<=1536*1024?Buffer.concat(blocks).toString('utf8'):'';
   const labels=[...doc.matchAll(/\bServer\s+(\d{1,2})\b/gi)].map(m=>Number(m[1]));
   return {label,status:result.status,contentType:(result.headers.get('content-type')||'').slice(0,80),
    redirectedToHost:redirect?new URL(redirect,url).hostname:null,
-   bodyBytes:total,bodyTruncated:total>768*1024,
+   bodyBytes:total,bodyTruncated:total>1536*1024,
    movieIdVisible:doc.includes('969681'),
    html:/<html|<!doctype html/i.test(doc.slice(0,10000)),
    hasHydration:/__NEXT_DATA__|self\.__next_f|_next\/static/.test(doc),
@@ -63,7 +63,8 @@ function runWorker(){
  try{result=JSON.parse(marker.slice('NUVIO_HEALTH_RESULT='.length))}catch{return {protocolResult:false,jsonInvalid:true};}
  const observations=(result.network_observations||[]).filter(x=>x&&x.infrastructure!==true);
  const summary=observations.map(x=>({
-  stage:String(x.stage||'').slice(0,40),status:Number.isInteger(x.status)?x.status:null,
+  stage:String(x.stage||'').slice(0,40),host:String(x.host||'').slice(0,100),
+  pageSignal:String(x.http_observation?.page_signal||'').slice(0,60),status:Number.isInteger(x.status)?x.status:null,
   ok:x.ok===true,synthetic:x.synthetic_fixture_fallback===true,
   kind:String(x.response_structure?.kind||'').slice(0,30),
   playerSource:x.response_structure?.player_markup?.rows?.length>0,
