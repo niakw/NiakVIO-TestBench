@@ -1,0 +1,75 @@
+name: Real published-provider HLS decoder witness (read-only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tests/provider_real_hls_decoder_witness.py
+      - .github/workflows/provider-real-hls-decoder-witness.yml
+permissions:
+  contents: read
+concurrency:
+  group: real-provider-hls-decoder-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-source-hls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: main
+          path: sources/niakvio
+          persist-credentials: false
+          sparse-checkout: |
+            manifest.json
+            providers
+            scripts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - name: Verify published bytes and decoder prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f sources/niakvio/manifest.json
+          test -f sources/niakvio/scripts/provider_worker.cjs
+          python3 -m py_compile tests/provider_real_hls_decoder_witness.py
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+          node --check sources/niakvio/scripts/provider_worker.cjs
+      - name: Source-owned anime S01E01+E02 real HLS decode and negative
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/provider_real_hls_decoder_witness.py \
+            --source-root sources/niakvio \
+            --provider-id neko-sama \
+            --media-type anime \
+            --tmdb-id 86031 \
+            --title "Dr. STONE" \
+            --season 1 \
+            --episodes 1,2 \
+            --negative-episodes 999 \
+            --expected-duration-minutes 24 \
+            --output "$RUNNER_TEMP/neko-source-hls-decode.json"
+      - name: Preserve sanitized decoder receipt, including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: published-source-real-hls-decoder-witness
+          path: ${{ runner.temp }}/neko-source-hls-decode.json
+          retention-days: 10
+          if-no-files-found: warn
